@@ -7,11 +7,14 @@
 //   GET /.netlify/functions/google-reviews          → { ok, rating, count, reviews:[…], mapsUrl, writeUrl }
 //   GET /review  (→ ?go=write)                      → 302 to Google's "write a review" box for GrayCo
 import { getStore } from '@netlify/blobs';
+import { gateGet, SEC, corsHeaders } from './_guard.mjs';
 
 const TTL = 12 * 3600 * 1000;
 const QUERY = () => process.env.GOOGLE_PLACE_QUERY || 'GrayCo Construction Services, Bartlett, TN';
+/* siteguard: CORS to GrayCo's own pages only (was *), 60 calls per IP per minute, the /review redirect only goes to https */
+let REQ = null;
 const json = (body, status = 200, maxAge = 3600) => new Response(JSON.stringify(body), { status,
-  headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + maxAge, 'access-control-allow-origin': '*' } });
+  headers: Object.assign({ 'content-type': 'application/json', 'cache-control': 'public, max-age=' + maxAge }, SEC, REQ ? corsHeaders(REQ) : {}) });
 const writeUrl = id => id ? 'https://search.google.com/local/writereview?placeid=' + encodeURIComponent(id) : '';
 
 async function placeId(key, store) {
@@ -41,6 +44,8 @@ async function fresh(key, store) {
 }
 
 export default async (req) => {
+  REQ = req;
+  const stop = await gateGet(req, 'reviews', 60); if (stop) return stop;
   const go = new URL(req.url).searchParams.get('go');
   const key = (process.env.GOOGLE_PLACES_KEY || '').trim();
   const store = getStore('grayco-site');
@@ -53,6 +58,7 @@ export default async (req) => {
   if (go === 'write') {
     let to = data?.writeUrl || writeUrl((process.env.GOOGLE_PLACE_ID || '').trim());
     if (!to) { try { const c = JSON.parse(await store.get('content') || '{}'); to = c.footer?.reviewLink || c.footer?.google || ''; } catch (e) {} }
+    if (!/^https:\/\/[^\s"'<>]+$/.test(to || '')) to = '';
     return new Response(null, { status: 302, headers: { location: to || 'https://grayco-cs.com/', 'cache-control': 'no-store' } });
   }
   if (!data) return json({ ok: false, setup: !key }, 200, 600);

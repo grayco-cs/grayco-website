@@ -114,11 +114,11 @@ ${ld.map(jsonLd).join('\n')}
 </div>
 <form class="form" id="estimate" data-gc-form data-type="${esc(isTown ? 'estimate' : p.type)}" data-need="${esc(needLabel)}" novalidate>
 <h2>Free estimate</h2><p class="sm">${p.emergency ? `<b>Water coming in right now? Call <a href="tel:${eHref}">${esc(ePhone)}</a> — we answer 24/7.</b> ` : ''}We reply within one business day. In a hurry? Call <a href="tel:${phoneHref}">${esc(phone)}</a>.</p>
-<label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required>
-<div class="two"><div><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div><div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email"></div></div>
-<label for="f-addr">Address or ZIP</label><input id="f-addr" name="address" autocomplete="street-address"${isTown ? ` placeholder="${esc(p.town)}, ${esc(p.state)}"` : ''}>
-<label for="f-msg">What happened / what do you need?</label><textarea id="f-msg" name="message"></textarea>
-<label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
+<label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required maxlength="100">
+<div class="two"><div><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div><div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="254"></div></div>
+<label for="f-addr">Address or ZIP</label><input id="f-addr" name="address" autocomplete="street-address" maxlength="200"${isTown ? ` placeholder="${esc(p.town)}, ${esc(p.state)}"` : ''}>
+<label for="f-msg">What happened / what do you need?</label><textarea id="f-msg" name="message" maxlength="4000"></textarea>
+<label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off" maxlength="200"></label>
 <button class="btn o" type="submit">Send — free estimate</button><p class="msg" role="status" aria-live="polite"></p>
 </form></div></div>
 

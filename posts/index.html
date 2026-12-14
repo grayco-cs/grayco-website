@@ -10,7 +10,7 @@
 <meta property="og:title" content="GrayCo News"/>
 <meta property="og:url" content="https://grayco-cs.com/news/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-<script src="/gc-site.js"></script>
+<script src="/gc-site.js"></script><script src="/gc-track.js" defer></script>
 <!-- patch ADDR2: every newsletter an admin approves in the CRM (Marketing → 📰 Newsletter) is listed here; an admin can take
      one off. Posts come from the CRM's public door (title, date, summary, cleaned body, pictures; no personal data). -->
 <style>
@@ -34,7 +34,7 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clam
 <section class="sec"><div class="wrap">
 <div id="out"><p class="muted">Loading…</p></div>
 <div class="sub" id="signup"><h2>Get GrayCo News by e-mail</h2><p>One e-mail a month. Unsubscribe any time with one click.</p>
-<div class="row"><input id="ns-email" type="email" placeholder="Your e-mail" autocomplete="email"><input id="ns-name" type="text" placeholder="First name (optional)" autocomplete="given-name"><input class="hp" id="ns-web" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" id="ns-go" type="button" style="margin-top:0">Sign up</button></div><div id="ns-out"></div></div>
+<div class="row"><input id="ns-email" type="email" placeholder="Your e-mail" autocomplete="email" maxlength="254"><input id="ns-name" type="text" placeholder="First name (optional)" autocomplete="given-name" maxlength="60"><input class="hp" id="ns-web" tabindex="-1" autocomplete="off" aria-hidden="true" maxlength="200"><button class="btn" id="ns-go" type="button" style="margin-top:0">Sign up</button></div><div id="ns-out"></div></div>
 </div></section>
 <div class="foot">GrayCo Construction Services · <span data-gc-addr>4007 Broadway Rd, Bartlett, TN 38135</span> · <a href="tel:+19015850944">(901) 585-0944</a> · <a href="/">grayco-cs.com</a></div>
 <script>
@@ -83,12 +83,21 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clam
         '<div><div class="date">' + esc(nice(p.date)) + '</div><h2><a href="' + link(p.slug) + '">' + esc(p.title) + '</a></h2><p>' + esc(p.summary) + '</p><a href="' + link(p.slug) + '">Read more →</a></div></div>'; }).join('');
     }).catch(fail);
   }
+  /* siteguard: hidden box filled or a script-driven browser → "thank you", nothing sent · 4 s minimum on the page ·
+     throw-away e-mail services refused · one sign-up per browser per 10 minutes · button off while sending */
+  var T0 = Date.now(), done = 0;
   document.getElementById('ns-go').onclick = function(){
     var b = this, o = document.getElementById('ns-out'), e = document.getElementById('ns-email').value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e)) { o.innerHTML = '<div class="err">Please enter your e-mail.</div>'; return; }
+    if (b.disabled) return;
+    if (document.getElementById('ns-web').value || navigator.webdriver === true) { o.innerHTML = '<div class="ok">Thank you — you are on GrayCo News.</div>'; return; }
+    if (!/^[^@\s<>]+@[^@\s<>]+\.[a-z]{2,}$/i.test(e) || e.length > 254) { o.innerHTML = '<div class="err">Please enter your e-mail.</div>'; return; }
+    if (window.GC && GC.guard && GC.guard.disposable(e)) { o.innerHTML = '<div class="err">Please use your regular e-mail address.</div>'; return; }
+    if (Date.now() - T0 < 4000) { o.innerHTML = '<div class="err">One moment — please press Sign up again.</div>'; return; }
+    try { done = +localStorage.getItem('gc_ns') || 0; } catch (x) {}
+    if (Date.now() - done < 10 * 60e3) { o.innerHTML = '<div class="ok">Thank you — you are on GrayCo News.</div>'; return; }
     b.disabled = true;
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'news_signup', email: e, name: document.getElementById('ns-name').value, website: document.getElementById('ns-web').value }) })
-      .then(function(r){ return r.json(); }).then(function(j){ b.disabled = false; o.innerHTML = j && j.ok ? '<div class="ok">' + esc(j.message || 'Thank you — you are on GrayCo News.') + '</div>' : '<div class="err">' + esc((j && j.error) || 'Not sent — please try again.') + '</div>'; })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'news_signup', email: e, name: document.getElementById('ns-name').value.slice(0, 60), website: document.getElementById('ns-web').value }) })
+      .then(function(r){ return r.json(); }).then(function(j){ b.disabled = false; if (j && j.ok) { try { localStorage.setItem('gc_ns', String(Date.now())); } catch (x) {} } o.innerHTML = j && j.ok ? '<div class="ok">' + esc(j.message || 'Thank you — you are on GrayCo News.') + '</div>' : '<div class="err">' + esc((j && j.error) || 'Not sent — please try again.') + '</div>'; })
       .catch(function(){ b.disabled = false; o.innerHTML = '<div class="err">Not sent — please try again.</div>'; });
   };
 })();

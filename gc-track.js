@@ -42,6 +42,50 @@
   function attribution(){ try { var o = JSON.parse(localStorage.getItem('gc_attrib') || 'null'); if (o && Date.now() - o.t < 90 * 864e5) return Object.assign({}, o.a); } catch (e) {} return {}; }
   capture();
 
+  /* ── siteguard: every website form goes through here before anything is sent to the CRM ──
+     honeypot (bots fill the hidden "website" box, and script-driven/headless browsers → told "thank you", nothing sent) ·
+     throw-away e-mail services refused · a 4-second minimum on the page
+     before a send · length and format limits · the same message is not sent twice · at most 3 sends per 10 minutes and
+     6 per day from one browser · the button stays off while sending and for 30 s after a send.
+     The CRM checks all of this again on its side (signed form token, per-IP limits) — this just keeps junk off the wire. */
+  var T0 = Date.now();
+  var MAX = { name: 100, company: 120, email: 254, phone: 30, address: 200, location: 120, message: 4000, zip: 10 };
+  function limits(form){
+    if (!form || form.__gcLimits) return; form.__gcLimits = true;
+    Array.prototype.forEach.call(form.querySelectorAll('input[name],textarea[name]'), function(el){
+      var n = MAX[el.name] || (el.tagName === 'TEXTAREA' ? 4000 : 200);
+      if (!el.maxLength || el.maxLength < 0 || el.maxLength > n) el.maxLength = n;
+    });
+  }
+  function sends(){ try { return (JSON.parse(localStorage.getItem('gc_sends') || '[]') || []).filter(function(x){ return x && Date.now() - x.t < 864e5; }); } catch (e) { return []; } }
+  function hash(str){ var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h); }
+  /* f: { name, email, phone, message, website (honeypot), needEmail, needContact } → { ok } or { bot } or { error } */
+  /* throw-away inbox services: real customers do not use them, form-flooders do */
+  var DISPOSABLE = /@(?:[\w-]+\.)*(mailinator|guerrillamail|guerrillamailblock|sharklasers|grr|10minutemail|10minutemail\.net|tempmail|temp-mail|tempmailo|tempr|throwawaymail|yopmail|getnada|nada|dispostable|trashmail|maildrop|mailnesia|mintemail|fakeinbox|spamgourmet|mohmal|emailondeck|moakt|tmail|tmails|mailcatch|burnermail|33mail|anonaddy|mytemp|tempinbox|discard|spambox|mailpoof|emailfake|fakemail|inboxkitten|1secmail|1secmail\.net|tempmail\.plus|minuteinbox|dropmail|harakirimail|mail\.tm|mail\.gw|luxusmail|tmpmail|tmpeml|kzccv|byom|cuvox|dayrep|einrot|fleckens|gustr|jourrapide|rhyta|superrito|teleworm|armyspy)\.[a-z.]{2,}$/i;
+  /* a browser being driven by a script (headless Chrome, Selenium, Puppeteer, Playwright) */
+  function automated(){ try { return navigator.webdriver === true || /HeadlessChrome|PhantomJS|Electron\/|puppeteer|playwright/i.test(navigator.userAgent || ''); } catch (e) { return false; } }
+  function check(f){
+    if (String(f.website || '').trim() || automated()) return { bot: true };
+    if (Date.now() - T0 < 4000) return { error: 'One moment — please check your details and press Send again.' };
+    var name = String(f.name || '').trim(), email = String(f.email || '').trim(), phone = String(f.phone || '').trim(), msg = String(f.message || '');
+    if (name.length > MAX.name || email.length > MAX.email || phone.length > MAX.phone || msg.length > MAX.message) return { error: 'That is longer than the form takes — please shorten it.' };
+    if (/https?:\/\/|www\.|<[a-z\/!]/i.test(name)) return { error: 'Please put just your name in the Name box.' };
+    if (email && !/^[^@\s<>]+@[^@\s<>]+\.[a-z]{2,}$/i.test(email)) return { error: 'Please check your e-mail address.' };
+    if (email && DISPOSABLE.test(email)) return { error: 'Please use your regular e-mail address (not a temporary one) — or just give us a phone number.' };
+    if (phone) { var dg = phone.replace(/\D/g, '').length; if (dg < 7 || dg > 15 || /[a-z]/i.test(phone.replace(/ext|x/gi, ''))) return { error: 'Please check your phone number.' }; }
+    if ((msg.match(/https?:\/\//gi) || []).length > 3) return { error: 'Please include at most 3 links — or call us.' };
+    var list = sends(), now = Date.now(), h = hash([name, email, phone, msg].join('|').toLowerCase());
+    if (list.some(function(x){ return x.h === h && now - x.t < 30 * 60e3; })) return { dup: true };
+    if (list.filter(function(x){ return now - x.t < 10 * 60e3; }).length >= 3 || list.length >= 6) return { error: 'We already have several messages from you — we will be in touch. In a hurry? Call (901) 585-0944.' };
+    return { ok: true, h: h };
+  }
+  function sent(h, btn){
+    try { var l = sends(); l.push({ t: Date.now(), h: h }); localStorage.setItem('gc_sends', JSON.stringify(l.slice(-10))); } catch (e) {}
+    if (btn) { btn.disabled = true; setTimeout(function(){ btn.disabled = false; }, 30000); }
+  }
+  var guard = { check: check, sent: sent, limits: limits, MAX: MAX, disposable: function(e){ return DISPOSABLE.test(String(e || '')); }, automated: automated };
+  document.addEventListener('focusin', function(e){ var f = e.target && e.target.form; if (f) limits(f); }, true);
+
   /* ── tags ── */
   function script(src, attrs){ var s = document.createElement('script'); s.async = true; s.src = src; Object.keys(attrs || {}).forEach(function(k){ s.setAttribute(k, attrs[k]); }); document.head.appendChild(s); }
   function clean(v, re){ v = String(v || '').trim(); return re.test(v) ? v : ''; }
@@ -80,30 +124,43 @@
   document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('a[href^="tel:"]'); if (a) conversion('call'); }, true);
 
   /* ── the estimate form (landing pages: <form data-gc-form data-type data-need>) ── */
-  function getToken(){
+  var tokenP = null, tokenFailAt = 0;
+  function getToken(){   /* one request at a time, and not again for 30 s after a failure */
     if (token && Date.now() - tokenAt < 20 * 3600e3) return Promise.resolve(token);
-    return fetch(INTAKE + '?form=1', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.token) { token = j.token; tokenAt = Date.now(); } return token; }, function(){ return null; });
+    if (tokenP) return tokenP;
+    if (Date.now() - tokenFailAt < 30000) return Promise.resolve(null);
+    tokenP = fetch(INTAKE + '?form=1', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.token) { token = j.token; tokenAt = Date.now(); } else tokenFailAt = Date.now(); return token; }, function(){ tokenFailAt = Date.now(); return null; });
+    tokenP.then(function(){ tokenP = null; });
+    return tokenP;
   }
+  /* the CRM takes a form token only once it is 3+ seconds old: wait out the rest */
+  function readyToken(){ return getToken().then(function(t){ var age = Date.now() - tokenAt; return t && age < 3600 ? new Promise(function(r){ setTimeout(function(){ r(t); }, 3600 - age); }) : t; }); }
   function live(){ return /grayco-cs\.com$|netlify\.app$/.test(location.hostname); }
   function send(form){
     var d = new FormData(form), msg = form.querySelector('.msg'), btn = form.querySelector('button[type=submit]');
     var say = function(t, bad){ if (msg) { msg.textContent = t; msg.style.color = bad ? '#B42318' : ''; } };
     var name = String(d.get('name') || '').trim(), phone = String(d.get('phone') || '').trim(), email = String(d.get('email') || '').trim();
+    if (btn && btn.disabled) return;                                   /* already sending */
     if (!name) { say('Please add your name.', true); return; }
     if (!phone && !email) { say('Please add a phone number or an e-mail so we can reach you.', true); return; }
+    var g = check({ name: name, email: email, phone: phone, message: d.get('message'), website: d.get('website') });
+    if (g.bot) { form.reset(); say('Thank you — we got it and will reply within one business day.'); return; }
+    if (g.dup) { say('We already have this message — thank you, we will reply within one business day.'); return; }
+    if (g.error) { say(g.error, true); return; }
     var addr = String(d.get('address') || '').trim(), zip = (addr.match(/\b3[78]\d{3}\b|\b72\d{3}\b/) || [''])[0];
     var town = document.body.dataset.town || '';
     var body = Object.assign({ type: form.dataset.type || 'estimate', service: form.dataset.need || '', name: name, phone: phone, email: email,
-      address: /^\d{5}$/.test(addr) ? '' : addr, zip: zip, city: town, state: town ? 'TN' : '', message: String(d.get('message') || ''),
+      address: /^\d{5}$/.test(addr) ? '' : addr.slice(0, MAX.address), zip: zip, city: town, state: town ? 'TN' : '', message: String(d.get('message') || '').slice(0, MAX.message),
       website: d.get('website'), page: location.href.slice(0, 300), via: 'grayco-cs.com ' + (document.body.dataset.landing ? 'landing page /' + document.body.dataset.landing : 'form') }, attribution());
     if (btn) btn.disabled = true; say('Sending…');
     if (!live()) { say('Preview only — on grayco-cs.com this goes to the GrayCo CRM.'); if (btn) btn.disabled = false; return; }
-    getToken().then(function(t){
+    readyToken().then(function(t){
       body.token = t;
       return fetch(INTAKE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     }).then(function(r){ return r.json().then(function(j){ return { r: r, j: j }; }); }).then(function(x){
       if (btn) btn.disabled = false;
-      if (x.r.ok && x.j.ok !== false) { form.reset(); say('Thank you — we got it and will reply within one business day.'); conversion('form', { need: form.dataset.need || '' }); return; }
+      if (x.r.ok && x.j.ok !== false) { form.reset(); sent(g.h, btn); say('Thank you — we got it and will reply within one business day.'); conversion('form', { need: form.dataset.need || '' }); return; }
+      if (x.r.status === 429) { say('We have had a lot of messages from your connection — please wait a few minutes, or call (901) 585-0944.', true); return; }
       if (/reload/i.test(x.j.error || '')) token = null;
       say(x.j.error || 'We could not send that — please call (901) 585-0944.', true);
     }).catch(function(){ if (btn) btn.disabled = false; say('We could not send that — please call (901) 585-0944.', true); });
@@ -127,7 +184,7 @@
     });
   }
 
-  window.GC = { init: init, conversion: conversion, attribution: attribution, site: site, send: send };
+  window.GC = { init: init, conversion: conversion, attribution: attribution, site: site, send: send, guard: guard, token: getToken, readyToken: readyToken };
 
   /* landing pages start themselves; the main site (index.html) calls GC.init with its own content */
   if (document.documentElement && !window.__GC_SPA) {

@@ -69,6 +69,21 @@ button, the estimate form (straight to the CRM), real GrayCo projects, FAQs and 
 the two conversion labels (form sent, phone tap), Meta pixel ID, CallRail swap script. Any left empty falls back
 to the CRM's Marketing → 🌐 Website, pixels & guides. Nothing loads until an ID is set.
 
+## Protection against bots and floods (siteguard)
+
+- **Forms** (contact, landing-page estimate, news sign-up) — `GC.guard` in `gc-track.js`: hidden honeypot box, 4-second
+  minimum, length/format limits, throw-away e-mail services refused, script-driven/headless browsers silently dropped,
+  the same message never sent twice, max 3 sends per 10 minutes per browser. The CRM checks again on its side.
+- **The site's own functions** — `netlify/functions/_guard.mjs`: per-IP limits (Netlify Blobs, in-memory fallback), body
+  caps, JSON only, CORS to grayco-cs.com only, uploads limited to real photos/videos (no SVG/HTML). Clear abuse (a script
+  hitting the sign-in/save/upload doors, 20 wrong passwords in an hour, 1,200+ reads a minute) is **blocked until an Admin
+  reviews it**: list in Blobs store `grayco-guard` (`block-ip-*`, `block-fp-*`), incidents in `incidents-YYYY-MM-DD`.
+  Review / unblock: `/.netlify/functions/guard-admin` with header `x-guard-key: GUARD_ADMIN_KEY` (set the same secret on
+  this site and the CRM). Optional `GUARD_REPORT_URL` (+ `GUARD_REPORT_KEY`): each incident is also posted there (the CRM's
+  7 AM digest). No real-time alerts.
+- **Security headers** — `netlify.toml` (`[[headers]]`). Adding a new outside script or service = add its address to the
+  Content-Security-Policy there, or the browser will refuse it.
+
 ## Google Analytics
 
 Create a GA4 property at analytics.google.com, copy the Measurement ID

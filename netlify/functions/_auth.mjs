@@ -23,4 +23,6 @@ export function authorized(email, password) {
 }
 export const notSetUp = () => !process.env.ADMIN_PASSWORD;
 export const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+/* siteguard: wrong passwords are counted per IP across check-login, save-content and upload-media (10 per 15 minutes) */
+export const FAIL = ['login-fail', 10, 15 * 60e3];

@@ -9,6 +9,29 @@
 [functions]
   node_bundler = "esbuild"
 
+# ── siteguard: security headers on every page ──
+# Content-Security-Policy: scripts only from this site + Google Analytics/Ads, Meta pixel and CallRail; the CRM is the
+# only outside address forms and scripts may send to; nobody may put the site in a frame (clickjacking).
+# 'unsafe-inline' stays for scripts because index.html uses inline handlers (onsubmit=, onclick=, onerror=); a nonce-based
+# policy would need those moved into script first. Adding a new outside script/service = add its address here.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://www.google.com https://connect.facebook.net https://*.callrail.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://crm.grayco-cs.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.doubleclick.net https://www.googleadservices.com https://www.facebook.com https://connect.facebook.net https://*.callrail.com wss://*.callrail.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://*.doubleclick.net https://www.facebook.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://crm.grayco-cs.com; frame-ancestors 'none'; upgrade-insecure-requests"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=(), browsing-topics=()"
+    Strict-Transport-Security = "max-age=31536000"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    X-Permitted-Cross-Domain-Policies = "none"
+
+# the site's own functions: keep them out of search results
+[[headers]]
+  for = "/.netlify/functions/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 # Each page has its own address so Google and Bing index it (see build-pages.mjs).
 [[redirects]]
   from = "/company"
