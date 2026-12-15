@@ -118,6 +118,9 @@ export const SECTIONS = {
   life:        { l: 'Life at GrayCo', f: { kicker: ['Small line', 't', 60], heading: ['Heading', 't', 80], text: ['Text', 'x', 700], button: ['Button', 't', 60], image: ['Photo', 'i'] } },
   cta:         { l: 'Call to action band', f: { heading: ['Heading', 't', 100], text: ['Text', 'x', 300], button: ['Button', 't', 40] } },
   contact:     { l: 'Contact info', f: { address: ['Address', 't', 160], phone: ['Phone', 't', 30], email: ['E-mail', 't', 80], hours: ['Hours', 't', 160], intro: ['Intro', 'x', 400] } },
+  articles:    { l: '📰 News articles', list: 60, f: { title: ['Headline', 't', 120], date: ['Show from (date)', 'd'], until: ['Take down after (optional)', 'd'], tag: ['Tag (e.g. On the job · Bartlett)', 't', 60], image: ['Photo', 'i'], summary: ['Short summary (shows on the card)', 'x', 300], body: ['The article (a blank line starts a new paragraph)', 'x', 8000] } },
+  alerts:      { l: '📣 Website alerts (banner, between two dates)', list: 10, f: { text: ['Alert text', 't', 160], start: ['Start (date)', 'd'], end: ['End (date)', 'd'], link: ['Link (e.g. /contact)', 't', 300], linkLabel: ['Link words', 't', 30] } },
+  offers:      { l: '🎟 Coupons and offers (between two dates)', list: 12, f: { title: ['Title', 't', 80], offer: ['The offer (only what the owner OK’d)', 't', 60], text: ['Details', 'x', 400], code: ['Code to mention', 't', 30], terms: ['Fine print', 'x', 400], start: ['Start (date)', 'd'], end: ['End (date)', 'd'], image: ['Photo', 'i'] } },
   social:      { l: 'Social links', key: 'footer', f: { google: ['Google profile link', 't', 300], facebook: ['Facebook link', 't', 300], instagram: ['Instagram link', 't', 300], linkedin: ['LinkedIn link', 't', 300] } }
 };
 const okLink = v => v === '' || /^(\/[\w\-./#?=&%]*|https:\/\/[^\s"'<>]{4,290}|tel:\+?[\d-]{7,16}|mailto:[^\s"'<>]{3,80})$/.test(v);
@@ -126,6 +129,7 @@ function cleanObj(fields, o) {
   for (const [k, [, ty, max, n]] of Object.entries(fields)) {
     const v = o ? o[k] : undefined; if (v === undefined) continue;
     if (ty === 'b') out[k] = v === true;
+    else if (ty === 'd') { if (v === '' || /^20\d\d-[01]\d-[0-3]\d$/.test(String(v))) out[k] = String(v); }
     else if (ty === 'i') { if (v === '' || workPhotoOk(v)) out[k] = v; }
     else if (ty === 's') { if (Array.isArray(v)) out[k] = v.map(x => ptxt(x, max)).filter(Boolean).slice(0, n || 10); }
     else { const c = ty === 'x' ? String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, ' ').trim().slice(0, max) : ptxt(v, max);

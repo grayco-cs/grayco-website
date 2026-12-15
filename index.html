@@ -310,6 +310,19 @@
 
   /* PROJECTS — typographic index */
   .projects{background:var(--paper)}
+  /* website alerts (banner) and coupons / offers — made in the CRM, each shows only between its start and end dates */
+  #gcAlerts{background:var(--accent,#e8601c);color:#fff;font:600 15px/1.4 var(--sans,system-ui)}
+  #gcAlerts .al{display:flex;gap:12px;align-items:center;justify-content:center;padding:10px 44px 10px 16px;position:relative;text-align:center;flex-wrap:wrap}
+  #gcAlerts .al+.al{border-top:1px solid rgba(255,255,255,.3)}
+  #gcAlerts a{color:#fff;font-weight:800;text-decoration:underline}
+  #gcAlerts button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#fff;font-size:20px;width:36px;height:36px;cursor:pointer}
+  .offers{background:var(--paper);padding:clamp(48px,7vw,90px) 0}
+  .offer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+  .offer{border:2px dashed var(--accent,#e8601c);background:#fff;padding:22px;display:grid;gap:8px;align-content:start}
+  .offer img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+  .offer .big{font:800 clamp(26px,3vw,34px)/1.05 var(--display,inherit);color:var(--accent,#e8601c)}
+  .offer h3{margin:0;font-size:20px}.offer p{margin:0}.offer .code{font:700 14px var(--mono,monospace);letter-spacing:.08em;background:var(--paper);padding:6px 10px;justify-self:start}
+  .offer .fine{font-size:12px;color:var(--mute)}
   .projects .head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px;flex-wrap:wrap}
   .filters{display:flex;flex-wrap:wrap;gap:26px;margin-bottom:8px;border-bottom:2px solid var(--ink);padding-bottom:0}
   .filters button{font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:12px 0;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:var(--mute);cursor:pointer}
@@ -669,6 +682,8 @@
 
 <div class="tickerband" aria-hidden="true"><div class="tk" id="ticker"></div></div>
 
+<section class="offers" id="offersHome" hidden><div class="wrap"><div class="head rv in"><div><h2 class="h2">Current offers</h2></div></div><div class="offer-grid" id="offerGrid"></div></div></section>
+
 <section class="news" id="newsHome">
   <div class="wrap">
     <div class="head rv">
@@ -913,20 +928,38 @@ function render(){
   document.getElementById('cards').innerHTML = C.cards.map((c,i) => `
     <article class="card rv in"><span class="idx">${String(i+1).padStart(2,'0')} —</span>${ph(c.image, 'Photo — '+c.title, c.title)}
       <div class="body"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><a class="more" href="${esc(c.link||'#contact')}">${esc(c.button||'Learn More')} ${AR}</a></div></article>`).join('');
+  // website alerts, offers, CRM news articles — each one only between its dates (today, the visitor's own calendar day)
+  const TODAY = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+  const between = (a, b) => (!a || a <= TODAY) && (!b || b >= TODAY);
+  const niceDay = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
+  const ALERTS = (C.alerts || []).filter(a => a.text && between(a.start, a.end));
+  let hid = []; try { hid = JSON.parse(sessionStorage.getItem('gc_alert_x') || '[]'); } catch (e) {}
+  let ab = document.getElementById('gcAlerts'); if (!ab) { ab = document.createElement('div'); ab.id = 'gcAlerts'; ab.setAttribute('role', 'region'); ab.setAttribute('aria-label', 'Alerts'); document.body.insertBefore(ab, document.body.firstChild); }
+  const shownAl = ALERTS.filter(a => !hid.includes(a.text));
+  ab.innerHTML = shownAl.map(a => `<div class="al"><span>${esc(a.text)}</span>${a.link ? `<a href="${esc(a.link)}">${esc(a.linkLabel || 'Learn more')}</a>` : ''}<button aria-label="Close" data-alx="${esc(a.text)}">×</button></div>`).join('');
+  ab.hidden = !shownAl.length;
+  ab.onclick = e => { const x = e.target.closest('[data-alx]'); if (!x) return; try { hid.push(x.getAttribute('data-alx')); sessionStorage.setItem('gc_alert_x', JSON.stringify(hid)); } catch (er) {} x.parentNode.remove(); if (!ab.children.length) ab.hidden = true; };
+  const OFFERS = (C.offers || []).filter(o => o.title && o.offer && between(o.start, o.end));
+  document.getElementById('offerGrid').innerHTML = OFFERS.map(o => `<article class="offer">${o.image ? `<img src="${esc(src(o.image))}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="big">${esc(o.offer)}</div><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.code ? `<span class="code">Mention code ${esc(o.code)}</span>` : ''}<a class="more" href="/contact">Claim it — contact us ${AR}</a>${o.end ? `<span class="fine">Ends ${esc(niceDay(o.end))}.</span>` : ''}${o.terms ? `<span class="fine">${esc(o.terms)}</span>` : ''}</article>`).join('');
+  document.getElementById('offersHome').hidden = !OFFERS.length;
+  const artSlug = a => (String(a.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + (a.date ? '-' + a.date : '')).replace(/^-/, '');
+  const ARTS = (C.articles || []).filter(a => a.title && between(a.date, a.until)).sort((x, y) => (x.date || '') < (y.date || '') ? 1 : -1)
+    .map(a => ({ title: a.title, text: a.summary || String(a.body || '').slice(0, 220), image: a.image, tag: a.tag || niceDay(a.date), link: '/posts/?a=' + encodeURIComponent(artSlug(a)), date: a.date || '' }));
   // news
   const newsCard = n => `
-    <article class="news-card">${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener">`:''}${ph(n.image, 'Photo', n.title)}${n.link?'</a>':''}<span class="d">${esc(n.tag)}</span><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${n.link?`<a class="more" href="${esc(n.link)}" target="_blank" rel="noopener">Read More ${AR}</a>`:''}</article>`;
+    <article class="news-card">${n.link?`<a href="${esc(n.link)}"${/^\//.test(n.link)?'':' target="_blank" rel="noopener"'}>`:''}${ph(n.image, 'Photo', n.title)}${n.link?'</a>':''}<span class="d">${esc(n.tag)}</span><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${n.link?`<a class="more" href="${esc(n.link)}"${/^\//.test(n.link)?'':' target="_blank" rel="noopener"'}>Read More ${AR}</a>`:''}</article>`;
   const NEWS_MAX = 10;   /* the newest 10 show; older ones drop off the page (their own post links keep working) */
-  document.getElementById('rail').innerHTML = C.news.slice(0, NEWS_MAX).map(newsCard).join('');
-  document.getElementById('newsGrid').innerHTML = C.news.slice(0, NEWS_MAX).map(newsCard).join('');
-  document.getElementById('newsHome').hidden = !C.news.length;
+  const NEWS0 = ARTS.concat(C.news);
+  document.getElementById('rail').innerHTML = NEWS0.slice(0, NEWS_MAX).map(newsCard).join('');
+  document.getElementById('newsGrid').innerHTML = NEWS0.slice(0, NEWS_MAX).map(newsCard).join('');
+  document.getElementById('newsHome').hidden = !NEWS0.length;
   /* News from the CRM: newsletters approved in GrayCo CRM (Marketing) show here automatically, newest first, ahead of the hand-entered cards */
   if (!render._crmNews) { render._crmNews = fetch('https://crm.grayco-cs.com/.netlify/functions/mkt-public?news=1').then(r => r.json()).then(j => (j && j.posts || []).slice(0, NEWS_MAX)).catch(() => []); }
   render._crmNews.then(list => {
     if (!list.length) return;
     const fmt = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); } catch(e){ return d || ''; } };
-    const cards = list.map(p => ({ title: p.title, text: p.summary, image: p.image, tag: fmt(p.date), link: '/posts/?p=' + encodeURIComponent(p.slug) }));
-    const all = cards.concat(C.news).slice(0, NEWS_MAX), html = all.map(newsCard).join('');
+    const cards = list.map(p => ({ title: p.title, text: p.summary, image: p.image, tag: fmt(p.date), link: '/posts/?p=' + encodeURIComponent(p.slug), date: String(p.date || '') }));
+    const all = ARTS.concat(cards).sort((x, y) => x.date < y.date ? 1 : -1).concat(C.news).slice(0, NEWS_MAX), html = all.map(newsCard).join('');
     const g = document.getElementById('newsGrid'), r = document.getElementById('rail'), h = document.getElementById('newsHome');
     if (g) g.innerHTML = html; if (r) r.innerHTML = html; if (h) h.hidden = !all.length;
   });

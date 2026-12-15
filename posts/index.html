@@ -29,7 +29,7 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clam
 </style>
 </head>
 <body>
-<div class="top"><a href="/" aria-label="GrayCo Construction Services home"><img src="/gc-logo-white.png" alt="GrayCo Construction Services" width="113" height="64" style="height:64px;width:auto;display:block"></a><a href="/water-damage-mitigation-bartlett-tn/">Water damage</a><a href="/fire-damage-restoration-bartlett-tn/">Fire damage</a><a href="/storm-damage-restoration-bartlett-tn/">Storm damage</a><a href="/news/">News</a><a class="ph" href="tel:+19015850944">(901) 585-0944</a></div>
+<div class="top"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" height="64" style="height:64px;width:auto;display:block;filter:brightness(0) invert(1)"></a><a href="/water-damage-mitigation-bartlett-tn/">Water damage</a><a href="/fire-damage-restoration-bartlett-tn/">Fire damage</a><a href="/storm-damage-restoration-bartlett-tn/">Storm damage</a><a href="/news/">News</a><a class="ph" href="tel:+19015850944">(901) 585-0944</a></div>
 <section class="hero"><div class="wrap"><div class="kick">GrayCo News</div><h1 id="h1">News from GrayCo</h1><p class="muted" id="lead">Home tips for every season, the work our crews finished around Memphis and Bartlett, and the GrayCo referral program.</p></div></section>
 <section class="sec"><div class="wrap">
 <div id="out"><p class="muted">Loading…</p></div>
@@ -61,6 +61,27 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clam
     var d = document.createElement('div'); d.appendChild(t.content); return d.innerHTML;
   }
   var out = document.getElementById('out'), sl = slugNow();
+  /* 📰 articles written in GrayCo CRM (website editor) live in the site's own content; each shows from its date until its take-down date */
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function artSlug(a){ return (String(a.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + (a.date ? '-' + a.date : '')).replace(/^-/, ''); }
+  function arts(){ return fetch('/.netlify/functions/get-content', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : {}; }).then(function(c){ var t = today();
+    return ((c && c.articles) || []).filter(function(a){ return a.title && (!a.date || a.date <= t) && (!a.until || a.until >= t); }); }).catch(function(){ return []; }); }
+  function paras(b){ return String(b || '').split(/\n\s*\n/).map(function(x){ x = x.trim(); return x ? '<p>' + esc(x).replace(/\n/g, '<br>') + '</p>' : ''; }).join(''); }
+  function imgSrc(u){ return /^https:\/\//.test(u || '') || /^\/(img\/|\.netlify\/functions\/media\?id=)/.test(u || '') ? u : ''; }
+  var aSl = new URLSearchParams(location.search).get('a');
+  if (aSl) { sl = ''; arts().then(function(l){
+      var a = l.filter(function(x){ return artSlug(x) === aSl; })[0];
+      if (!a) { document.title = 'Not found | GrayCo News'; out.innerHTML = '<p>This article is not on GrayCo News any more. <a href="/news/">See all news</a>.</p>'; return; }
+      document.title = a.title + ' | GrayCo News — GrayCo Construction Services';
+      meta('meta[name="description"]', 'content', a.summary || a.title); meta('link[rel="canonical"]', 'href', SITE + '/posts/?a=' + encodeURIComponent(aSl));
+      meta('meta[property="og:title"]', 'content', a.title);
+      document.getElementById('h1').textContent = a.title; document.getElementById('lead').textContent = [a.tag, nice(a.date)].filter(Boolean).join(' · ');
+      var im = imgSrc(a.image);
+      out.innerHTML = '<article class="body">' + (im ? '<img src="' + esc(im) + '" alt="" style="width:100%;height:auto">' : '') + paras(a.body || a.summary) + '</article><a class="btn" href="/contact">Get a free estimate</a><p style="margin-top:28px"><a href="/news/">← All GrayCo News</a></p>';
+      var ld = document.createElement('script'); ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title, datePublished: a.date || undefined, image: im ? [im.charAt(0) === '/' ? SITE + im : im] : undefined, mainEntityOfPage: SITE + '/posts/?a=' + encodeURIComponent(aSl), publisher: { '@type': 'Organization', name: 'GrayCo Construction Services' } });
+      document.head.appendChild(ld);
+    }); }
   function fail(){ out.innerHTML = '<p class="muted">News could not be loaded right now. Call us at <a href="tel:+19015850944">(901) 585-0944</a>.</p>'; }
   if (sl) {
     fetch(API + '?news=' + encodeURIComponent(sl)).then(function(r){ return r.status === 404 ? { notFound: true } : r.json(); }).then(function(j){
@@ -75,12 +96,12 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clam
       ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: p.title, datePublished: p.date, image: p.images && p.images.length ? p.images : undefined, mainEntityOfPage: SITE + link(p.slug), publisher: { '@type': 'Organization', name: 'GrayCo Construction Services' } });
       document.head.appendChild(ld);
     }).catch(fail);
-  } else {
-    fetch(API + '?news=1').then(function(r){ return r.json(); }).then(function(j){
-      var l = (j && j.posts) || [];
+  } else if (!aSl) {
+    Promise.all([fetch(API + '?news=1').then(function(r){ return r.json(); }).catch(function(){ return {}; }), arts()]).then(function(res){ var j = res[0];
+      var l = ((j && j.posts) || []).map(function(p){ p.href = link(p.slug); return p; }).concat(res[1].map(function(a){ return { title: a.title, date: a.date || '', summary: a.summary || String(a.body || '').slice(0, 220), image: imgSrc(a.image), href: '/posts/?a=' + encodeURIComponent(artSlug(a)) }; })).sort(function(x, y){ return String(x.date) < String(y.date) ? 1 : -1; });
       if (!l.length) { out.innerHTML = '<p class="muted">The first issue is on its way. Sign up below to get it by e-mail.</p>'; return; }
-      out.innerHTML = l.map(function(p){ return '<div class="post' + (p.image ? ' img' : '') + '">' + (p.image ? '<a href="' + link(p.slug) + '"><img src="' + esc(p.image) + '" alt="" loading="lazy"></a>' : '') +
-        '<div><div class="date">' + esc(nice(p.date)) + '</div><h2><a href="' + link(p.slug) + '">' + esc(p.title) + '</a></h2><p>' + esc(p.summary) + '</p><a href="' + link(p.slug) + '">Read more →</a></div></div>'; }).join('');
+      out.innerHTML = l.map(function(p){ var h = esc(p.href); return '<div class="post' + (p.image ? ' img' : '') + '">' + (p.image ? '<a href="' + h + '"><img src="' + esc(p.image) + '" alt="" loading="lazy"></a>' : '') +
+        '<div><div class="date">' + esc(nice(p.date)) + '</div><h2><a href="' + h + '">' + esc(p.title) + '</a></h2><p>' + esc(p.summary) + '</p><a href="' + h + '">Read more →</a></div></div>'; }).join('');
     }).catch(fail);
   }
   /* siteguard: hidden box filled or a script-driven browser → "thank you", nothing sent · 4 s minimum on the page ·

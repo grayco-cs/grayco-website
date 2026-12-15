@@ -92,4 +92,13 @@ const h1 = hooks; const P4 = await call({ op: 'publish', by: 'a@x' }); ok(P4.j.o
 const c4 = JSON.parse(mem.get('content')); ok(c4.news[0].title === 'New roof in Bartlett' && !c4.news[0].link, 'news: added, bad link dropped');
 ok(c4.footer.facebook === 'https://facebook.com/grayco' && c4.footer.license && !('google' in c4.footer && c4.footer.google === 'nope'), 'social merged, footer kept');
 ok((await call({ op: 'undo', by: 'a@x' })).j.ok && !mem.has('content'), 'undo sections');
+// S12 📰 articles, 📣 alerts and 🎟 offers with dates: bad dates dropped, live at once, undo
+await call({ op: 'draft', slug: '_sections', by: 'mm@x', fields: { name: 'alerts', value: [{ text: 'Frozen pipe? 24/7', start: '2026-12-15', end: '2027-02-28', link: '/water-damage-restoration' }, { text: 'Bad dates', start: '12/15/26', end: 'x' }] } });
+await call({ op: 'draft', slug: '_sections', by: 'mm@x', fields: { name: 'offers', value: [{ title: 'Free estimates', offer: 'Free estimate', start: '2026-12-15', end: '2027-01-31', link: 'javascript:x' }] } });
+await call({ op: 'draft', slug: '_sections', by: 'mm@x', fields: { name: 'articles', value: [{ title: 'New roof in Bartlett', date: '2026-12-15', body: 'Para 1\n\nPara 2 <script>', image: '/img/fire-room.jpg' }] } });
+const h2 = hooks; const P5 = await call({ op: 'publish', by: 'a@x' }); ok(P5.j.ok && hooks === h2, 'news / alerts / offers publish at once');
+const c5 = JSON.parse(mem.get('content'));
+ok(c5.alerts.length === 2 && c5.alerts[0].end === '2027-02-28' && !c5.alerts[1].start && !c5.alerts[1].end, 'alert dates kept, bad dates dropped');
+ok(c5.offers[0].offer === 'Free estimate' && c5.articles[0].body.includes('Para 2') && !c5.articles[0].body.includes('<'), 'offer and article saved, no tags');
+ok((await call({ op: 'undo', by: 'a@x' })).j.ok && !mem.has('content'), 'undo news / alerts / offers');
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
