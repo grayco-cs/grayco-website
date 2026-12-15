@@ -56,6 +56,7 @@
   <script>window.__GC_SPA = true;</script><script src="/gc-track.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>window.__GC_SPA__ = 1;</script><script src="/holiday.js" defer></script>
 </head>
 <body>
 <style>
@@ -928,6 +929,8 @@ function render(){
   document.getElementById('cards').innerHTML = C.cards.map((c,i) => `
     <article class="card rv in"><span class="idx">${String(i+1).padStart(2,'0')} —</span>${ph(c.image, 'Photo — '+c.title, c.title)}
       <div class="body"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><a class="more" href="${esc(c.link||'#contact')}">${esc(c.button||'Learn More')} ${AR}</a></div></article>`).join('');
+  /* 🎄 holiday themes: the CRM's changes (turned off, new words, new dates) */
+  window.__GC_HOL_OVER = C.holidays || null; if (window.GCHoliday) window.GCHoliday.apply(window.__GC_HOL_OVER);
   // website alerts, offers, CRM news articles — each one only between its dates (today, the visitor's own calendar day)
   const TODAY = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
   const between = (a, b) => (!a || a <= TODAY) && (!b || b >= TODAY);

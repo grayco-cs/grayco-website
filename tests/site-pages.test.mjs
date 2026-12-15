@@ -101,4 +101,7 @@ const c5 = JSON.parse(mem.get('content'));
 ok(c5.alerts.length === 2 && c5.alerts[0].end === '2027-02-28' && !c5.alerts[1].start && !c5.alerts[1].end, 'alert dates kept, bad dates dropped');
 ok(c5.offers[0].offer === 'Free estimate' && c5.articles[0].body.includes('Para 2') && !c5.articles[0].body.includes('<'), 'offer and article saved, no tags');
 ok((await call({ op: 'undo', by: 'a@x' })).j.ok && !mem.has('content'), 'undo news / alerts / offers');
+// S13 🎄 holiday themes from the CRM: off / words / dates kept, anything else dropped
+{ const { cleanSection } = await import('../landing/edits.mjs'); const hv = cleanSection('holidays', { christmasOff: true, newyearBanner: 'Happy New Year <script>', july4Start: '2027-07-02', july4End: 'nope', evil: 1 });
+  ok(hv.christmasOff === true && hv.newyearBanner === 'Happy New Year script' && hv.july4Start === '2027-07-02' && !('july4End' in hv) && !('evil' in hv), 'holidays cleaned'); }
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

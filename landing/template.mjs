@@ -108,6 +108,7 @@ export function render(p, ctx) {
 <style>${CSS}</style>
 ${ld.map(jsonLd).join('\n')}
 <script src="/gc-track.js" defer></script>
+<script src="/holiday.js" defer></script>
 </head><body data-landing="${esc(p.slug)}" data-town="${esc(isTown ? p.town : '')}" data-service="${esc(isTown ? '' : p.serviceType)}">
 <header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
 <nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="#estimate">Get an estimate</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
@@ -213,6 +214,7 @@ export function renderFaq(ctx) {
 h3.g{font:700 20px/1.3 var(--sans);color:var(--ink);margin:28px 0 10px}h3.g a{text-decoration:none}</style>
 ${ld.map(jsonLd).join('\n')}
 <script src="/gc-track.js" defer></script>
+<script src="/holiday.js" defer></script>
 </head><body data-landing="faq">
 <header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
 <nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="/contact">Contact</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
@@ -295,6 +297,7 @@ export function renderWork(ctx) {
 h3.g{font:700 20px/1.3 var(--sans);color:var(--ink);margin:28px 0 10px}h3.g a{text-decoration:none}</style>
 ${ld.map(jsonLd).join('\n')}
 <script src="/gc-track.js" defer></script>
+<script src="/holiday.js" defer></script>
 </head><body data-landing="our-work">
 <header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
 <nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="/contact">Contact</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
