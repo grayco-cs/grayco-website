@@ -1,0 +1,50 @@
+// node tests/site-pages.test.mjs — the CRM page editor's website side, with an in-memory store and a fake site.
+import { readFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
+process.env.SITE_EDIT_KEY = 'k'.repeat(40); process.env.SITE_BUILD_HOOK = 'https://hook.test/b'; process.env.URL = 'https://grayco-cs.com';
+const M = await import('../netlify/functions/site-pages.mjs');
+const { applyEdits, cleanPage } = await import('../landing/edits.mjs');
+const mem = new Map();
+M._setStore({ get: async (k) => mem.has(k) ? JSON.parse(mem.get(k)) : null, setJSON: async (k, v) => { mem.set(k, JSON.stringify(v)); }, delete: async (k) => { mem.delete(k); } });
+const html = readFileSync('index.html', 'utf8'); let hooks = 0;
+const fetchFake = async (u, o) => { if (u === 'https://grayco-cs.com/') return new Response(html); if (u === 'https://hook.test/b') { hooks++; return new Response('ok'); } if (u.endsWith('/build-info.json')) return new Response(JSON.stringify({ version: '' })); return new Response('no', { status: 404 }); };
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
+const call = async (body, key = process.env.SITE_EDIT_KEY, tsShift = 0) => {
+  const raw = JSON.stringify(body), ts = String(Date.now() + tsShift);
+  const sig = createHmac('sha256', key).update(ts + '.' + raw).digest('hex');
+  const r = await M.handle(new Request('https://grayco-cs.com/.netlify/functions/site-pages', { method: 'POST', body: raw, headers: { 'x-gc-ts': ts, 'x-gc-sig': sig, 'x-nf-client-connection-ip': '1.2.3.4' } }), { fetch: fetchFake });
+  return { status: r.status, j: await r.json() };
+};
+// S1 unsigned / wrong key / stale are refused
+ok((await call({ op: 'list' }, 'x'.repeat(40))).status === 401, 'wrong key refused');
+ok((await call({ op: 'list' }, undefined, -10 * 60e3)).status === 401, 'stale refused');
+// S2 list
+let L = await call({ op: 'list' }); ok(L.j.ok && L.j.pages.length >= 20 && L.j.pages.some(p => p.slug === 'mold-remediation'), 'list pages');
+ok(L.j.home.current.hero && L.j.home.current.hero.h1, 'home current');
+// S3 draft is cleaned: html stripped, unknown fields dropped, unknown slug refused
+await call({ op: 'draft', slug: 'bartlett', by: 'a@x', fields: { h1: 'Bartlett <script>x</script> contractor', evil: 'x', faqs: [['Q1?', 'A1'], ['', 'no']] } });
+L = await call({ op: 'list' }); const bd = L.j.pages.find(p => p.slug === 'bartlett').draft;
+ok(bd && !/[<>]/.test(bd.h1) && !bd.evil && bd.faqs.length === 1, 'draft cleaned ' + JSON.stringify(bd));
+ok((await call({ op: 'draft', slug: 'nope', fields: { h1: 'x' } })).status === 400, 'unknown slug');
+// S4 preview shows the draft words, not live
+const pv = await call({ op: 'preview', slug: 'bartlett' }); ok(pv.j.html.includes('Bartlett script x /script contractor') || pv.j.html.includes('Bartlett scriptx/script contractor') || /Bartlett\s*script/.test(pv.j.html), 'preview has draft');
+ok(pv.j.html.includes('noindex'), 'preview noindex');
+// S5 home draft + publish: content updated now, pages-live updated, build hook called once, draft cleared
+await call({ op: 'draft', slug: 'home', by: 'a@x', fields: { hero: { h1: 'We build it' }, stats: [{ num: '24/7', label: 'Water line' }] } });
+const P = await call({ op: 'publish', by: 'a@x' }); ok(P.j.ok && P.j.deploying && hooks === 1, 'publish ' + JSON.stringify(P.j));
+const live = JSON.parse(mem.get('pages-live')); ok(live.pages.bartlett && live.version === P.j.version, 'live saved');
+const content = JSON.parse(mem.get('content')); ok(content.hero.h1 === 'We build it' && content.hero.highlight && content.stats.length === 1 && content.projects, 'home merged into full content');
+ok((await call({ op: 'publish' })).status === 400, 'nothing to push');
+// S6 public live read
+const r = await M.handle(new Request('https://grayco-cs.com/.netlify/functions/site-pages?live=1', { headers: { 'x-nf-client-connection-ip': '5.6.7.8' } }));
+ok((await r.json()).pages.bartlett, 'live=1 read');
+// S7 undo restores previous (no pages, content gone back to default) and calls the hook again; backups kept
+const U = await call({ op: 'undo', by: 'a@x' }); ok(U.j.ok && hooks === 2, 'undo');
+ok(Object.keys(JSON.parse(mem.get('pages-live')).pages).length === 0 && !mem.has('content'), 'undo restored');
+ok([...mem.keys()].some(k => k.startsWith('pages-live-backup-')), 'backups kept');
+ok((await call({ op: 'undo' })).status === 400, 'nothing left to undo');
+// S8 applyEdits only touches known pages and known fields
+const out = applyEdits([{ slug: 'a', h1: 'x', services: ['b'] }], { pages: { a: { h1: 'y', services: ['evil'] }, z: { h1: 'q' } } });
+ok(out.length === 1 && out[0].h1 === 'y' && out[0].services[0] === 'b', 'applyEdits');
+ok(Object.keys(cleanPage({ title: 'x'.repeat(200) })).length === 1 && cleanPage({ title: 'x'.repeat(200) }).title.length === 70, 'limits');
+console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

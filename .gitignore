@@ -3,3 +3,4 @@ pages/
 l/
 _redirects
 .netlify/
+build-info.json

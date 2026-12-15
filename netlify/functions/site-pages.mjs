@@ -1,0 +1,168 @@
+// Website page editing from the GrayCo CRM (📣 Marketing → 🌐 Website).
+//
+// WHO: only the CRM's own server (netlify/functions/site-edit.js there) — every call is signed with SITE_EDIT_KEY (the
+// same secret on both Netlify sites; HMAC-SHA256 over "<timestamp>.<body>", 5-minute window). The CRM decides who may
+// edit (admins and the Marketing Manager) and who may push live (admins, or an admin approving the Marketing Manager's
+// ✅ Approvals card). The one public read is GET ?live=1: the PUSHED page words (public text anyway), for the build.
+//
+// WHAT it keeps (Netlify Blobs store "grayco-site", next to the gear editor's "content"):
+//   pages-draft   { pages: { slug: fields }, home: { hero, stats }, by: { slug: email }, at }      saved, not live
+//   pages-live    { pages: { slug: fields }, version, at, by }                                    read by every build
+//   pages-history [ { version, at, by, slugs, undo } ]  + pages-live-backup-<version>, content-backup-push-<version>
+//                 every push keeps what it replaced (archive, never delete); "undo" puts the last one back.
+// Home page words (hero, stats) go into "content" — the gear editor's document — and show at once; service and town
+// pages are static HTML (for Google and AI search), so a push starts a new deploy with SITE_BUILD_HOOK (~1–2 minutes).
+import { getStore } from '@netlify/blobs';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { limited } from './_guard.mjs';
+import { cleanPage, cleanHome, FIELDS } from '../../landing/edits.mjs';
+import { buildCtx, contentOf } from '../../landing/ctx.mjs';
+import { render } from '../../landing/template.mjs';
+
+const SITE = (process.env.URL || 'https://grayco-cs.com').replace(/\/$/, '');
+const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+let STORE = null;
+export function _setStore(x) { STORE = x; }   /* tests */
+const store = () => STORE || getStore('grayco-site');
+const readJ = async (k, d) => { try { const v = await store().get(k, { type: 'json' }); return v == null ? d : v; } catch (e) { return d; } };
+
+export function signed(key, ts, sig, raw, now = Date.now()) {
+  if (!key || key.length < 32 || !/^\d{10,14}$/.test(String(ts)) || !/^[a-f0-9]{64}$/.test(String(sig))) return false;
+  if (Math.abs(now - Number(ts)) > 5 * 60e3) return false;
+  const want = createHmac('sha256', key).update(ts + '.' + raw).digest();
+  const got = Buffer.from(sig, 'hex');
+  return got.length === want.length && timingSafeEqual(got, want);
+}
+
+let htmlCache = null;
+async function siteHtml(deps) {
+  if (htmlCache && Date.now() - htmlCache.at < 5 * 60e3) return htmlCache.html;
+  const r = await (deps.fetch || fetch)(SITE + '/', { headers: { 'user-agent': 'GrayCo-site-pages' } });
+  if (!r.ok) throw new Error('could not read the home page (' + r.status + ')');
+  const html = await r.text(); htmlCache = { html, at: Date.now() }; return html;
+}
+const FIELD_KEYS = Object.keys(FIELDS);
+const fieldsOf = p => { const o = {}; FIELD_KEYS.forEach(k => { if (p[k] != null && p[k] !== '') o[k] = p[k]; }); return o; };
+const labelOf = p => p.kind === 'town' ? p.town + ', ' + p.state : p.serviceType;
+
+async function list(deps) {
+  const html = await siteHtml(deps);
+  const live = await readJ('pages-live', { pages: {}, version: '' }), draft = await readJ('pages-draft', { pages: {}, home: null, by: {} });
+  const { all } = buildCtx(html, { pages: {} });
+  const content = (await readJ('content', null)) || contentOf(html);
+  const hist = (await readJ('pages-history', [])).slice(-8).reverse().map(h => ({ version: h.version, at: h.at, by: h.by, slugs: h.slugs, undone: !!h.undone, isUndo: !!h.isUndo }));
+  let built = ''; try { const r = await (deps.fetch || fetch)(SITE + '/build-info.json', { headers: { 'cache-control': 'no-cache' } }); if (r.ok) built = String((await r.json()).version || ''); } catch (e) {}
+  return {
+    ok: true, site: SITE,
+    pages: all.map(p => ({ slug: p.slug, kind: p.kind, label: labelOf(p), url: SITE + '/' + p.slug, defaults: fieldsOf(p), live: live.pages[p.slug] || null, draft: draft.pages[p.slug] || null, by: (draft.by || {})[p.slug] || '' })),
+    home: { current: { hero: content.hero || {}, stats: content.stats || [] }, draft: draft.home || null, by: (draft.by || {}).home || '' },
+    live: { version: live.version || '', at: live.at || '', by: live.by || '', built, isLive: !live.version || built === live.version },
+    history: hist, setup: { buildHook: !!process.env.SITE_BUILD_HOOK }
+  };
+}
+
+async function saveDraft(b) {
+  const d = await readJ('pages-draft', { pages: {}, home: null, by: {} }); d.by = d.by || {};
+  const by = String(b.by || '').slice(0, 120);
+  if (b.slug === 'home') { const h = cleanHome(b.fields); if (Object.keys(h).length) { d.home = h; d.by.home = by; } else { d.home = null; delete d.by.home; } }
+  else {
+    const html = await siteHtml(b.__deps || {}); const { all } = buildCtx(html, { pages: {} });
+    if (!all.some(p => p.slug === b.slug)) return json({ ok: false, error: 'Unknown page.' }, 400);
+    const f = cleanPage(b.fields);
+    if (Object.keys(f).length) { d.pages[b.slug] = f; d.by[b.slug] = by; } else { delete d.pages[b.slug]; delete d.by[b.slug]; }
+  }
+  d.at = new Date().toISOString();
+  await store().setJSON('pages-draft', d);
+  return json({ ok: true });
+}
+
+async function preview(b, deps) {
+  if (b.slug === 'home') return json({ ok: true, html: null });
+  const html = await siteHtml(deps);
+  const live = await readJ('pages-live', { pages: {} }), d = await readJ('pages-draft', { pages: {} });
+  const pages = Object.assign({}, live.pages, d.pages);
+  if (b.fields) pages[b.slug] = cleanPage(b.fields);
+  const { all, ctx } = buildCtx(html, { pages });
+  const p = all.find(x => x.slug === b.slug); if (!p) return json({ ok: false, error: 'Unknown page.' }, 400);
+  const out = render(p, ctx).replace('<head>', '<head><base href="' + SITE + '/"><meta name="robots" content="noindex">');
+  return json({ ok: true, html: '<!-- PREVIEW — not live -->' + out });
+}
+
+async function deploy(deps) {
+  const hook = process.env.SITE_BUILD_HOOK;
+  if (!hook) return false;
+  const r = await (deps.fetch || fetch)(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+  return r.ok;
+}
+
+async function publish(b, deps) {
+  const d = await readJ('pages-draft', { pages: {}, home: null, by: {} });
+  const slugs = Object.keys(d.pages || {}); const homeEdit = d.home && Object.keys(d.home).length;
+  if (!slugs.length && !homeEdit) return json({ ok: false, error: 'Nothing to push — save a change first.' }, 400);
+  if (slugs.length && !process.env.SITE_BUILD_HOOK) return json({ ok: false, error: 'The website needs its build hook (SITE_BUILD_HOOK) before service and town pages can be pushed.' }, 503);
+  const version = Date.now().toString(36), at = new Date().toISOString(), by = String(b.by || '').slice(0, 120);
+  const live = await readJ('pages-live', { pages: {}, version: '' });
+  const undo = {};
+  if (slugs.length) {
+    await store().setJSON('pages-live-backup-' + version, live); undo.pagesLive = 'pages-live-backup-' + version;
+    const next = { pages: Object.assign({}, live.pages), version, at, by };
+    slugs.forEach(sl => { next.pages[sl] = cleanPage(d.pages[sl]); });
+    await store().setJSON('pages-live', next);
+  }
+  if (homeEdit) {
+    const html = await siteHtml(deps);
+    const cur = (await readJ('content', null));
+    if (cur) { await store().setJSON('content-backup-push-' + version, cur); undo.content = 'content-backup-push-' + version; } else undo.content = '';
+    const base = cur || contentOf(html);
+    if (d.home.hero) base.hero = Object.assign({}, base.hero, d.home.hero);
+    if (d.home.stats) base.stats = d.home.stats;
+    await store().setJSON('content', base);
+  }
+  const hist = await readJ('pages-history', []);
+  hist.push({ version, at, by, slugs: slugs.concat(homeEdit ? ['home'] : []), undo });
+  await store().setJSON('pages-history', hist.slice(-200));
+  await store().setJSON('pages-draft', { pages: {}, home: null, by: {}, at });
+  const built = slugs.length ? await deploy(deps) : true;
+  return json({ ok: true, version, pages: slugs.length, home: !!homeEdit, deploying: slugs.length > 0, deployStarted: built });
+}
+
+async function undoLast(b, deps) {
+  const hist = await readJ('pages-history', []);
+  const h = [...hist].reverse().find(x => !x.undone && !x.isUndo);
+  if (!h) return json({ ok: false, error: 'There is no push to undo.' }, 400);
+  const version = Date.now().toString(36), at = new Date().toISOString(), by = String(b.by || '').slice(0, 120);
+  let pages = false;
+  if (h.undo.pagesLive) { const prev = await readJ(h.undo.pagesLive, { pages: {} }); const cur = await readJ('pages-live', { pages: {} });
+    await store().setJSON('pages-live-backup-' + version, cur); await store().setJSON('pages-live', { pages: prev.pages || {}, version, at, by }); pages = true; }
+  if (h.undo.content !== undefined) { const cur = await readJ('content', null); if (cur) await store().setJSON('content-backup-push-' + version, cur);
+    if (h.undo.content) await store().setJSON('content', await readJ(h.undo.content, cur)); else await store().delete('content'); }
+  h.undone = at;
+  hist.push({ version, at, by, slugs: h.slugs, isUndo: true, undo: {} });
+  await store().setJSON('pages-history', hist.slice(-200));
+  const built = pages ? await deploy(deps) : true;
+  return json({ ok: true, version, undid: h.version, deploying: pages, deployStarted: built });
+}
+
+export async function handle(req, deps = {}) {
+  const u = new URL(req.url);
+  if (req.method === 'GET' && u.searchParams.get('live') === '1') {
+    if (await limited(req, 'site-pages-live', 60, 60e3, { memoryOnly: true })) return json({ error: 'Too many requests' }, 429);
+    return json(await readJ('pages-live', { pages: {}, version: '' }));
+  }
+  if (req.method !== 'POST') return json({ error: 'Not found' }, 404);
+  if (await limited(req, 'site-pages', 300, 3600e3)) return json({ ok: false, error: 'Too many requests — wait a few minutes.' }, 429);
+  const raw = await req.text();
+  if (raw.length > 200000) return json({ ok: false, error: 'Too large' }, 413);
+  if (!process.env.SITE_EDIT_KEY) return json({ ok: false, error: 'Website editing is off until SITE_EDIT_KEY is set on the website.' }, 503);
+  if (!signed(process.env.SITE_EDIT_KEY, req.headers.get('x-gc-ts'), req.headers.get('x-gc-sig'), raw)) return json({ ok: false, error: 'Not signed by the CRM.' }, 401);
+  let b; try { b = JSON.parse(raw); } catch (e) { return json({ ok: false, error: 'Bad request' }, 400); }
+  try {
+    if (b.op === 'list') return json(await list(deps));
+    if (b.op === 'draft') return await saveDraft(Object.assign(b, { __deps: deps }));
+    if (b.op === 'preview') return await preview(b, deps);
+    if (b.op === 'publish') return await publish(b, deps);
+    if (b.op === 'undo') return await undoLast(b, deps);
+    return json({ ok: false, error: 'Unknown request' }, 400);
+  } catch (e) { return json({ ok: false, error: 'The website could not do that: ' + String(e && e.message || e).slice(0, 160) }, 500); }
+}
+export default req => handle(req);
