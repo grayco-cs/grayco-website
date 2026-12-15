@@ -152,6 +152,87 @@ export const SERVICES = [
       ['Is there a warranty?', 'A one-year workmanship warranty in writing on every job.']
     ],
     related: ['bartlett', 'germantown', 'collierville', 'commercial-construction']
+  },
+  {
+    slug: 'mold-remediation',
+    title: 'Mold Remediation Memphis | Find It, Remove It, Rebuild | GrayCo',
+    desc: 'Mold after a leak or flood: GrayCo finds the moisture source, contains the area, removes the mold, dries the structure and rebuilds. Memphis, Bartlett, Collierville, Cordova.',
+    kicker: 'GrayCo Environmental · Mold · Moisture · Rebuild',
+    h1: 'Mold remediation in Memphis and the suburbs',
+    intro: 'Mold is a water problem first. If the moisture is still there, the mold comes back — so we start by finding the leak, the humidity or the old water damage that fed it. Then we seal the area off, remove what cannot be cleaned, clean what can, dry the structure and put the rooms back together. One company, start to finish, and the paperwork your insurance company asks for.',
+    type: 'storm', need: 'Mold',
+    serviceType: 'Mold remediation',
+    bullets: [
+      ['Find the moisture source', 'Moisture meters and a look behind the walls — a slow plumbing leak, a roof leak, condensation or an old water loss that was never dried.'],
+      ['Containment', 'Plastic barriers and negative air with HEPA air scrubbers, so spores stay in the work area and out of the rest of the house.'],
+      ['Removal and cleaning', 'Moldy drywall, insulation and carpet pad out; framing and surfaces that can be saved are cleaned.'],
+      ['Dry it and check it', 'Drying equipment and moisture readings until the structure is dry, and a clearance check before the walls are closed.'],
+      ['The rebuild', 'Drywall, insulation, trim, floors and paint — back the way it was.'],
+      ['Insurance paperwork', 'Photos, readings and a line-item scope when the mold came from a covered water loss.']
+    ],
+    projects: [],
+    steps: [['Call or send the form', 'Tell us what you see or smell and where.'], ['We find the cause', 'No point removing mold if the water is still getting in.'], ['Contain, remove, dry', 'Sealed work area, HEPA air scrubbers, readings every visit.'], ['We rebuild', 'One company puts it back, with a one-year workmanship warranty in writing.']],
+    faqs: [
+      ['Do I need a licensed mold company in Tennessee?', 'Tennessee, Arkansas and Mississippi do not license mold remediation, so anyone can call themselves a mold company. Ask who is doing the work. GrayCo is a licensed general contractor (TN #85034, AR and MS) with IICRC water-restoration training on the ownership team, and we follow industry practice: find the moisture, contain the area, remove, dry and verify.'],
+      ['Will my insurance pay for mold?', 'Often yes when the mold came from a sudden water loss your policy covers, like a burst pipe; usually not when it came from a long, slow leak or humidity. Many policies also cap mold coverage. We document it either way and work with your adjuster.'],
+      ['Can I just spray it with bleach?', 'Not on drywall, insulation or wood — the mold is in the material, not only on the surface, and the moisture that fed it is still there. Small spots on hard surfaces like tile can be cleaned; anything larger, or anything that keeps coming back, should be opened up and dried.'],
+      ['How long does mold remediation take?', 'Most residential jobs take a few days for containment, removal and drying, then the rebuild. We give you the schedule after we have found the source and seen how far it goes.']
+    ],
+    related: ['water-damage-restoration', 'insurance-restoration', 'asbestos-removal', 'lead-paint']
+  },
+  {
+    slug: 'lead-paint',
+    title: 'Lead-Safe Renovation & Lead Paint Memphis | EPA RRP | GrayCo',
+    desc: 'Remodeling or repairing a home built before 1978? GrayCo does lead-safe renovation under the EPA RRP rule: containment, HEPA cleanup and cleaning verification. Memphis area.',
+    kicker: 'GrayCo Environmental · Lead paint · EPA RRP',
+    h1: 'Lead-safe renovation for homes built before 1978',
+    intro: 'Most homes in Memphis built before 1978 have lead paint somewhere under the newer coats. Sanding, cutting or tearing it out makes lead dust — the kind that harms children and pregnant women. GrayCo does renovation, repair and painting in older homes the lead-safe way the EPA requires, with an EPA RRP-certified renovator on the ownership team, and keeps the records.',
+    type: 'estimate', need: 'Lead paint',
+    serviceType: 'Lead-safe renovation',
+    bullets: [
+      ['Before we start', 'You get the EPA Renovate Right pamphlet, and we talk through which work will disturb painted surfaces.'],
+      ['Containment', 'Plastic sheeting, sealed doorways and covered floors so dust stays in the work area.'],
+      ['Lead-safe work practices', 'No open-flame burning, no power sanding or blasting without HEPA dust collection, misting and hand tools where they make sense.'],
+      ['HEPA cleanup', 'HEPA vacuums and wet cleaning every day, and cleaning verification before the area is opened back up.'],
+      ['Windows, doors, trim and siding', 'The places where old paint rubs, chips and gets cut most.'],
+      ['Records', 'Every lead-safe job is documented and kept in the job file.']
+    ],
+    projects: [],
+    steps: [['Call or send the form', 'Tell us the year the house was built and what you want done.'], ['Test or assume', 'We test the painted surfaces or treat them as lead.'], ['Lead-safe work', 'Containment, lead-safe methods and HEPA cleanup every day.'], ['Verify and hand back', 'Cleaning verification before the room is yours again.']],
+    faqs: [
+      ['Does my house have lead paint?', 'If it was built before 1978 it might — lead paint was banned for homes in 1978, and the older the house, the more likely. The only way to know is to test the painted surfaces you plan to disturb.'],
+      ['When does the EPA RRP rule apply?', 'When paid work disturbs painted surfaces in a home or child-occupied facility built before 1978 — more than 6 square feet of paint per room inside, or more than 20 square feet outside, or any window replacement. The work has to be done by an EPA-certified firm with a certified renovator.'],
+      ['Is lead-safe renovation the same as lead abatement?', 'No. Lead-safe renovation (RRP) is how we do remodeling and repairs without spreading lead dust. Lead abatement is work meant to permanently remove the lead hazard — for example after a child has an elevated blood lead level — and it has its own state certifications. Ask us and we will tell you which one your job needs and how it would be handled.'],
+      ['Does it cost more?', 'Some — the containment, cleanup and verification take time and materials. Your estimate shows the lead-safe work as its own lines so you can see it.']
+    ],
+    related: ['home-remodeling', 'asbestos-removal', 'mold-remediation', 'memphis']
+  },
+  {
+    slug: 'asbestos-removal',
+    title: 'Asbestos Removal & Testing Memphis | Renovation & Demolition | GrayCo',
+    desc: 'Popcorn ceilings, old floor tile, pipe insulation: GrayCo gets it tested, has it removed by a state-licensed asbestos abatement contractor and handles the rebuild. Memphis, TN, MS, AR.',
+    kicker: 'GrayCo Environmental · Asbestos · Renovation & demolition',
+    h1: 'Asbestos testing, removal and the rebuild — handled for you',
+    intro: 'Older homes and buildings can hide asbestos in popcorn ceilings, 9-inch floor tiles, pipe and duct insulation, siding and joint compound. Left alone and intact it is usually not a danger; cut, sanded or torn out, it is. GrayCo manages the whole job: testing by an accredited inspector, removal by a state-licensed asbestos abatement contractor, the required notices, and then our crew rebuilds what was removed.',
+    type: 'estimate', need: 'Asbestos',
+    serviceType: 'Asbestos removal',
+    bullets: [
+      ['Testing first', 'An accredited inspector samples the materials your project will disturb, before anything is torn out.'],
+      ['Licensed abatement', 'Removal is done by a state-licensed asbestos abatement contractor — sealed work area, negative air and proper disposal.'],
+      ['Notices and paperwork', 'State notifications where the job requires them, and every record kept in the job file.'],
+      ['Renovation and demolition projects', 'Commercial buildings and apartment buildings need an asbestos inspection before renovation or demolition — we build it into the schedule.'],
+      ['Water and fire losses', 'Damaged older materials get tested before demolition, so the insurance claim and the cleanup are done right.'],
+      ['The rebuild', 'Ceilings, floors, drywall and finishes put back by GrayCo.']
+    ],
+    projects: [],
+    steps: [['Call or send the form', 'Tell us the age of the building and what you plan to do.'], ['Test', 'Accredited sampling of the materials the work will disturb.'], ['Remove', 'A state-licensed abatement contractor removes it safely and legally.'], ['Rebuild', 'GrayCo puts it back, with a one-year workmanship warranty in writing.']],
+    faqs: [
+      ['Does my popcorn ceiling have asbestos?', 'It might, especially in homes built before the 1980s. You cannot tell by looking — a sample has to be tested by a lab. Do not scrape it until you know.'],
+      ['Can I remove asbestos myself?', 'Do not. Disturbing it releases fibers that cause lung disease years later, and the material has to be removed and disposed of under federal and state rules. Get it tested first; if it is positive, it goes to a licensed abatement contractor.'],
+      ['Who does the removal?', 'A state-licensed asbestos abatement contractor that GrayCo hires and manages. GrayCo handles the testing, scheduling, notices and the rebuild, so you deal with one company.'],
+      ['Does a commercial renovation need an asbestos inspection?', 'Yes. Federal rules (asbestos NESHAP) require an inspection before renovating or demolishing commercial buildings and apartment buildings, and a state notice before removing regulated amounts or demolishing.']
+    ],
+    related: ['commercial-construction', 'lead-paint', 'mold-remediation', 'fire-damage-restoration']
   }
 ];
 
@@ -255,5 +336,55 @@ export const TOWNS = [
     projects: [],
     services: ['water-damage-restoration', 'fire-damage-restoration', 'insurance-restoration', 'home-remodeling', 'commercial-construction'],
     near: ['memphis', 'desoto-county', 'bartlett', 'cordova']
+  },
+  {
+    slug: 'arlington', town: 'Arlington', state: 'TN',
+    title: 'Arlington TN Contractor | Restoration & Remodeling | GrayCo',
+    desc: 'Arlington, TN: 24/7 water damage, fire and mold restoration, insurance claims, remodels and commercial work — from our Bartlett office just down the road. TN GC #85034.',
+    h1: 'Restoration and remodeling in Arlington, TN',
+    intro: 'Arlington is a short drive east of our Bartlett office. Water heater failures, frozen pipes, storm damage with an insurance claim, a kitchen or bath that needs redoing — one licensed contractor handles it from the first visit to the final walk-through. Water emergencies get an answer 24/7.',
+    projects: [],
+    services: ['water-damage-restoration', 'fire-damage-restoration', 'insurance-restoration', 'home-remodeling', 'mold-remediation', 'commercial-construction'],
+    near: ['lakeland', 'bartlett', 'fayette-county', 'cordova']
+  },
+  {
+    slug: 'lakeland', town: 'Lakeland', state: 'TN',
+    title: 'Lakeland TN Contractor | Water Damage & Remodeling | GrayCo',
+    desc: 'Lakeland, TN: 24/7 water damage restoration, fire and mold, insurance claims and home remodeling, right next door to our Bartlett office. Licensed TN GC #85034.',
+    h1: 'Restoration and remodeling in Lakeland, TN',
+    intro: 'Lakeland sits right between our Bartlett office and Arlington. A leak that ruined a floor, a remodel, a storm claim — one licensed contractor handles it from start to finish. We dry it, document it for your adjuster and rebuild it — and answer water emergencies 24/7.',
+    projects: [],
+    services: ['water-damage-restoration', 'fire-damage-restoration', 'insurance-restoration', 'home-remodeling', 'mold-remediation', 'commercial-construction'],
+    near: ['arlington', 'bartlett', 'cordova', 'memphis']
+  },
+  {
+    slug: 'millington', town: 'Millington', state: 'TN',
+    title: 'Millington TN Contractor | Restoration & Remodeling | GrayCo',
+    desc: 'Millington, TN: 24/7 water damage, fire and mold restoration, insurance claims, remodels and commercial work from our Bartlett office. Licensed TN GC #85034.',
+    h1: 'Restoration and remodeling in Millington, TN',
+    intro: 'Millington is up the road from our Bartlett office, at the north end of Shelby County next to Tipton County. Homes, rentals and businesses here get the same crew and the same paperwork as everywhere else we work: water and fire damage with your insurance company, mold, remodels and commercial work — and water emergencies answered 24/7.',
+    projects: [],
+    services: ['water-damage-restoration', 'fire-damage-restoration', 'insurance-restoration', 'home-remodeling', 'mold-remediation', 'commercial-construction'],
+    near: ['bartlett', 'tipton-county', 'memphis', 'arlington']
+  },
+  {
+    slug: 'southaven', town: 'Southaven', state: 'MS',
+    title: 'Southaven MS Contractor | Water Damage & Remodeling | GrayCo',
+    desc: 'Southaven, MS: 24/7 water damage restoration, fire and mold, insurance claims, remodels and commercial work by a Mississippi-licensed contractor (#27769).',
+    h1: 'Restoration and remodeling in Southaven, Mississippi',
+    intro: 'Southaven is just across the state line from Memphis, and GrayCo is licensed in Mississippi (#27769). Water damage with your insurance company, fire and mold, remodels and commercial finish-outs — one company from the first visit to the final walk-through, and water emergencies answered 24/7.',
+    projects: [],
+    services: ['water-damage-restoration', 'fire-damage-restoration', 'insurance-restoration', 'home-remodeling', 'mold-remediation', 'commercial-construction'],
+    near: ['olive-branch', 'desoto-county', 'memphis', 'germantown']
+  },
+  {
+    slug: 'olive-branch', town: 'Olive Branch', state: 'MS',
+    title: 'Olive Branch MS Contractor | Restoration & Remodeling | GrayCo',
+    desc: 'Olive Branch, MS: 24/7 water damage, fire and mold restoration, insurance claims, remodels and commercial work by a Mississippi-licensed contractor (#27769).',
+    h1: 'Restoration and remodeling in Olive Branch, Mississippi',
+    intro: 'Olive Branch sits south of Collierville and Germantown, and GrayCo is licensed in Mississippi (#27769). Homeowners and businesses here get water and fire damage restoration with their insurance company, mold remediation, remodels and commercial work — and water emergencies answered 24/7.',
+    projects: [],
+    services: ['water-damage-restoration', 'fire-damage-restoration', 'insurance-restoration', 'home-remodeling', 'mold-remediation', 'commercial-construction'],
+    near: ['southaven', 'desoto-county', 'collierville', 'marshall-county']
   }
 ];
