@@ -41,7 +41,7 @@ for (const p of Object.keys(TITLES)) {
 
 /* ── landing pages (landing/pages.mjs → l/<slug>.html at /<slug>), the addresses (_redirects) and sitemap.xml ── */
 const { SERVICES, TOWNS, EMERGENCY_PHONE } = await import('./landing/pages.mjs');
-const { render } = await import('./landing/template.mjs');
+const { render, renderFaq, renderLlms } = await import('./landing/template.mjs');
 const dcAt = html.indexOf('const DEFAULT_CONTENT = ') + 'const DEFAULT_CONTENT = '.length;
 const CONTENT = (() => { let depth = 0, i = dcAt, inStr = false, q = '';   /* the JSON object literal right after DEFAULT_CONTENT = */
   for (; i < html.length; i++) { const c = html[i];
@@ -55,21 +55,22 @@ const projectsFor = titles => (titles || []).map(t => {
   return { title: p.title, cat: p.cat, sqft: p.sqft, desc: p.desc.length > 260 ? p.desc.slice(0, p.desc.lastIndexOf(' ', 250)) + '…' : p.desc, photo: (p.photos || [])[0] || '' };
 }).filter(p => p.photo);
 const all = SERVICES.map(x => Object.assign({ kind: 'service' }, x)).concat(TOWNS.map(x => Object.assign({ kind: 'town', serviceType: 'General contractor' }, x)));
-const slugs = new Set(Object.keys(TITLES));
+const slugs = new Set(Object.keys(TITLES).concat(['faq']));
 all.forEach(p => { if (!/^[a-z0-9-]+$/.test(p.slug) || slugs.has(p.slug)) throw new Error('bad or duplicate landing slug: ' + p.slug); slugs.add(p.slug);
   (p.related || p.near || []).concat(p.services || []).forEach(r => { if (!all.some(x => x.slug === r)) throw new Error(p.slug + ' links to unknown page ' + r); }); });
 const ctx = { site: SITE_URL, phone: CONTENT.contact.phone, phoneHref: '+1' + CONTENT.contact.phone.replace(/\D/g, ''), address: CONTENT.contact.address, all, projectsFor,
   ePhone: EMERGENCY_PHONE, eHref: '+1' + EMERGENCY_PHONE.replace(/\D/g, '') };
 mkdirSync('l', { recursive: true });
 for (const p of all) { writeFileSync(`l/${p.slug}.html`, render(p, ctx)); console.log('wrote l/' + p.slug + '.html'); }
+writeFileSync('l/faq.html', renderFaq(ctx)); writeFileSync('llms.txt', renderLlms(ctx)); console.log('wrote l/faq.html and llms.txt');
 
 /* Netlify reads _redirects before netlify.toml: every landing page at its own address */
 writeFileSync('_redirects', '# written by build-pages.mjs on every deploy — edit landing/pages.mjs, not this file\n' +
-  all.map(p => `/${p.slug}  /l/${p.slug}.html  200`).join('\n') + '\n');
+  all.map(p => `/${p.slug}  /l/${p.slug}.html  200`).concat('/faq  /l/faq.html  200').join('\n') + '\n');
 
 const today = new Date().toISOString().slice(0, 10);
 const PRI = { home: '1.0', services: '0.9', contact: '0.9', projects: '0.8', company: '0.7', careers: '0.5', news: '0.6' };
-const urls = Object.keys(TITLES).map(p => [p === 'home' ? '' : p, PRI[p] || '0.6']).concat(all.map(p => [p.slug, p.kind === 'service' ? '0.9' : '0.8']));
+const urls = Object.keys(TITLES).map(p => [p === 'home' ? '' : p, PRI[p] || '0.6']).concat(all.map(p => [p.slug, p.kind === 'service' ? '0.9' : '0.8'])).concat([['faq', '0.8']]);
 writeFileSync('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => `  <url><loc>${SITE_URL}/${u[0]}</loc><lastmod>${today}</lastmod><priority>${u[1]}</priority></url>`).join('\n') + '\n</urlset>\n');
 console.log('wrote _redirects and sitemap.xml (' + urls.length + ' addresses)');

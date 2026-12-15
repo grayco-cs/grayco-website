@@ -132,7 +132,7 @@ ${p.steps ? `<section><div class="w"><h2 class="s">How it works</h2><div class="
 
 ${faqs.length ? `<section><div class="w"><h2 class="s">Questions we hear</h2>${faqs.map(f => `<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}</div></section>` : ''}
 
-<section class="${faqs.length ? 'alt' : ''}"><div class="w"><h2 class="s">${isTown ? 'Nearby' : 'Related'}</h2><div class="links">${related.map(r => `<a href="/${r.slug}">${esc(r.kind === 'town' ? r.town + ', ' + r.state : r.serviceType)}</a>`).join('')}<a href="/company">About GrayCo</a><a href="/contact">Contact</a></div></div></section>
+<section class="${faqs.length ? 'alt' : ''}"><div class="w"><h2 class="s">${isTown ? 'Nearby' : 'Related'}</h2><div class="links">${related.map(r => `<a href="/${r.slug}">${esc(r.kind === 'town' ? r.town + ', ' + r.state : r.serviceType)}</a>`).join('')}<a href="/faq">Facts &amp; FAQ</a><a href="/company">About GrayCo</a><a href="/contact">Contact</a></div></div></section>
 
 <section class="cta"><div class="w"><h2 class="s">${isTown ? 'Working on something in ' + esc(p.town) + '?' : 'Talk to a GrayCo project manager today'}</h2><div class="btns" style="justify-content:center"><a class="btn o" href="tel:${phoneHref}">Call ${esc(phone)}</a><a class="btn g" href="#estimate">Get a free estimate</a></div></div></section>
 </main>
@@ -143,5 +143,120 @@ ${faqs.length ? `<section><div class="w"><h2 class="s">Questions we hear</h2>${f
 </div></footer>
 <div class="bar"><a href="tel:${p.emergency ? eHref : phoneHref}">📞 ${p.emergency ? 'Call 24/7' : 'Call now'}</a><a href="#estimate">Free estimate</a></div>
 </body></html>
+`;
+}
+
+/* ── /faq: one page of plain facts and direct answers, the page AI search tools (ChatGPT, Perplexity, Google AI,
+   Claude, Copilot) can quote. Every answer comes from landing/pages.mjs or the business facts below, which are the same
+   facts the rest of the site already states — add nothing here that is not true and on the site. ── */
+export function renderFaq(ctx) {
+  const { site, phone, phoneHref, address, all, ePhone, eHref } = ctx;
+  const url = site + '/faq';
+  const services = all.filter(x => x.kind !== 'town'), towns = all.filter(x => x.kind === 'town');
+  const townList = towns.map(t => t.town + ', ' + t.state).join('; ');
+  const facts = [
+    ['Business', 'GrayCo Construction Services LLC — a licensed general contractor (also GrayCo Mitigation for water and fire damage)'],
+    ['Office', address + ' · ' + phone + ' · office@grayco-cs.com · Mon – Fri, 7:00 AM – 5:00 PM'],
+    ['24/7 water emergencies', ePhone + ' — answered every day of the year, nights, weekends and holidays'],
+    ['Licenses', 'General contractor licensed in Tennessee (#85034), Arkansas and Mississippi'],
+    ['Credentials', 'BBB A+ rating · IICRC WRT-certified water restoration training on the ownership team · 1-year workmanship warranty in writing'],
+    ['Services', services.map(s => s.serviceType).join(' · ')],
+    ['Areas served', townList + ' — the Memphis metro and the Mid-South']
+  ];
+  const general = [
+    ['What does GrayCo Construction Services do?', 'GrayCo is a Bartlett, Tennessee general contractor. We do ' + services.map(s => s.serviceType.toLowerCase()).join(', ') + ' — from the first call to the final walk-through, with one company doing the mitigation and the rebuild.'],
+    ['Where is GrayCo located?', 'Our office is at ' + address + '. We work across the Memphis metro and the Mid-South: ' + townList + '.'],
+    ['Is GrayCo licensed?', 'Yes. GrayCo is a licensed general contractor in Tennessee (#85034), Arkansas and Mississippi, and is rated A+ by the Better Business Bureau.'],
+    ['Does GrayCo answer water emergencies 24/7?', 'Yes. Call ' + ePhone + ' any hour, any day. The office line, ' + phone + ', is answered Monday to Friday, 7:00 AM to 5:00 PM.'],
+    ['Does GrayCo work with insurance companies?', 'Yes. We work directly with adjusters and carriers: we document the loss with photos and moisture readings and write a line-item scope for the claim. You choose your contractor — your insurance company does not.'],
+    ['Is GrayCo\'s work guaranteed?', 'Yes — a one-year workmanship warranty, in writing.'],
+    ['How do I get an estimate?', 'Estimates are free. Call ' + phone + ' or send the form on any page of grayco-cs.com; we reply within one business day.']
+  ];
+  const seen = new Set(general.map(f => f[0]));
+  const groups = all.map(p => ({ p, faqs: (p.faqs || []).filter(f => !seen.has(f[0] + '|' + f[1]) && seen.add(f[0] + '|' + f[1])) })).filter(g => g.faqs.length);
+  const allFaqs = general.concat(...groups.map(g => g.faqs));
+  const label = p => p.kind === 'town' ? p.town + ', ' + p.state : p.serviceType;
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'FAQPage', url, mainEntity: allFaqs.map(f => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: site + '/' }, { '@type': 'ListItem', position: 2, name: 'Facts & FAQ', item: url }] }
+  ];
+  const title = 'GrayCo Construction Services — Facts & FAQ | Memphis General Contractor';
+  const desc = 'Straight answers about GrayCo Construction Services: licenses (TN GC #85034, AR, MS), 24/7 water emergencies, insurance claims, warranty, services and the areas we serve around Memphis.';
+  const qa = f => `<details open><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`;
+  return `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#171055">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GrayCo Construction Services">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${site}/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,700..800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>${CSS}
+.facts{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.facts dt,.facts dd{margin:0;padding:12px 16px;border-top:1px solid var(--line)}.facts dt{font-weight:700;color:var(--ink);background:var(--paper)}
+.facts dt:first-of-type,.facts dd:first-of-type{border-top:0}
+@media (max-width:640px){.facts{grid-template-columns:1fr}.facts dd{border-top:0;padding-top:0}}
+h3.g{font:700 20px/1.3 var(--sans);color:var(--ink);margin:28px 0 10px}h3.g a{text-decoration:none}</style>
+${ld.map(jsonLd).join('\n')}
+<script src="/gc-track.js" defer></script>
+</head><body data-landing="faq">
+<header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
+<nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="/contact">Contact</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
+<main>
+<div class="hero"><div class="w" style="display:block">
+<p class="crumbs"><a href="/">Home</a> › Facts &amp; FAQ</p>
+<div class="kick">Licensed general contractor · Bartlett, TN</div>
+<h1>GrayCo Construction Services: facts and straight answers</h1>
+<p class="lead">Who we are, where we work, what we are licensed for and how a job with us goes — in plain words.</p>
+<div class="btns"><a class="btn o" href="tel:${eHref}">Water emergency 24/7: ${esc(ePhone)}</a><a class="btn g" href="tel:${phoneHref}">Office ${esc(phone)}</a></div>
+</div></div>
+<section><div class="w"><h2 class="s">At a glance</h2><dl class="facts">${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl></div></section>
+<section class="alt"><div class="w"><h2 class="s">Common questions</h2>${general.map(qa).join('')}
+${groups.map(g => `<h3 class="g"><a href="/${g.p.slug}">${esc(label(g.p))} →</a></h3>${g.faqs.map(qa).join('')}`).join('\n')}</div></section>
+<section><div class="w"><h2 class="s">Services and areas</h2><div class="links">${all.map(r => `<a href="/${r.slug}">${esc(label(r))}</a>`).join('')}<a href="/company">About GrayCo</a><a href="/contact">Contact</a></div></div></section>
+</main>
+<footer><div class="w cols">
+<div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>
+<div><h4>Services</h4><ul>${services.map(x => `<li><a href="/${x.slug}">${esc(x.serviceType)}</a></li>`).join('')}</ul></div>
+<div><h4>Areas we serve</h4><ul>${towns.map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
+</div></footer>
+<div class="bar"><a href="tel:${eHref}">📞 Call 24/7</a><a href="tel:${phoneHref}">Office</a></div>
+</body></html>
+`;
+}
+
+/* ── /llms.txt: a short plain-text guide to the site for AI tools (llmstxt.org) ── */
+export function renderLlms(ctx) {
+  const { site, phone, address, all, ePhone } = ctx;
+  const services = all.filter(x => x.kind !== 'town'), towns = all.filter(x => x.kind === 'town');
+  return `# GrayCo Construction Services
+
+> Licensed general contractor in Bartlett, Tennessee (Memphis metro), licensed in Tennessee (#85034), Arkansas and Mississippi. Water and fire damage restoration with 24/7 water emergency response, insurance restoration, home remodeling and commercial construction across the Mid-South.
+
+- Office: ${address} · ${phone} · office@grayco-cs.com · Mon–Fri 7:00 AM–5:00 PM
+- 24/7 water emergencies: ${ePhone}
+- BBB A+ rating; IICRC WRT-certified water restoration training on the ownership team; 1-year workmanship warranty in writing
+- Free estimates; replies within one business day
+
+## Key pages
+
+- [Facts & FAQ](${site}/faq): licenses, hours, service area and direct answers to common questions
+- [Services](${site}/services)
+- [Projects](${site}/projects): completed work with photos
+- [About GrayCo](${site}/company)
+- [Contact](${site}/contact)
+
+## Services
+
+${services.map(s => `- [${s.serviceType}](${site}/${s.slug}): ${s.desc}`).join('\n')}
+
+## Areas served
+
+${towns.map(t => `- [${t.town}, ${t.state}](${site}/${t.slug}): ${t.desc}`).join('\n')}
 `;
 }

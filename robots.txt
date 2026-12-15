@@ -1,4 +1,21 @@
+# Search engines and AI search tools are welcome to read and cite the public site.
 User-agent: *
+Allow: /
+Disallow: /.netlify/
+
+# AI search and answer engines (ChatGPT, Perplexity, Claude, Google AI, Copilot, Apple) — named so it is clear they are allowed
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
 Allow: /
 Disallow: /.netlify/
 
