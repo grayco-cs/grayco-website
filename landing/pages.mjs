@@ -224,6 +224,7 @@ export const SERVICES = [
     intro: 'Older homes and buildings can hide asbestos in popcorn ceilings, 9-inch floor tiles, pipe and duct insulation, siding and joint compound. Left alone and intact it is usually not a danger; cut, sanded or torn out, it is. GrayCo manages the whole job: testing by an accredited inspector, removal by a state-licensed asbestos abatement contractor, the required notices, and then our crew rebuilds what was removed.',
     type: 'estimate', need: 'Asbestos',
     serviceType: 'Asbestos removal',
+    photos: [['/img/asb-crew.jpg', 'A GrayCo Environmental crew member in a protective suit, gloves and a respirator — a GrayCo job', 'Suited up for removal work', 'Disposable suit, gloves and a respirator before anyone goes into the work area.'], ['/img/asb-decon.jpg', 'A decontamination chamber at the entrance to a sealed work area, walls opened and lined with plastic — a GrayCo job', 'Decon chamber at the work area', 'The work area is sealed in plastic, and everyone goes through the chamber in and out.']],
     bullets: [
       ['Testing first', 'An accredited inspector samples the materials your project will disturb, before anything is torn out.'],
       ['Licensed abatement', 'Removal is done by a state-licensed asbestos abatement contractor — sealed work area, negative air and proper disposal.'],
