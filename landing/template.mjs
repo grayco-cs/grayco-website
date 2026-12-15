@@ -110,24 +110,24 @@ ${ld.map(jsonLd).join('\n')}
 <script src="/gc-track.js" defer></script>
 </head><body data-landing="${esc(p.slug)}" data-town="${esc(isTown ? p.town : '')}" data-service="${esc(isTown ? '' : p.serviceType)}">
 <header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
-<nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="#estimate">Free estimate</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
+<nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="#estimate">Get an estimate</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
 <main>
 <div class="hero"><div class="w"><div>
 <p class="crumbs"><a href="/">Home</a> › ${esc(isTown ? p.town + ', ' + p.state : p.serviceType)}</p>
 <div class="kick">${esc(isTown ? 'Licensed general contractor · ' + p.town + ', ' + p.state : p.kicker)}</div>
 <h1>${esc(p.h1)}</h1>
 <p class="lead">${esc(p.intro)}</p>
-<div class="btns">${p.emergency ? `<a class="btn o" href="tel:${eHref}">Call 24/7: ${esc(ePhone)}</a>` : `<a class="btn o" href="tel:${phoneHref}">Call ${esc(phone)}</a>`}<a class="btn g" href="#estimate">Get a free estimate</a></div>
+<div class="btns">${p.emergency ? `<a class="btn o" href="tel:${eHref}">Call 24/7: ${esc(ePhone)}</a>` : `<a class="btn o" href="tel:${phoneHref}">Call ${esc(phone)}</a>`}<a class="btn g" href="#estimate">Get an estimate</a></div>
 <ul class="trust">${p.emergency || isTown ? `<li><b>24/7 water emergencies: <a href="tel:${eHref}" style="color:#fff">${esc(ePhone)}</a></b></li>` : ''}<li>TN General Contractor #85034</li><li>Licensed in TN, AR &amp; MS</li><li>BBB A+ rating</li><li>IICRC WRT-certified owner</li><li>1-year workmanship warranty in writing</li></ul>
 </div>
 <form class="form" id="estimate" data-gc-form data-type="${esc(isTown ? 'estimate' : p.type)}" data-need="${esc(needLabel)}" novalidate>
-<h2>Free estimate</h2><p class="sm">${p.emergency ? `<b>Water coming in right now? Call <a href="tel:${eHref}">${esc(ePhone)}</a> — we answer 24/7.</b> ` : ''}We reply within one business day. In a hurry? Call <a href="tel:${phoneHref}">${esc(phone)}</a>.</p>
+<h2>Get an estimate</h2><p class="sm">${p.emergency ? `<b>Water coming in right now? Call <a href="tel:${eHref}">${esc(ePhone)}</a> — we answer 24/7.</b> ` : ''}We reply within one business day, and estimates are free. In a hurry? Call <a href="tel:${phoneHref}">${esc(phone)}</a>.</p>
 <label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required maxlength="100">
 <div class="two"><div><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div><div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="254"></div></div>
 <label for="f-addr">Address or ZIP</label><input id="f-addr" name="address" autocomplete="street-address" maxlength="200"${isTown ? ` placeholder="${esc(p.town)}, ${esc(p.state)}"` : ''}>
 <label for="f-msg">What happened / what do you need?</label><textarea id="f-msg" name="message" maxlength="4000"></textarea>
 <label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off" maxlength="200"></label>
-<button class="btn o" type="submit">Send — free estimate</button><p class="msg" role="status" aria-live="polite"></p>
+<button class="btn o" type="submit">Send</button><p class="msg" role="status" aria-live="polite"></p>
 </form></div></div>
 
 <section><div class="w"><h2 class="s">${isTown ? 'What we do in ' + esc(p.town) : 'What we handle'}</h2><div class="grid">${bullets}</div></div></section>
@@ -143,14 +143,14 @@ ${faqs.length ? `<section><div class="w"><h2 class="s">Questions we hear</h2>${f
 
 <section class="${faqs.length ? 'alt' : ''}"><div class="w"><h2 class="s">${isTown ? 'Nearby' : 'Related'}</h2><div class="links">${related.map(r => `<a href="/${r.slug}">${esc(r.kind === 'town' ? r.town + ', ' + r.state : r.serviceType)}</a>`).join('')}<a href="/faq">Facts &amp; FAQ</a><a href="/our-work">Our work</a><a href="/company">About GrayCo</a><a href="/contact">Contact</a></div></div></section>
 
-<section class="cta"><div class="w"><h2 class="s">${isTown ? 'Working on something in ' + esc(p.town) + '?' : 'Talk to a GrayCo project manager today'}</h2><div class="btns" style="justify-content:center"><a class="btn o" href="tel:${phoneHref}">Call ${esc(phone)}</a><a class="btn g" href="#estimate">Get a free estimate</a></div></div></section>
+<section class="cta"><div class="w"><h2 class="s">${isTown ? 'Working on something in ' + esc(p.town) + '?' : 'Talk to a GrayCo project manager today'}</h2><div class="btns" style="justify-content:center"><a class="btn o" href="tel:${phoneHref}">Call ${esc(phone)}</a><a class="btn g" href="#estimate">Get an estimate</a></div></div></section>
 </main>
 <footer><div class="w cols">
 <div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>
 <div><h4>Services</h4><ul>${all.filter(x => x.kind !== 'town').map(x => `<li><a href="/${x.slug}">${esc(x.serviceType)}</a></li>`).join('')}</ul></div>
 <div><h4>Areas we serve</h4><ul>${all.filter(x => x.kind === 'town').map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
 </div></footer>
-<div class="bar"><a href="tel:${p.emergency ? eHref : phoneHref}">📞 ${p.emergency ? 'Call 24/7' : 'Call now'}</a><a href="#estimate">Free estimate</a></div>
+<div class="bar"><a href="tel:${p.emergency ? eHref : phoneHref}">📞 ${p.emergency ? 'Call 24/7' : 'Call now'}</a><a href="#estimate">Get an estimate</a></div>
 </body></html>
 `;
 }
@@ -307,7 +307,7 @@ ${ld.map(jsonLd).join('\n')}
 <p class="links" style="margin-top:14px">${withPh.map(x => `<a href="#${esc(x.slug)}">${esc(x.serviceType)}</a>`).join('')}</p>
 <div class="btns"><a class="btn o" href="tel:${eHref}">Water emergency 24/7: ${esc(ePhone)}</a><a class="btn g" href="tel:${phoneHref}">Office ${esc(phone)}</a></div>
 </div></div>
-${withPh.map((x, i) => `<section${i % 2 ? ' class="alt"' : ''} id="${esc(x.slug)}"><div class="w"><h2 class="s">${esc(x.serviceType)}</h2><div class="grid">${x.items.map(workCard).join('')}</div><p style="margin-top:14px"><a href="/${x.slug}">${esc(x.serviceType)}: how it works and a free estimate →</a></p></div></section>`).join('\n')}
+${withPh.map((x, i) => `<section${i % 2 ? ' class="alt"' : ''} id="${esc(x.slug)}"><div class="w"><h2 class="s">${esc(x.serviceType)}</h2><div class="grid">${x.items.map(workCard).join('')}</div><p style="margin-top:14px"><a href="/${x.slug}">${esc(x.serviceType)}: how it works →</a></p></div></section>`).join('\n')}
 </main>
 <footer><div class="w cols">
 <div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>
