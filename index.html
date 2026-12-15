@@ -939,7 +939,7 @@ function render(){
   ab.innerHTML = shownAl.map(a => `<div class="al"><span>${esc(a.text)}</span>${a.link ? `<a href="${esc(a.link)}">${esc(a.linkLabel || 'Learn more')}</a>` : ''}<button aria-label="Close" data-alx="${esc(a.text)}">×</button></div>`).join('');
   ab.hidden = !shownAl.length;
   ab.onclick = e => { const x = e.target.closest('[data-alx]'); if (!x) return; try { hid.push(x.getAttribute('data-alx')); sessionStorage.setItem('gc_alert_x', JSON.stringify(hid)); } catch (er) {} x.parentNode.remove(); if (!ab.children.length) ab.hidden = true; };
-  const OFFERS = (C.offers || []).filter(o => o.title && o.offer && between(o.start, o.end));
+  const OFFERS = (C.offers || []).filter(o => o.title && o.offer && !/^\s*free (estimates?|consultations?)\s*$/i.test(o.offer) && between(o.start, o.end));   /* estimates are always free — never a 'current offer' (owner) */
   document.getElementById('offerGrid').innerHTML = OFFERS.map(o => `<article class="offer">${o.image ? `<img src="${esc(src(o.image))}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="big">${esc(o.offer)}</div><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.code ? `<span class="code">Mention code ${esc(o.code)}</span>` : ''}<a class="more" href="/contact">Claim it — contact us ${AR}</a>${o.end ? `<span class="fine">Ends ${esc(niceDay(o.end))}.</span>` : ''}${o.terms ? `<span class="fine">${esc(o.terms)}</span>` : ''}</article>`).join('');
   document.getElementById('offersHome').hidden = !OFFERS.length;
   const artSlug = a => (String(a.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + (a.date ? '-' + a.date : '')).replace(/^-/, '');
