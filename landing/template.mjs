@@ -133,7 +133,7 @@ ${ld.map(jsonLd).join('\n')}
 <section><div class="w"><h2 class="s">${isTown ? 'What we do in ' + esc(p.town) : 'What we handle'}</h2><div class="grid">${bullets}</div></div></section>
 ${myWork.length ? `<section class="alt" id="our-work"><div class="w"><h2 class="s">From our ${esc(p.serviceType.toLowerCase())} jobs</h2><div class="grid">${myWork.slice(0, 4).map(workCard).join('')}</div><p class="sm" style="margin-top:14px">Real GrayCo job photos — addresses and names left out. <a href="/our-work#${esc(p.slug)}">See all ${esc(p.serviceType.toLowerCase())} photos →</a></p></div></section>` : ''}
 
-${projs.length ? `<section class="alt"><div class="w"><h2 class="s">${isTown ? 'Recent work in and near ' + esc(p.town) : 'Recent ' + esc(p.serviceType.toLowerCase()) + ' projects'}</h2><div class="grid">${projs.map(x => `<article class="pj"><img src="${esc(cld(x.photo, 640))}" alt="${esc(x.title)}" loading="lazy" width="640" height="422"><div><span class="tag">${esc([x.cat, x.sqft].filter(Boolean).join(' · '))}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></div></article>`).join('')}</div><p style="margin-top:18px"><a href="/projects">See all GrayCo projects →</a></p></div></section>` : ''}
+<section class="alt"><div class="w"><h2 class="s">Recent projects, start to finish</h2><p>Full jobs from beginning to end — what it looked like, the work in the middle and the finished result — are on our projects page.</p><p style="margin-top:14px"><a class="btn o" href="/projects">See recent projects →</a></p></div></section>
 
 ${p.steps ? `<section><div class="w"><h2 class="s">How it works</h2><div class="steps">${p.steps.map(st => `<div><h3>${esc(st[0])}</h3><p>${esc(st[1])}</p></div>`).join('')}</div></div></section>` : ''}
 

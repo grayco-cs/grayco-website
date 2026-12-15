@@ -1056,11 +1056,15 @@ function render(){
 /* projects */
 let filter = 'All', showAll = true;
 function renderFilters(){
-  const cats = ['All', ...[...new Set(CONTENT.projects.map(p=>p.cat).filter(Boolean))]];
+  const SHOWN = CONTENT.projects.filter(p => !p.hidden); const cats = ['All', ...[...new Set(SHOWN.map(p=>p.cat).filter(Boolean))]];
   if (!cats.includes(filter)) filter = 'All';
-  document.getElementById('filters').innerHTML = cats.map(c => `<button aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c)}<b>${c==='All'?CONTENT.projects.length:CONTENT.projects.filter(p=>p.cat===c).length}</b></button>`).join('');
+  document.getElementById('filters').innerHTML = cats.map(c => `<button aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c)}<b>${c==='All'?SHOWN.length:SHOWN.filter(p=>p.cat===c).length}</b></button>`).join('');
 }
-function visible(){ return CONTENT.projects.map((p,i)=>({...p,id:i})).filter(p => filter==='All' || p.cat===filter); }
+function visible(){ return CONTENT.projects.map((p,i)=>({...p,id:i})).filter(p => !p.hidden && (filter==='All' || p.cat===filter)); }
+/* start to finish: a photo may be labelled Beginning / Middle / End (stages[i]); those come first, in that order */
+const STAGE_ORDER = { Beginning: 0, Middle: 1, End: 2 };
+function staged(p){ const st = Array.isArray(p.stages) ? p.stages : []; return (p.photos||[]).map((u,i)=>({ u, s: STAGE_ORDER[st[i]] != null ? st[i] : '' , i })).sort((a,b)=>(a.s?STAGE_ORDER[a.s]:3)-(b.s?STAGE_ORDER[b.s]:3) || a.i-b.i); }
+function hasStages(p){ return new Set((p.stages||[]).filter(x => STAGE_ORDER[x] != null)).size >= 2; }
 function renderProjects(){
   const list = visible(), shown = showAll ? list : list.slice(0,6);
   document.getElementById('pj-grid').innerHTML = shown.map((p,i) => `
@@ -1068,7 +1072,7 @@ function renderProjects(){
       <span class="no">${String(i+1).padStart(2,'0')}</span>
       <h3>${esc(p.title)}</h3>
       <span class="k">${[p.cat, p.type, p.sqft, p.dur].filter(Boolean).map(esc).join('  ·  ')}</span>
-      <div class="ph"><img src="${esc(src(p.photos[0]||''))}" alt="${esc(p.title)}" loading="lazy" onerror="this.remove()"><span class="tag"></span><span class="cnt">${p.photos.length}${p.video?' · ▶':''}</span></div>
+      <div class="ph"><img src="${esc(src(p.photos[0]||''))}" alt="${esc(p.title)}" loading="lazy" onerror="this.remove()"><span class="tag">${hasStages(p)?'Start to finish':''}</span><span class="cnt">${p.photos.length}${p.video?' · ▶':''}</span></div>
       <p></p></button>`).join('');
   const sm = document.getElementById('showMore');
   sm.style.display = list.length > 6 && !showAll ? '' : 'none';
@@ -1076,16 +1080,16 @@ function renderProjects(){
 }
 const modal = document.getElementById('modal'); let cur = null;
 function openModal(id){
-  const p = CONTENT.projects[id]; if (!p) return; cur = {...p, id};
+  const p0 = CONTENT.projects[id]; if (!p0) return; const sp = staged(p0); const p = {...p0, photos: sp.map(x=>x.u)}; cur = {...p, id, stageOf: sp.map(x=>x.s)};
   document.getElementById('mcat').textContent = p.cat + (p.type ? ' · ' + p.type : '');
   document.getElementById('mtitle').textContent = p.title;
   document.getElementById('mdesc').textContent = p.desc;
   document.getElementById('mspecs').innerHTML = [['Size',p.sqft],['Duration',p.dur],['Photos',p.photos.length]].filter(x=>x[1]).map(x=>`<div>${x[0]}<b>${esc(x[1])}</b></div>`).join('');
-  document.getElementById('mthumbs').innerHTML = p.photos.map((u,i)=>`<button data-i="${i}" aria-current="${i===0}"><img src="${esc(src(u))}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('');
+  document.getElementById('mthumbs').innerHTML = p.photos.map((u,i)=>`<button data-i="${i}" aria-current="${i===0}"${cur.stageOf[i]?` title="${cur.stageOf[i]}"`:''}><img src="${esc(src(u))}" alt="${esc(cur.stageOf[i]||'')}" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('');
   const mv = document.getElementById('mvid'); mv.hidden = !p.video; mv.innerHTML = p.video ? videoEmbed(p.video) : '';
   setPhoto(0); modal.classList.add('open'); document.body.style.overflow = 'hidden'; document.getElementById('mx').focus();
 }
-function setPhoto(i){ const img = document.getElementById('mbig'); img.style.display=''; img.src = src(cur.photos[i]||''); img.onerror = () => { img.style.display='none'; }; document.querySelectorAll('#mthumbs button').forEach(b => b.setAttribute('aria-current', +b.dataset.i===i)); }
+function setPhoto(i){ const tg = document.querySelector('#modal .big .tag'); if (tg) tg.textContent = (cur.stageOf && cur.stageOf[i]) || 'Photo'; const img = document.getElementById('mbig'); img.style.display=''; img.src = src(cur.photos[i]||''); img.onerror = () => { img.style.display='none'; }; document.querySelectorAll('#mthumbs button').forEach(b => b.setAttribute('aria-current', +b.dataset.i===i)); }
 function closeModal(){ modal.classList.remove('open'); document.body.style.overflow = ''; document.getElementById('mvid').innerHTML=''; }
 function stepProject(d){ const list = visible(); const i = list.findIndex(p => p.id===cur.id); openModal(list[(i+d+list.length)%list.length].id); }
 
@@ -1107,7 +1111,7 @@ st.addEventListener('click', () => { const o = sb.classList.toggle('open'); st.s
 function siteSearch(ev){
   ev.preventDefault();
   const q = document.getElementById('q').value.trim().toLowerCase(); if (!q) return false;
-  const i = CONTENT.projects.findIndex(p => (p.title+' '+p.desc+' '+p.cat+' '+p.type).toLowerCase().includes(q));
+  const i = CONTENT.projects.findIndex(p => !p.hidden && (p.title+' '+p.desc+' '+p.cat+' '+p.type).toLowerCase().includes(q));
   if (i >= 0) { sb.classList.remove('open'); openModal(i); return false; }
   const hit = [...document.querySelectorAll('main section')].find(s => !s.hidden && s.textContent.toLowerCase().includes(q));
   if (hit) { const pg = hit.closest('.page'); if (pg && !pg.classList.contains('on')) { go(pg.dataset.page); setTimeout(() => hit.scrollIntoView({behavior:'smooth'}), 150); } else hit.scrollIntoView({behavior:'smooth'}); sb.classList.remove('open'); }

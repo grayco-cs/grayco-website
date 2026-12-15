@@ -71,4 +71,25 @@ const C2 = buildCtx(html, lw).ctx; ok(C2.work[0].id === 'pair1' && !C2.work.some
 const water = T.render(C2.all.find(x => x.slug === 'water-damage-restoration'), C2); ok(water.includes('>BEFORE<') && water.includes('>AFTER<') && water.includes('Kitchen leak'), 'service page shows the pair');
 const ow = T.renderWork(C2); ok(ow.includes('id="water-damage-restoration"') && !ow.includes('fire-melted.jpg'), 'job photos page grouped, archived out');
 const U2 = await call({ op: 'undo', by: 'a@x' }); ok(U2.j.ok && !JSON.parse(mem.get('pages-live')).work, 'undo brings back the earlier list');
+// S10 🏗 recent projects, start to finish: stages per photo, archive hides, instant (no build), undo
+L = await call({ op: 'list' }); ok(L.j.projects && L.j.projects.current.length >= 1 && L.j.projects.stages.includes('Middle'), 'list: projects');
+const pj = L.j.projects.current.concat([
+  { title: 'Kitchen fire, start to finish', cat: 'Restoration', desc: 'Burned out, gutted, rebuilt', photos: ['/img/fire-room.jpg', up.j.url, '/img/water-kitchen.jpg', 'javascript:x'], stages: ['Beginning', 'Middle', 'End', 'End'] },
+  { title: 'No photos', cat: 'Restoration', photos: [] }, { title: '', photos: ['/img/a.jpg'] }]);
+pj[0].hidden = true;
+await call({ op: 'draft', slug: '_projects', by: 'mm@x', fields: { items: pj } });
+const dp = JSON.parse(mem.get('pages-draft')).projects; ok(dp.length === L.j.projects.current.length + 1 && dp[dp.length - 1].photos.length === 3 && dp[dp.length - 1].stages[1] === 'Middle', 'draft: bad photos/projects dropped, stages kept');
+const h0 = hooks; const P3 = await call({ op: 'publish', by: 'a@x' }); ok(P3.j.ok && !P3.j.deploying && hooks === h0, 'projects publish at once, no build');
+const cp = JSON.parse(mem.get('content')).projects; ok(cp[0].hidden === true && cp[cp.length - 1].title.startsWith('Kitchen fire'), 'content: archived kept, new project in');
+const U3 = await call({ op: 'undo', by: 'a@x' }); ok(U3.j.ok && !mem.has('content'), 'undo projects');
+// S11 every home section from the CRM: news list, social links merge (tracking IDs kept), bad links dropped, instant
+L = await call({ op: 'list' }); ok(L.j.sections && L.j.sections.schema.news && L.j.sections.current.news.length >= 1, 'list: sections');
+const nw = L.j.sections.current.news.slice(); nw.unshift({ tag: 'On the job', title: 'New roof in Bartlett', text: 'Done.', image: '/img/fire-room.jpg', link: 'javascript:alert(1)' });
+ok((await call({ op: 'draft', slug: '_sections', by: 'mm@x', fields: { name: 'news', value: nw } })).j.ok, 'draft news');
+ok((await call({ op: 'draft', slug: '_sections', by: 'mm@x', fields: { name: 'social', value: { facebook: 'https://facebook.com/grayco', google: 'nope' } } })).j.ok, 'draft social');
+ok((await call({ op: 'draft', slug: '_sections', fields: { name: 'evil', value: {} } })).status === 400, 'unknown section refused');
+const h1 = hooks; const P4 = await call({ op: 'publish', by: 'a@x' }); ok(P4.j.ok && hooks === h1, 'sections publish at once');
+const c4 = JSON.parse(mem.get('content')); ok(c4.news[0].title === 'New roof in Bartlett' && !c4.news[0].link, 'news: added, bad link dropped');
+ok(c4.footer.facebook === 'https://facebook.com/grayco' && c4.footer.license && !('google' in c4.footer && c4.footer.google === 'nope'), 'social merged, footer kept');
+ok((await call({ op: 'undo', by: 'a@x' })).j.ok && !mem.has('content'), 'undo sections');
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

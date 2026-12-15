@@ -77,3 +77,66 @@ export function shownWork(seed, edits, cats) {
   const list = edits && Array.isArray(edits.work) ? cleanWork(edits.work, cats) : seed;
   return list.map((x, i) => [x, i]).filter(([x]) => !x.archived).sort((a, b) => (a[0].at < b[0].at ? 1 : a[0].at > b[0].at ? -1 : a[1] - b[1])).map(([x]) => x);
 }
+
+/* ---- Recent projects (the /projects page): start-to-finish jobs. Kept in the "content" store, shown at once. ----
+   { title, cat, type, sqft, dur, desc, photos[], stages[] ('Beginning'|'Middle'|'End'|'' per photo), video, hidden } */
+export const PROJECT_CATS = ['Commercial', 'Residential', 'Restoration', 'Specialty'];
+export const STAGES = ['Beginning', 'Middle', 'End'];
+export const PROJECTS_MAX = 80;
+const ptxt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+export function cleanProjects(list) {
+  if (!Array.isArray(list)) return null;
+  const out = [];
+  for (const p of list.slice(0, PROJECTS_MAX)) {
+    if (!p || typeof p !== 'object') continue;
+    const title = ptxt(p.title, 90); if (!title) continue;
+    const ph = [], st = [];
+    (Array.isArray(p.photos) ? p.photos : []).slice(0, 30).forEach((u, i) => { if (workPhotoOk(u)) { ph.push(u); const s = Array.isArray(p.stages) ? p.stages[i] : ''; st.push(STAGES.includes(s) ? s : ''); } });
+    if (!ph.length) continue;
+    const o = { title, cat: PROJECT_CATS.includes(p.cat) ? p.cat : 'Restoration', type: ptxt(p.type, 60), sqft: ptxt(p.sqft, 30), dur: ptxt(p.dur, 30), desc: ptxt(p.desc, 700), photos: ph };
+    if (st.some(Boolean)) o.stages = st;
+    if (typeof p.video === 'string' && photoOk(p.video)) o.video = p.video; else o.video = '';
+    if (p.hidden === true) o.hidden = true;
+    out.push(o);
+  }
+  return out;
+}
+
+/* ---- Every home-page section, editable from the CRM. Goes into the "content" store and shows at once.
+   Field types: t = one line, x = paragraph, i = photo, s = list of short lines, b = yes/no.  [label, type, max] ---- */
+export const SECTIONS = {
+  tiles:       { l: 'Service tiles', list: 8, f: { title: ['Title', 't', 40], text: ['Short line', 't', 80], tag: ['Tag', 't', 20], link: ['Link (e.g. /water-damage-restoration)', 't', 120], image: ['Photo', 'i'], wide: ['Wide tile', 'b'] } },
+  news:        { l: 'News & on the job', list: 12, f: { tag: ['Tag', 't', 60], title: ['Title', 't', 120], text: ['Text', 'x', 600], image: ['Photo', 'i'], link: ['Link', 't', 300] } },
+  cards:       { l: 'What we do cards', list: 6, f: { title: ['Title', 't', 60], text: ['Text', 'x', 500], button: ['Button', 't', 40], link: ['Link', 't', 300], image: ['Photo', 'i'] } },
+  services:    { l: 'Services list', list: 12, f: { title: ['Title', 't', 60], desc: ['Text', 'x', 400], image: ['Photo', 'i'] } },
+  about:       { l: 'About us', f: { heading: ['Heading', 't', 120], text1: ['Paragraph 1', 'x', 900], text2: ['Paragraph 2', 'x', 900], bullets: ['Bullets', 's', 120, 10] } },
+  team:        { l: 'Team', list: 12, f: { name: ['Name', 't', 60], role: ['Role', 't', 60], email: ['Work e-mail', 't', 80], phone: ['Work phone', 't', 30], bio: ['Bio', 'x', 700], photo: ['Photo', 'i'] } },
+  locations:   { l: 'Areas we serve', list: 10, f: { name: ['Town', 't', 60], copy: ['Text', 'x', 500], image: ['Photo', 'i'] } },
+  commitments: { l: 'Our commitments', list: 10, f: { title: ['Title', 't', 60], text: ['Text', 'x', 500], image: ['Photo', 'i'] } },
+  careers:     { l: 'Careers', f: { heading: ['Heading', 't', 120], text: ['Text', 'x', 900], perks: ['Perks', 's', 100, 10] } },
+  careerPaths: { l: 'Career paths', list: 8, f: { title: ['Title', 't', 60], text: ['Text', 'x', 500], image: ['Photo', 'i'] } },
+  life:        { l: 'Life at GrayCo', f: { kicker: ['Small line', 't', 60], heading: ['Heading', 't', 80], text: ['Text', 'x', 700], button: ['Button', 't', 60], image: ['Photo', 'i'] } },
+  cta:         { l: 'Call to action band', f: { heading: ['Heading', 't', 100], text: ['Text', 'x', 300], button: ['Button', 't', 40] } },
+  contact:     { l: 'Contact info', f: { address: ['Address', 't', 160], phone: ['Phone', 't', 30], email: ['E-mail', 't', 80], hours: ['Hours', 't', 160], intro: ['Intro', 'x', 400] } },
+  social:      { l: 'Social links', key: 'footer', f: { google: ['Google profile link', 't', 300], facebook: ['Facebook link', 't', 300], instagram: ['Instagram link', 't', 300], linkedin: ['LinkedIn link', 't', 300] } }
+};
+const okLink = v => v === '' || /^(\/[\w\-./#?=&%]*|https:\/\/[^\s"'<>]{4,290}|tel:\+?[\d-]{7,16}|mailto:[^\s"'<>]{3,80})$/.test(v);
+function cleanObj(fields, o) {
+  const out = {};
+  for (const [k, [, ty, max, n]] of Object.entries(fields)) {
+    const v = o ? o[k] : undefined; if (v === undefined) continue;
+    if (ty === 'b') out[k] = v === true;
+    else if (ty === 'i') { if (v === '' || workPhotoOk(v)) out[k] = v; }
+    else if (ty === 's') { if (Array.isArray(v)) out[k] = v.map(x => ptxt(x, max)).filter(Boolean).slice(0, n || 10); }
+    else { const c = ty === 'x' ? String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, ' ').trim().slice(0, max) : ptxt(v, max);
+      if (/link$|^link|google|facebook|instagram|linkedin/.test(k) && !okLink(c)) continue; out[k] = c; }
+  }
+  return out;
+}
+/* returns the cleaned value, or null when the section is unknown / the shape is wrong */
+export function cleanSection(name, val) {
+  const S = SECTIONS[name]; if (!S) return null;
+  if (S.list) { if (!Array.isArray(val)) return null; return val.slice(0, S.list).map(x => cleanObj(S.f, x)).filter(x => Object.values(x).some(v => v !== '' && v !== false && !(Array.isArray(v) && !v.length))); }
+  if (!val || typeof val !== 'object' || Array.isArray(val)) return null;
+  return cleanObj(S.f, val);
+}

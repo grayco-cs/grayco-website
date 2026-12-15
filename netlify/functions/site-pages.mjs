@@ -15,7 +15,7 @@
 import { getStore } from '@netlify/blobs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { limited } from './_guard.mjs';
-import { cleanPage, cleanHome, FIELDS, photoOk, cleanWork } from '../../landing/edits.mjs';
+import { cleanPage, cleanHome, FIELDS, photoOk, cleanWork, cleanProjects, PROJECT_CATS, STAGES, SECTIONS, cleanSection } from '../../landing/edits.mjs';
 import { SEED_WORK, WORK_CATS } from '../../landing/work.mjs';
 import { buildCtx, contentOf } from '../../landing/ctx.mjs';
 import { render } from '../../landing/template.mjs';
@@ -64,6 +64,8 @@ async function list(deps) {
     live: { version: live.version || '', at: live.at || '', by: live.by || '', built, isLive: !live.version || built === live.version },
     work: { current: Array.isArray(live.work) ? live.work : SEED_WORK, draft: Array.isArray(draft.work) ? draft.work : null, by: (draft.by || {})._work || '',
       cats: all.filter(p => p.kind !== 'town').map(p => ({ slug: p.slug, label: p.serviceType })) },
+    sections: { schema: SECTIONS, current: Object.fromEntries(Object.entries(SECTIONS).map(([n, S]) => [n, (content[S.key || n] !== undefined ? content[S.key || n] : defs[S.key || n]) || (S.list ? [] : {})])), draft: draft.sections || null, by: (draft.by || {})._sections || '' },
+    projects: { current: content.projects || defs.projects || [], draft: Array.isArray(draft.projects) ? draft.projects : null, by: (draft.by || {})._projects || '', cats: PROJECT_CATS, stages: STAGES },
     history: hist, setup: { buildHook: !!process.env.SITE_BUILD_HOOK }
   };
 }
@@ -71,7 +73,11 @@ async function list(deps) {
 async function saveDraft(b) {
   const d = await readJ('pages-draft', { pages: {}, home: null, by: {} }); d.by = d.by || {};
   const by = String(b.by || '').slice(0, 120);
-  if (b.slug === '_work') { const w = cleanWork(b.fields && b.fields.items, WORK_CATS); if (b.fields && b.fields.reset === true) { delete d.work; delete d.by._work; } else { d.work = w; d.by._work = by; } }
+  if (b.slug === '_sections') { const nm = String(b.fields && b.fields.name || ''); if (!SECTIONS[nm]) return json({ ok: false, error: 'Unknown section.' }, 400); d.sections = d.sections || {};
+    if (b.fields.reset === true) delete d.sections[nm]; else { const v = cleanSection(nm, b.fields.value); if (!v) return json({ ok: false, error: 'That section did not look right.' }, 400); d.sections[nm] = v; }
+    if (Object.keys(d.sections).length) d.by._sections = by; else { delete d.sections; delete d.by._sections; } }
+  else if (b.slug === '_projects') { if (b.fields && b.fields.reset === true) { delete d.projects; delete d.by._projects; } else { const pr = cleanProjects(b.fields && b.fields.items); if (!pr) return json({ ok: false, error: 'Projects list missing.' }, 400); d.projects = pr; d.by._projects = by; } }
+  else if (b.slug === '_work') { const w = cleanWork(b.fields && b.fields.items, WORK_CATS); if (b.fields && b.fields.reset === true) { delete d.work; delete d.by._work; } else { d.work = w; d.by._work = by; } }
   else if (b.slug === 'home') { const h = cleanHome(b.fields); if (Object.keys(h).length) { d.home = h; d.by.home = by; } else { d.home = null; delete d.by.home; } }
   else {
     const html = await siteHtml(b.__deps || {}); const { all } = buildCtx(html, { pages: {} });
@@ -122,7 +128,7 @@ async function deploy(deps) {
 async function publish(b, deps) {
   const d = await readJ('pages-draft', { pages: {}, home: null, by: {} });
   const workEdit = Array.isArray(d.work);
-  const slugs = Object.keys(d.pages || {}).concat(workEdit ? ['_work'] : []); const homeEdit = d.home && Object.keys(d.home).length;
+  const slugs = Object.keys(d.pages || {}).concat(workEdit ? ['_work'] : []); const homeEdit = (d.home && Object.keys(d.home).length) || Array.isArray(d.projects) || !!(d.sections && Object.keys(d.sections).length);
   if (!slugs.length && !homeEdit) return json({ ok: false, error: 'Nothing to push — save a change first.' }, 400);
   if (slugs.length && !process.env.SITE_BUILD_HOOK) return json({ ok: false, error: 'The website needs its build hook (SITE_BUILD_HOOK) before service and town pages can be pushed.' }, 503);
   const version = Date.now().toString(36), at = new Date().toISOString(), by = String(b.by || '').slice(0, 120);
@@ -140,13 +146,16 @@ async function publish(b, deps) {
     const cur = (await readJ('content', null));
     if (cur) { await store().setJSON('content-backup-push-' + version, cur); undo.content = 'content-backup-push-' + version; } else undo.content = '';
     const base = cur || contentOf(html);
-    if (d.home.top) base.top = Object.assign({}, base.top || {}, d.home.top);
-    if (d.home.tiles) base.tiles = d.home.tiles;
-    if (d.home.stats) base.stats = d.home.stats;
+    const h = d.home || {};
+    if (Array.isArray(d.projects)) base.projects = cleanProjects(d.projects);
+    Object.entries(d.sections || {}).forEach(([nm, v]) => { const S = SECTIONS[nm], c = S && cleanSection(nm, v); if (!c) return; const k = S.key || nm; base[k] = S.list ? c : Object.assign({}, base[k] || {}, c); });
+    if (h.top) base.top = Object.assign({}, base.top || {}, d.home.top);
+    if (h.tiles) base.tiles = h.tiles;
+    if (h.stats) base.stats = h.stats;
     await store().setJSON('content', base);
   }
   const hist = await readJ('pages-history', []);
-  hist.push({ version, at, by, slugs: slugs.concat(homeEdit ? ['home'] : []), undo });
+  hist.push({ version, at, by, slugs: slugs.concat(d.home && Object.keys(d.home).length ? ['home'] : [], Array.isArray(d.projects) ? ['_projects'] : [], Object.keys(d.sections || {}).map(n => 'section:' + n)), undo });
   await store().setJSON('pages-history', hist.slice(-200));
   await store().setJSON('pages-draft', { pages: {}, home: null, by: {}, at });   /* the work list draft is cleared with the rest */
   const built = slugs.length ? await deploy(deps) : true;
