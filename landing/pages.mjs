@@ -53,7 +53,7 @@ export const SERVICES = [
     h1: 'Fire damage restoration and rebuilds',
     intro: 'After a fire the hard part is not the cleanup — it is the rebuild. We demolish what cannot be saved, smoke-seal the framing so the odor does not come back, reframe, replace the mechanicals and finish the home to better than it was. We have brought back a home the City of Memphis had condemned.',
     type: 'storm', need: 'Fire damage',
-    photos: [['/img/fire-room.jpg', 'A bedroom after a house fire, opened to the framing — a GrayCo fire job'], ['/img/fire-melted.jpg', 'Materials overhead melted by the heat of a fire — a GrayCo fire job']],
+    photos: [['/img/fire-room.jpg', 'A bedroom after a house fire, opened to the framing — a GrayCo fire job'], ['/img/fire-exterior.jpg', 'A two-story home after a fire burned through the roof — a GrayCo fire job'], ['/img/fire-garage.jpg', 'A garage and roof after a house fire, boarded up — a GrayCo fire job'], ['/img/fire-framing.jpg', 'The second floor of a home after a fire, down to charred framing — a GrayCo fire job'], ['/img/fire-garage-row.jpg', 'Garages and roofs after a fire — a GrayCo fire job'], ['/img/fire-melted.jpg', 'Materials overhead melted by the heat of a fire — a GrayCo fire job']],
     serviceType: 'Fire damage restoration',
     bullets: [
       ['Board-up and protection', 'Secure the property so weather and trespassers do no more damage.'],
@@ -82,8 +82,10 @@ export const SERVICES = [
     intro: 'When a storm, a tornado or a car takes out part of your home, you need one contractor who can secure it tonight — we take emergency calls 24/7 — talk to your adjuster tomorrow, and rebuild it right. GrayCo works full-scope insurance restoration from the first assessment to the final walk-through.',
     type: 'storm', need: 'Insurance claim',
     serviceType: 'Insurance restoration',
+    photos: [['/img/tree-house.jpg', 'A tree fallen across a home’s roof — a GrayCo storm and insurance job']],
     bullets: [
       ['Storm and tornado damage', 'Emergency protection, then windows, siding, roof and exterior rebuilt — like our Brighton tornado home.'],
+      ['Trees on the house', 'A tree through the roof: tarped and made safe first, then framing, roof and interior repaired with your insurance claim.'],
       ['Vehicle impact', 'Framing rebuilt and hard-to-find matching brick sourced so the repair disappears.'],
       ['Fire and water losses', 'Mitigation, demolition and the full rebuild.'],
       ['Working with your adjuster', 'Site meetings, photos, and a line-item scope written the way carriers review them.'],
