@@ -188,6 +188,7 @@ export const SERVICES = [
     h1: 'Lead-safe renovation for homes built before 1978',
     intro: 'Most homes in Memphis built before 1978 have lead paint somewhere under the newer coats. Sanding, cutting or tearing it out makes lead dust — the kind that harms children and pregnant women. GrayCo does renovation, repair and painting in older homes the lead-safe way the EPA requires, with an EPA RRP-certified renovator on the ownership team, and keeps the records.',
     type: 'estimate', need: 'Lead paint',
+    photo: '/img/env-crew-2.jpg', photoAlt: 'GrayCo crew in protective suits working inside plastic containment',
     serviceType: 'Lead-safe renovation',
     bullets: [
       ['Before we start', 'You get the EPA Renovate Right pamphlet, and we talk through which work will disturb painted surfaces.'],
@@ -215,6 +216,7 @@ export const SERVICES = [
     h1: 'Asbestos testing, removal and the rebuild — handled for you',
     intro: 'Older homes and buildings can hide asbestos in popcorn ceilings, 9-inch floor tiles, pipe and duct insulation, siding and joint compound. Left alone and intact it is usually not a danger; cut, sanded or torn out, it is. GrayCo manages the whole job: testing by an accredited inspector, removal by a state-licensed asbestos abatement contractor, the required notices, and then our crew rebuilds what was removed.',
     type: 'estimate', need: 'Asbestos',
+    photo: '/img/env-crew-1.jpg', photoAlt: 'GrayCo crew in protective suits and respirators on a containment job',
     serviceType: 'Asbestos removal',
     bullets: [
       ['Testing first', 'An accredited inspector samples the materials your project will disturb, before anything is torn out.'],

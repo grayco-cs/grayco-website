@@ -94,7 +94,7 @@ export function render(p, ctx) {
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="GrayCo Construction Services">
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${esc(projs[0] ? cld(projs[0].photo, 1200) : site + '/icon-512.png')}">
+<meta property="og:image" content="${esc(p.photo ? site + p.photo : projs[0] ? cld(projs[0].photo, 1200) : site + '/icon-512.png')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,700..800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <style>${CSS}</style>
@@ -122,6 +122,7 @@ ${ld.map(jsonLd).join('\n')}
 <button class="btn o" type="submit">Send — free estimate</button><p class="msg" role="status" aria-live="polite"></p>
 </form></div></div>
 
+${p.photo ? `<section style="padding-bottom:0"><div class="w"><img src="${esc(p.photo)}" alt="${esc(p.photoAlt || '')}" width="1320" height="880" loading="lazy" style="width:100%;aspect-ratio:3/2;max-height:520px;object-fit:cover;border-radius:6px"></div></section>` : ''}
 <section><div class="w"><h2 class="s">${isTown ? 'What we do in ' + esc(p.town) : 'What we handle'}</h2><div class="grid">${bullets}</div></div></section>
 
 ${projs.length ? `<section class="alt"><div class="w"><h2 class="s">${isTown ? 'Recent work in and near ' + esc(p.town) : 'Recent ' + esc(p.serviceType.toLowerCase()) + ' projects'}</h2><div class="grid">${projs.map(x => `<article class="pj"><img src="${esc(cld(x.photo, 640))}" alt="${esc(x.title)}" loading="lazy" width="640" height="422"><div><span class="tag">${esc([x.cat, x.sqft].filter(Boolean).join(' · '))}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></div></article>`).join('')}</div><p style="margin-top:18px"><a href="/projects">See all GrayCo projects →</a></p></div></section>` : ''}
