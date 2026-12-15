@@ -48,3 +48,32 @@ export function applyEdits(list, edits) {
   const pages = (edits && edits.pages) || {};
   return list.map(p => pages[p.slug] ? Object.assign({}, p, cleanPage(pages[p.slug])) : p);
 }
+
+/* ── 📸 Job photos: one running list per kind of work (owner, 15 Dec 2026: "post the jobs by work not by job … a running
+   list of photos, before and afters"). An item is one photo or a before / after pair; archived items stay in the list
+   (never deleted) and are not shown. The categories are the service pages. */
+export const WORK_MAX = 400;
+const localImg = u => typeof u === 'string' && /^\/img\/[\w-]{1,60}\.(jpg|jpeg|png|webp)$/.test(u);
+export const workPhotoOk = u => localImg(u) || photoOk(u);
+export function cleanWork(list, cats) {
+  if (!Array.isArray(list)) return [];
+  const ok = new Set(cats || []), seen = new Set();
+  return list.slice(0, WORK_MAX).map(x => {
+    if (!x || typeof x !== 'object') return null;
+    const id = String(x.id || '').replace(/[^\w-]/g, '').slice(0, 40); if (!id || seen.has(id)) return null;
+    if (!ok.has(x.cat)) return null;
+    const kind = x.kind === 'pair' ? 'pair' : 'photo';
+    const ph = (Array.isArray(x.photos) ? x.photos : []).slice(0, kind === 'pair' ? 2 : 1).map(p => Array.isArray(p) && workPhotoOk(p[0]) ? [p[0], clean(p[1], 160)] : null);
+    if (ph.length !== (kind === 'pair' ? 2 : 1) || ph.some(p => !p)) return null;
+    seen.add(id);
+    const at = /^\d{4}-\d{2}-\d{2}/.test(String(x.at || '')) ? String(x.at).slice(0, 24) : '2026-01-01';
+    const o = { id, cat: x.cat, kind, photos: ph, title: clean(x.title, 70), note: clean(x.note, 220), at };
+    if (x.archived === true) o.archived = true;
+    return o;
+  }).filter(Boolean);
+}
+/* the photos shown: pushed list, else the starting list; newest first, archived left out */
+export function shownWork(seed, edits, cats) {
+  const list = edits && Array.isArray(edits.work) ? cleanWork(edits.work, cats) : seed;
+  return list.map((x, i) => [x, i]).filter(([x]) => !x.archived).sort((a, b) => (a[0].at < b[0].at ? 1 : a[0].at > b[0].at ? -1 : a[1] - b[1])).map(([x]) => x);
+}

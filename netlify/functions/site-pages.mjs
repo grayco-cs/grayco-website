@@ -15,7 +15,8 @@
 import { getStore } from '@netlify/blobs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { limited } from './_guard.mjs';
-import { cleanPage, cleanHome, FIELDS, photoOk } from '../../landing/edits.mjs';
+import { cleanPage, cleanHome, FIELDS, photoOk, cleanWork } from '../../landing/edits.mjs';
+import { SEED_WORK, WORK_CATS } from '../../landing/work.mjs';
 import { buildCtx, contentOf } from '../../landing/ctx.mjs';
 import { render } from '../../landing/template.mjs';
 
@@ -61,6 +62,8 @@ async function list(deps) {
     home: { current: { top: Object.assign({}, defs.top, content.top || {}), tiles: content.tiles && content.tiles.length ? content.tiles : defs.tiles || [], stats: content.stats || [] }, draft: draft.home || null, by: (draft.by || {}).home || '' },
     photos: photos.slice(0, 120),
     live: { version: live.version || '', at: live.at || '', by: live.by || '', built, isLive: !live.version || built === live.version },
+    work: { current: Array.isArray(live.work) ? live.work : SEED_WORK, draft: Array.isArray(draft.work) ? draft.work : null, by: (draft.by || {})._work || '',
+      cats: all.filter(p => p.kind !== 'town').map(p => ({ slug: p.slug, label: p.serviceType })) },
     history: hist, setup: { buildHook: !!process.env.SITE_BUILD_HOOK }
   };
 }
@@ -68,7 +71,8 @@ async function list(deps) {
 async function saveDraft(b) {
   const d = await readJ('pages-draft', { pages: {}, home: null, by: {} }); d.by = d.by || {};
   const by = String(b.by || '').slice(0, 120);
-  if (b.slug === 'home') { const h = cleanHome(b.fields); if (Object.keys(h).length) { d.home = h; d.by.home = by; } else { d.home = null; delete d.by.home; } }
+  if (b.slug === '_work') { const w = cleanWork(b.fields && b.fields.items, WORK_CATS); if (b.fields && b.fields.reset === true) { delete d.work; delete d.by._work; } else { d.work = w; d.by._work = by; } }
+  else if (b.slug === 'home') { const h = cleanHome(b.fields); if (Object.keys(h).length) { d.home = h; d.by.home = by; } else { d.home = null; delete d.by.home; } }
   else {
     const html = await siteHtml(b.__deps || {}); const { all } = buildCtx(html, { pages: {} });
     if (!all.some(p => p.slug === b.slug)) return json({ ok: false, error: 'Unknown page.' }, 400);
@@ -117,7 +121,8 @@ async function deploy(deps) {
 
 async function publish(b, deps) {
   const d = await readJ('pages-draft', { pages: {}, home: null, by: {} });
-  const slugs = Object.keys(d.pages || {}); const homeEdit = d.home && Object.keys(d.home).length;
+  const workEdit = Array.isArray(d.work);
+  const slugs = Object.keys(d.pages || {}).concat(workEdit ? ['_work'] : []); const homeEdit = d.home && Object.keys(d.home).length;
   if (!slugs.length && !homeEdit) return json({ ok: false, error: 'Nothing to push — save a change first.' }, 400);
   if (slugs.length && !process.env.SITE_BUILD_HOOK) return json({ ok: false, error: 'The website needs its build hook (SITE_BUILD_HOOK) before service and town pages can be pushed.' }, 503);
   const version = Date.now().toString(36), at = new Date().toISOString(), by = String(b.by || '').slice(0, 120);
@@ -126,7 +131,8 @@ async function publish(b, deps) {
   if (slugs.length) {
     await store().setJSON('pages-live-backup-' + version, live); undo.pagesLive = 'pages-live-backup-' + version;
     const next = { pages: Object.assign({}, live.pages), version, at, by };
-    slugs.forEach(sl => { next.pages[sl] = cleanPage(d.pages[sl]); });
+    if (Array.isArray(live.work)) next.work = live.work;
+    slugs.forEach(sl => { if (sl === '_work') next.work = cleanWork(d.work, WORK_CATS); else next.pages[sl] = cleanPage(d.pages[sl]); });
     await store().setJSON('pages-live', next);
   }
   if (homeEdit) {
@@ -142,7 +148,7 @@ async function publish(b, deps) {
   const hist = await readJ('pages-history', []);
   hist.push({ version, at, by, slugs: slugs.concat(homeEdit ? ['home'] : []), undo });
   await store().setJSON('pages-history', hist.slice(-200));
-  await store().setJSON('pages-draft', { pages: {}, home: null, by: {}, at });
+  await store().setJSON('pages-draft', { pages: {}, home: null, by: {}, at });   /* the work list draft is cleared with the rest */
   const built = slugs.length ? await deploy(deps) : true;
   return json({ ok: true, version, pages: slugs.length, home: !!homeEdit, deploying: slugs.length > 0, deployStarted: built });
 }
@@ -154,7 +160,7 @@ async function undoLast(b, deps) {
   const version = Date.now().toString(36), at = new Date().toISOString(), by = String(b.by || '').slice(0, 120);
   let pages = false;
   if (h.undo.pagesLive) { const prev = await readJ(h.undo.pagesLive, { pages: {} }); const cur = await readJ('pages-live', { pages: {} });
-    await store().setJSON('pages-live-backup-' + version, cur); await store().setJSON('pages-live', { pages: prev.pages || {}, version, at, by }); pages = true; }
+    await store().setJSON('pages-live-backup-' + version, cur); const back = { pages: prev.pages || {}, version, at, by }; if (Array.isArray(prev.work)) back.work = prev.work; await store().setJSON('pages-live', back); pages = true; }
   if (h.undo.content !== undefined) { const cur = await readJ('content', null); if (cur) await store().setJSON('content-backup-push-' + version, cur);
     if (h.undo.content) await store().setJSON('content', await readJ(h.undo.content, cur)); else await store().delete('content'); }
   h.undone = at;

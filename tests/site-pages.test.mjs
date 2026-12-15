@@ -54,4 +54,21 @@ ok((await call({ op: 'undo' })).status === 400, 'nothing left to undo');
 const out = applyEdits([{ slug: 'a', h1: 'x', services: ['b'] }], { pages: { a: { h1: 'y', services: ['evil'] }, z: { h1: 'q' } } });
 ok(out.length === 1 && out[0].h1 === 'y' && out[0].services[0] === 'b', 'applyEdits');
 ok(Object.keys(cleanPage({ title: 'x'.repeat(200) })).length === 1 && cleanPage({ title: 'x'.repeat(200) }).title.length === 70, 'limits');
+// S9 📸 job photos by kind of work: a running list, before / after pairs, archive (never delete), newest first
+const { buildCtx } = await import('../landing/ctx.mjs'); const T = await import('../landing/template.mjs');
+L = await call({ op: 'list' }); ok(L.j.work && L.j.work.current.length >= 10 && L.j.work.cats.some(c => c.slug === 'fire-damage-restoration'), 'list: job photos + categories');
+const items = L.j.work.current.concat([
+  { id: 'pair1', cat: 'water-damage-restoration', kind: 'pair', photos: [[up.j.url, 'wet kitchen'], ['/img/water-floor.jpg', 'dry kitchen']], title: 'Kitchen leak', note: 'Dried and rebuilt', at: '2027-01-05' },
+  { id: 'bad1', cat: 'nope', kind: 'photo', photos: [['/img/x.jpg', 'x']] },
+  { id: 'bad2', cat: 'home-remodeling', kind: 'photo', photos: [['javascript:alert(1)', 'x']] },
+  { id: 'bad3', cat: 'home-remodeling', kind: 'pair', photos: [['/img/a.jpg', 'only one']] }]);
+items.find(x => x.id === 'fire-fire-melted').archived = true;
+await call({ op: 'draft', slug: '_work', by: 'mm@x', fields: { items } });
+const dw = JSON.parse(mem.get('pages-draft')).work; ok(dw.length === L.j.work.current.length + 1 && !dw.some(x => /^bad/.test(x.id)), 'draft: bad photos dropped');
+const P2 = await call({ op: 'publish', by: 'a@x' }); ok(P2.j.ok && P2.j.deploying && hooks === 3, 'publish job photos');
+const lw = JSON.parse(mem.get('pages-live')); ok(lw.work.some(x => x.id === 'pair1') && lw.work.find(x => x.id === 'fire-fire-melted').archived, 'live: pair added, archived kept');
+const C2 = buildCtx(html, lw).ctx; ok(C2.work[0].id === 'pair1' && !C2.work.some(x => x.id === 'fire-fire-melted'), 'shown: newest first, archived hidden');
+const water = T.render(C2.all.find(x => x.slug === 'water-damage-restoration'), C2); ok(water.includes('>BEFORE<') && water.includes('>AFTER<') && water.includes('Kitchen leak'), 'service page shows the pair');
+const ow = T.renderWork(C2); ok(ow.includes('id="water-damage-restoration"') && !ow.includes('fire-melted.jpg'), 'job photos page grouped, archived out');
+const U2 = await call({ op: 'undo', by: 'a@x' }); ok(U2.j.ok && !JSON.parse(mem.get('pages-live')).work, 'undo brings back the earlier list');
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

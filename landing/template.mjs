@@ -60,15 +60,18 @@ footer h4{color:#fff;margin:0 0 8px;font-size:14px;text-transform:uppercase;lett
 .crumbs{font-size:13px;color:#B9B6D8;margin:0 0 6px}.crumbs a{color:#B9B6D8}
 `;
 
-/* one job photo with what it shows and what we do on a job like it: [src, alt, title, note] */
-function workCard(ph) {
-  return `<figure class="pj" style="margin:0"><img src="${esc(ph[0])}" alt="${esc(ph[1])}" width="1050" height="700" loading="lazy" style="height:auto;aspect-ratio:4/3;object-fit:cover"><figcaption><div>${ph[2] ? `<h3>${esc(ph[2])}</h3>` : ''}${ph[3] ? `<p>${esc(ph[3])}</p>` : ''}</div></figcaption></figure>`;
+/* one item of the job-photo list: a photo, or a before / after pair side by side */
+function workCard(w) {
+  const img = (ph, lab) => `<div style="position:relative;flex:1;min-width:0"><img src="${esc(ph[0])}" alt="${esc(ph[1])}" width="1050" height="788" loading="lazy" style="height:auto;aspect-ratio:${w.kind === 'pair' ? '3/4' : '4/3'};object-fit:cover;width:100%;display:block">${lab ? `<span style="position:absolute;left:8px;top:8px;background:rgba(15,20,40,.82);color:#fff;font:700 12px var(--sans);letter-spacing:.06em;padding:4px 8px;border-radius:3px">${lab}</span>` : ''}</div>`;
+  const pics = w.kind === 'pair' ? `<div style="display:flex;gap:3px">${img(w.photos[0], 'BEFORE')}${img(w.photos[1], 'AFTER')}</div>` : img(w.photos[0], '');
+  return `<figure class="pj" style="margin:0">${pics}<figcaption><div>${w.title ? `<h3>${esc(w.title)}</h3>` : ''}${w.note ? `<p>${esc(w.note)}</p>` : ''}</div></figcaption></figure>`;
 }
-
 export function render(p, ctx) {
   const { site, phone, phoneHref, address, all, projectsFor, ePhone, eHref } = ctx;
   const url = site + '/' + p.slug;
   const projs = projectsFor(p.projects);
+  const myWork = (ctx.work || []).filter(w => w.cat === p.slug);
+  const ogPh = myWork[0] ? myWork[0].photos[myWork[0].photos.length - 1][0] : '';
   const isTown = p.kind === 'town';
   const services = isTown ? p.services.map(sl => all.find(x => x.slug === sl)).filter(Boolean) : [];
   const related = (isTown ? p.near : p.related).map(sl => all.find(x => x.slug === sl)).filter(Boolean);
@@ -99,7 +102,7 @@ export function render(p, ctx) {
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="GrayCo Construction Services">
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${esc(p.photos && p.photos[0] ? site + p.photos[0][0] : projs[0] ? cld(projs[0].photo, 1200) : site + '/icon-512.png')}">
+<meta property="og:image" content="${esc(ogPh ? (/^https:/.test(ogPh) ? ogPh : site + ogPh) : projs[0] ? cld(projs[0].photo, 1200) : site + '/icon-512.png')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,700..800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <style>${CSS}</style>
@@ -128,7 +131,7 @@ ${ld.map(jsonLd).join('\n')}
 </form></div></div>
 
 <section><div class="w"><h2 class="s">${isTown ? 'What we do in ' + esc(p.town) : 'What we handle'}</h2><div class="grid">${bullets}</div></div></section>
-${(p.photos || []).length ? `<section class="alt" id="our-work"><div class="w"><h2 class="s">From our ${esc(p.serviceType.toLowerCase())} jobs</h2><div class="grid">${p.photos.slice(0, 4).map(workCard).join('')}</div><p class="sm" style="margin-top:14px">Real GrayCo job photos — addresses and names left out. <a href="/our-work">See all our work →</a></p></div></section>` : ''}
+${myWork.length ? `<section class="alt" id="our-work"><div class="w"><h2 class="s">From our ${esc(p.serviceType.toLowerCase())} jobs</h2><div class="grid">${myWork.slice(0, 4).map(workCard).join('')}</div><p class="sm" style="margin-top:14px">Real GrayCo job photos — addresses and names left out. <a href="/our-work#${esc(p.slug)}">See all ${esc(p.serviceType.toLowerCase())} photos →</a></p></div></section>` : ''}
 
 ${projs.length ? `<section class="alt"><div class="w"><h2 class="s">${isTown ? 'Recent work in and near ' + esc(p.town) : 'Recent ' + esc(p.serviceType.toLowerCase()) + ' projects'}</h2><div class="grid">${projs.map(x => `<article class="pj"><img src="${esc(cld(x.photo, 640))}" alt="${esc(x.title)}" loading="lazy" width="640" height="422"><div><span class="tag">${esc([x.cat, x.sqft].filter(Boolean).join(' · '))}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></div></article>`).join('')}</div><p style="margin-top:18px"><a href="/projects">See all GrayCo projects →</a></p></div></section>` : ''}
 
@@ -239,7 +242,7 @@ ${groups.map(g => `<h3 class="g"><a href="/${g.p.slug}">${esc(label(g.p))} →</
 export function renderWork(ctx) {
   const { site, phone, phoneHref, address, all, ePhone, eHref } = ctx;
   const url = site + '/our-work';
-  const withPh = all.filter(x => x.kind !== 'town' && (x.photos || []).length);
+  const work = ctx.work || [], withPh = all.filter(x => x.kind !== 'town' && work.some(w => w.cat === x.slug)).map(x => Object.assign({}, x, { items: work.filter(w => w.cat === x.slug) }));
   const services = all.filter(x => x.kind !== 'town'), towns = all.filter(x => x.kind === 'town');
   const townList = towns.map(t => t.town + ', ' + t.state).join('; ');
   const facts = [
@@ -270,7 +273,7 @@ export function renderWork(ctx) {
   ];
   const title = 'Our work — fire, water, storm, mold and remodeling jobs | GrayCo Construction Services';
   const desc = 'Photos from real GrayCo jobs around Memphis — fire and water damage, trees on houses, mold, remodeling and commercial — and what we do on each kind of job.';
-  const first = withPh[0] && withPh[0].photos[0];
+  const first = work[0] && work[0].photos[work[0].photos.length - 1];
   return `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -281,7 +284,7 @@ export function renderWork(ctx) {
 <meta name="theme-color" content="#171055">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="GrayCo Construction Services">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${first ? site + first[0] : site + '/icon-512.png'}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${first ? (/^https:/.test(first[0]) ? first[0] : site + first[0]) : site + '/icon-512.png'}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,700..800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <style>${CSS}
@@ -300,10 +303,11 @@ ${ld.map(jsonLd).join('\n')}
 <p class="crumbs"><a href="/">Home</a> › Our work</p>
 <div class="kick">Real jobs · Memphis area</div>
 <h1>Our work: what the damage looked like and what we do about it</h1>
-<p class="lead">Photos from GrayCo job sites. Addresses and names are left out.</p>
+<p class="lead">Photos and before / afters from GrayCo job sites, sorted by the kind of work, newest first. Addresses and names are left out.</p>
+<p class="links" style="margin-top:14px">${withPh.map(x => `<a href="#${esc(x.slug)}">${esc(x.serviceType)}</a>`).join('')}</p>
 <div class="btns"><a class="btn o" href="tel:${eHref}">Water emergency 24/7: ${esc(ePhone)}</a><a class="btn g" href="tel:${phoneHref}">Office ${esc(phone)}</a></div>
 </div></div>
-${withPh.map((x, i) => `<section${i % 2 ? ' class="alt"' : ''}><div class="w"><h2 class="s">${esc(x.serviceType)}</h2><div class="grid">${x.photos.map(workCard).join('')}</div><p style="margin-top:14px"><a href="/${x.slug}">${esc(x.serviceType)}: how it works and a free estimate →</a></p></div></section>`).join('\n')}
+${withPh.map((x, i) => `<section${i % 2 ? ' class="alt"' : ''} id="${esc(x.slug)}"><div class="w"><h2 class="s">${esc(x.serviceType)}</h2><div class="grid">${x.items.map(workCard).join('')}</div><p style="margin-top:14px"><a href="/${x.slug}">${esc(x.serviceType)}: how it works and a free estimate →</a></p></div></section>`).join('\n')}
 </main>
 <footer><div class="w cols">
 <div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>

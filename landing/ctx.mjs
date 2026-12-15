@@ -1,7 +1,8 @@
 // Everything a landing page needs besides its own words, from index.html (DEFAULT_CONTENT, SITE_URL) — shared by
 // build-pages.mjs (every deploy) and netlify/functions/site-pages.mjs (the CRM's preview).
 import { SERVICES, TOWNS, EMERGENCY_PHONE } from './pages.mjs';
-import { applyEdits } from './edits.mjs';
+import { applyEdits, shownWork } from './edits.mjs';
+import { SEED_WORK, WORK_CATS } from './work.mjs';
 export function contentOf(html) {
   const dcAt = html.indexOf('const DEFAULT_CONTENT = ') + 'const DEFAULT_CONTENT = '.length;
   let depth = 0, i = dcAt, inStr = false, q = '';
@@ -22,6 +23,6 @@ export function buildCtx(html, edits) {
   const all = applyEdits(SERVICES.map(x => Object.assign({ kind: 'service' }, x)), edits)
     .concat(applyEdits(TOWNS.map(x => Object.assign({ kind: 'town', serviceType: 'General contractor' }, x)), edits));
   const ctx = { site: SITE_URL, phone: CONTENT.contact.phone, phoneHref: '+1' + CONTENT.contact.phone.replace(/\D/g, ''), address: CONTENT.contact.address, all, projectsFor,
-    ePhone: EMERGENCY_PHONE, eHref: '+1' + EMERGENCY_PHONE.replace(/\D/g, '') };
+    work: shownWork(SEED_WORK, edits, WORK_CATS), ePhone: EMERGENCY_PHONE, eHref: '+1' + EMERGENCY_PHONE.replace(/\D/g, '') };
   return { SITE_URL, CONTENT, all, ctx };
 }
