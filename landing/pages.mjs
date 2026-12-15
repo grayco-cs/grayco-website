@@ -25,7 +25,7 @@ export const SERVICES = [
     intro: 'Water emergencies do not wait for business hours, and neither do we — call any time, day or night, weekends and holidays. A frozen pipe, a failed water heater, a refrigerator line that leaked for a week. We stop the damage, dry the structure with professional equipment, document everything for your adjuster, and then rebuild — floors, cabinets, drywall and paint — with one crew from the first call to the last coat.',
     type: 'storm', need: 'Water damage',
     serviceType: 'Water damage restoration',
-    photos: [['/img/water-kitchen.jpg', 'Air movers drying a kitchen after a water leak, with the wet flooring pulled up — a GrayCo water job'], ['/img/water-floor.jpg', 'A living room taken down to the slab and drying after water damage — a GrayCo water job']],
+    photos: [['/img/water-kitchen.jpg', 'Air movers drying a kitchen after a water leak, with the wet flooring pulled up — a GrayCo job', 'Kitchen leak: floor up, drying', 'Wet flooring comes out and air movers run until the moisture readings say it is dry.'], ['/img/water-floor.jpg', 'A living room taken down to the slab and drying after water damage — a GrayCo job', 'Living room down to the slab', 'Flooring removed to the slab and the room dried before new floors go in.']],
     bullets: [
       ['24/7 emergency response', 'Call (901) 582-8255 any hour, any day. We come out, stop the water damage and start drying.'],
       ['Mitigation and dry-out', 'Demolition of wet materials, air movers and dehumidifiers, moisture readings until the structure is dry.'],
@@ -54,7 +54,7 @@ export const SERVICES = [
     h1: 'Fire damage restoration and rebuilds',
     intro: 'After a fire the hard part is not the cleanup — it is the rebuild. We demolish what cannot be saved, smoke-seal the framing so the odor does not come back, reframe, replace the mechanicals and finish the home to better than it was. We have brought back a home the City of Memphis had condemned.',
     type: 'storm', need: 'Fire damage',
-    photos: [['/img/fire-room.jpg', 'A bedroom after a house fire, opened to the framing — a GrayCo fire job'], ['/img/fire-exterior.jpg', 'A two-story home after a fire burned through the roof — a GrayCo fire job'], ['/img/fire-garage.jpg', 'A garage and roof after a house fire, boarded up — a GrayCo fire job'], ['/img/fire-framing.jpg', 'The second floor of a home after a fire, down to charred framing — a GrayCo fire job'], ['/img/fire-garage-row.jpg', 'Garages and roofs after a fire — a GrayCo fire job'], ['/img/fire-melted.jpg', 'Materials overhead melted by the heat of a fire — a GrayCo fire job']],
+    photos: [['/img/fire-exterior.jpg', 'A two-story home after a fire burned through the roof — a GrayCo job', 'Two-story fire, roof burned through', 'What we do first on a fire like this: secure it, board up and tarp, and document everything for the claim.'], ['/img/fire-room.jpg', 'A bedroom after a house fire, opened to the framing — a GrayCo job', 'Bedroom opened to the studs', 'Burned drywall and insulation come out so the framing can be checked, cleaned and sealed before the rebuild.'], ['/img/fire-garage.jpg', 'A garage and roof after a house fire, boarded up — a GrayCo job', 'Garage fire, boarded up', 'Openings boarded and tarped to keep weather and people out until the rebuild.'], ['/img/fire-framing.jpg', 'The second floor of a home after a fire, down to charred framing — a GrayCo job', 'Down to charred framing', 'Every charred member gets checked; what cannot be saved is replaced to code.'], ['/img/fire-garage-row.jpg', 'Garages and roofs after a fire — a GrayCo job', 'Fire across connected garages', 'One scope for the whole structure, written the way adjusters review it.'], ['/img/fire-melted.jpg', 'Materials overhead melted by the heat of a fire — a GrayCo job', 'Heat damage overhead', 'Heat melts and warps materials well away from the flames — we check for it room by room.']],
     serviceType: 'Fire damage restoration',
     bullets: [
       ['Board-up and protection', 'Secure the property so weather and trespassers do no more damage.'],
@@ -83,7 +83,7 @@ export const SERVICES = [
     intro: 'When a storm, a tornado or a car takes out part of your home, you need one contractor who can secure it tonight — we take emergency calls 24/7 — talk to your adjuster tomorrow, and rebuild it right. GrayCo works full-scope insurance restoration from the first assessment to the final walk-through.',
     type: 'storm', need: 'Insurance claim',
     serviceType: 'Insurance restoration',
-    photos: [['/img/tree-house.jpg', 'A tree fallen across a home’s roof — a GrayCo storm and insurance job']],
+    photos: [['/img/tree-house.jpg', 'A tree fallen across a home’s roof — a GrayCo job', 'Tree through the roof', 'Made safe and tarped first, then framing, roof and interior repaired with the insurance claim.']],
     bullets: [
       ['Storm and tornado damage', 'Emergency protection, then windows, siding, roof and exterior rebuilt — like our Brighton tornado home.'],
       ['Trees on the house', 'A tree through the roof: tarped and made safe first, then framing, roof and interior repaired with your insurance claim.'],
@@ -112,7 +112,7 @@ export const SERVICES = [
     intro: 'Warehouse to office in eight weeks. A car wash rebuilt inside and out. A 150-foot range baffle built in one week. GrayCo is a multi-trade general contractor that self-performs the trades that set the schedule — and pays its trade partners on time.',
     type: 'commercial', need: 'Commercial project',
     serviceType: 'Commercial construction',
-    photos: [['/img/commercial-framing.jpg', 'Steel framing going up on a commercial building — a GrayCo commercial job']],
+    photos: [['/img/commercial-framing.jpg', 'Steel framing going up on a commercial building — a GrayCo job', 'Steel framing, commercial building', 'Light-gauge steel framing going up over a storefront.']],
     bullets: [
       ['Tenant improvements', 'Office build-outs, ADA restrooms, ceilings, flooring, mechanicals.'],
       ['Retail and restaurant build-outs', 'Framing to finishes on the opening date you were promised.'],
@@ -140,7 +140,7 @@ export const SERVICES = [
     intro: 'Site-built cabinetry, custom tile showers, load-bearing walls moved, attics turned into bedrooms. GrayCo remodels homes across Bartlett, Memphis and the suburbs with the same project management we bring to commercial work — and a one-year workmanship warranty in writing.',
     type: 'estimate', need: 'Remodel',
     serviceType: 'Home remodeling',
-    photos: [['/img/porch-ceiling.jpg', 'A covered back porch with a stained wood ceiling and beams — built by GrayCo']],
+    photos: [['/img/porch-ceiling.jpg', 'A covered back porch with a stained wood ceiling and beams — a GrayCo job', 'Covered back porch', 'Stained tongue-and-groove ceiling with wood beams.']],
     bullets: [
       ['Kitchen remodels', 'New layouts, beam installs, site-built cabinetry, quartz countertops.'],
       ['Bathroom remodels', 'Custom tile walk-in showers, vanities, plumbing.'],
@@ -167,7 +167,7 @@ export const SERVICES = [
     h1: 'Mold remediation in Memphis and the suburbs',
     intro: 'Mold is a water problem first. If the moisture is still there, the mold comes back — so we start by finding the leak, the humidity or the old water damage that fed it. Then we seal the area off, remove what cannot be cleaned, clean what can, dry the structure and put the rooms back together. One company, start to finish, and the paperwork your insurance company asks for.',
     type: 'storm', need: 'Mold',
-    photos: [['/img/mold-kitchen.jpg', 'Mold across a kitchen ceiling — a GrayCo mold job'], ['/img/env-crew-1.jpg', 'GrayCo Environmental crew in protective suits and respirators working inside plastic containment']],
+    photos: [['/img/mold-kitchen.jpg', 'Mold across a kitchen ceiling — a GrayCo job', 'Mold across a kitchen ceiling', 'The moisture source gets fixed first, then the mold comes out inside containment.'], ['/img/env-crew-1.jpg', 'GrayCo Environmental crew in protective suits working outside a house with plastic sheeting laid down — a GrayCo job', 'Crew in protective suits', 'Plastic sheeting down and protective gear on, so dust and debris stay contained.']],
     serviceType: 'Mold remediation',
     bullets: [
       ['Find the moisture source', 'Moisture meters and a look behind the walls — a slow plumbing leak, a roof leak, condensation or an old water loss that was never dried.'],
@@ -195,7 +195,7 @@ export const SERVICES = [
     h1: 'Lead-safe renovation for homes built before 1978',
     intro: 'Most homes in Memphis built before 1978 have lead paint somewhere under the newer coats. Sanding, cutting or tearing it out makes lead dust — the kind that harms children and pregnant women. GrayCo does renovation, repair and painting in older homes the lead-safe way the EPA requires, with an EPA RRP-certified renovator on the ownership team, and keeps the records.',
     type: 'estimate', need: 'Lead paint',
-    photos: [['/img/env-crew-2.jpg', 'GrayCo Environmental crew in protective suits and respirators working inside plastic containment']],
+    photos: [['/img/env-crew-2.jpg', 'GrayCo Environmental crew in protective suits and respirators working inside plastic containment — a GrayCo job', 'Lead-safe work setup', 'EPA RRP lead-safe practices: containment, protective gear and careful cleanup.']],
     serviceType: 'Lead-safe renovation',
     bullets: [
       ['Before we start', 'You get the EPA Renovate Right pamphlet, and we talk through which work will disturb painted surfaces.'],
@@ -223,7 +223,7 @@ export const SERVICES = [
     h1: 'Asbestos testing, removal and the rebuild — handled for you',
     intro: 'Older homes and buildings can hide asbestos in popcorn ceilings, 9-inch floor tiles, pipe and duct insulation, siding and joint compound. Left alone and intact it is usually not a danger; cut, sanded or torn out, it is. GrayCo manages the whole job: testing by an accredited inspector, removal by a state-licensed asbestos abatement contractor, the required notices, and then our crew rebuilds what was removed.',
     type: 'estimate', need: 'Asbestos',
-    photos: [['/img/env-crew-1.jpg', 'GrayCo Environmental crew in protective suits and respirators working inside plastic containment']],
+    photos: [['/img/env-crew-1.jpg', 'GrayCo Environmental crew in protective suits working outside a house with plastic sheeting laid down — a GrayCo job', 'Containment set up', 'Removal itself is done by a state-licensed abatement contractor that we hire and coordinate.']],
     serviceType: 'Asbestos removal',
     bullets: [
       ['Testing first', 'An accredited inspector samples the materials your project will disturb, before anything is torn out.'],

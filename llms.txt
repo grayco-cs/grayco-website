@@ -12,6 +12,7 @@
 - [Facts & FAQ](https://grayco-cs.com/faq): licenses, hours, service area and direct answers to common questions
 - [Services](https://grayco-cs.com/services)
 - [Projects](https://grayco-cs.com/projects): completed work with photos
+- [Our work](https://grayco-cs.com/our-work): photos from real GrayCo jobs (fire, water, storm, mold, remodeling, commercial) and what we do on each kind of job
 - [About GrayCo](https://grayco-cs.com/company)
 - [Contact](https://grayco-cs.com/contact)
 

@@ -60,6 +60,11 @@ footer h4{color:#fff;margin:0 0 8px;font-size:14px;text-transform:uppercase;lett
 .crumbs{font-size:13px;color:#B9B6D8;margin:0 0 6px}.crumbs a{color:#B9B6D8}
 `;
 
+/* one job photo with what it shows and what we do on a job like it: [src, alt, title, note] */
+function workCard(ph) {
+  return `<figure class="pj" style="margin:0"><img src="${esc(ph[0])}" alt="${esc(ph[1])}" width="1050" height="700" loading="lazy" style="height:auto;aspect-ratio:4/3;object-fit:cover"><figcaption><div>${ph[2] ? `<h3>${esc(ph[2])}</h3>` : ''}${ph[3] ? `<p>${esc(ph[3])}</p>` : ''}</div></figcaption></figure>`;
+}
+
 export function render(p, ctx) {
   const { site, phone, phoneHref, address, all, projectsFor, ePhone, eHref } = ctx;
   const url = site + '/' + p.slug;
@@ -122,8 +127,8 @@ ${ld.map(jsonLd).join('\n')}
 <button class="btn o" type="submit">Send — free estimate</button><p class="msg" role="status" aria-live="polite"></p>
 </form></div></div>
 
-${(p.photos || []).length ? `<section style="padding-bottom:0"><div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(${p.photos.length > 2 ? 150 : 280}px,1fr));gap:${p.photos.length > 2 ? 8 : 14}px">${p.photos.map(ph => `<img src="${esc(ph[0])}" alt="${esc(ph[1])}" width="1320" height="990" loading="lazy" style="width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:6px">`).join('')}</div></section>` : ''}
 <section><div class="w"><h2 class="s">${isTown ? 'What we do in ' + esc(p.town) : 'What we handle'}</h2><div class="grid">${bullets}</div></div></section>
+${(p.photos || []).length ? `<section class="alt" id="our-work"><div class="w"><h2 class="s">From our ${esc(p.serviceType.toLowerCase())} jobs</h2><div class="grid">${p.photos.slice(0, 4).map(workCard).join('')}</div><p class="sm" style="margin-top:14px">Real GrayCo job photos — addresses and names left out. <a href="/our-work">See all our work →</a></p></div></section>` : ''}
 
 ${projs.length ? `<section class="alt"><div class="w"><h2 class="s">${isTown ? 'Recent work in and near ' + esc(p.town) : 'Recent ' + esc(p.serviceType.toLowerCase()) + ' projects'}</h2><div class="grid">${projs.map(x => `<article class="pj"><img src="${esc(cld(x.photo, 640))}" alt="${esc(x.title)}" loading="lazy" width="640" height="422"><div><span class="tag">${esc([x.cat, x.sqft].filter(Boolean).join(' · '))}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></div></article>`).join('')}</div><p style="margin-top:18px"><a href="/projects">See all GrayCo projects →</a></p></div></section>` : ''}
 
@@ -133,7 +138,7 @@ ${p.steps ? `<section><div class="w"><h2 class="s">How it works</h2><div class="
 
 ${faqs.length ? `<section><div class="w"><h2 class="s">Questions we hear</h2>${faqs.map(f => `<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}</div></section>` : ''}
 
-<section class="${faqs.length ? 'alt' : ''}"><div class="w"><h2 class="s">${isTown ? 'Nearby' : 'Related'}</h2><div class="links">${related.map(r => `<a href="/${r.slug}">${esc(r.kind === 'town' ? r.town + ', ' + r.state : r.serviceType)}</a>`).join('')}<a href="/faq">Facts &amp; FAQ</a><a href="/company">About GrayCo</a><a href="/contact">Contact</a></div></div></section>
+<section class="${faqs.length ? 'alt' : ''}"><div class="w"><h2 class="s">${isTown ? 'Nearby' : 'Related'}</h2><div class="links">${related.map(r => `<a href="/${r.slug}">${esc(r.kind === 'town' ? r.town + ', ' + r.state : r.serviceType)}</a>`).join('')}<a href="/faq">Facts &amp; FAQ</a><a href="/our-work">Our work</a><a href="/company">About GrayCo</a><a href="/contact">Contact</a></div></div></section>
 
 <section class="cta"><div class="w"><h2 class="s">${isTown ? 'Working on something in ' + esc(p.town) + '?' : 'Talk to a GrayCo project manager today'}</h2><div class="btns" style="justify-content:center"><a class="btn o" href="tel:${phoneHref}">Call ${esc(phone)}</a><a class="btn g" href="#estimate">Get a free estimate</a></div></div></section>
 </main>
@@ -219,7 +224,86 @@ ${ld.map(jsonLd).join('\n')}
 <section><div class="w"><h2 class="s">At a glance</h2><dl class="facts">${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl></div></section>
 <section class="alt"><div class="w"><h2 class="s">Common questions</h2>${general.map(qa).join('')}
 ${groups.map(g => `<h3 class="g"><a href="/${g.p.slug}">${esc(label(g.p))} →</a></h3>${g.faqs.map(qa).join('')}`).join('\n')}</div></section>
-<section><div class="w"><h2 class="s">Services and areas</h2><div class="links">${all.map(r => `<a href="/${r.slug}">${esc(label(r))}</a>`).join('')}<a href="/company">About GrayCo</a><a href="/contact">Contact</a></div></div></section>
+<section><div class="w"><h2 class="s">Services and areas</h2><div class="links">${all.map(r => `<a href="/${r.slug}">${esc(label(r))}</a>`).join('')}<a href="/our-work">Our work</a><a href="/company">About GrayCo</a><a href="/contact">Contact</a></div></div></section>
+</main>
+<footer><div class="w cols">
+<div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>
+<div><h4>Services</h4><ul>${services.map(x => `<li><a href="/${x.slug}">${esc(x.serviceType)}</a></li>`).join('')}</ul></div>
+<div><h4>Areas we serve</h4><ul>${towns.map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
+</div></footer>
+<div class="bar"><a href="tel:${eHref}">📞 Call 24/7</a><a href="tel:${phoneHref}">Office</a></div>
+</body></html>
+`;
+}
+
+export function renderWork(ctx) {
+  const { site, phone, phoneHref, address, all, ePhone, eHref } = ctx;
+  const url = site + '/our-work';
+  const withPh = all.filter(x => x.kind !== 'town' && (x.photos || []).length);
+  const services = all.filter(x => x.kind !== 'town'), towns = all.filter(x => x.kind === 'town');
+  const townList = towns.map(t => t.town + ', ' + t.state).join('; ');
+  const facts = [
+    ['Business', 'GrayCo Construction Services LLC — a licensed general contractor (also GrayCo Mitigation for water and fire damage)'],
+    ['Office', address + ' · ' + phone + ' · office@grayco-cs.com · Mon – Fri, 7:00 AM – 5:00 PM'],
+    ['24/7 water emergencies', ePhone + ' — answered every day of the year, nights, weekends and holidays'],
+    ['Licenses', 'General contractor licensed in Tennessee (#85034), Arkansas and Mississippi'],
+    ['Credentials', 'BBB A+ rating · IICRC WRT-certified water restoration training on the ownership team · 1-year workmanship warranty in writing'],
+    ['Services', services.map(s => s.serviceType).join(' · ')],
+    ['Areas served', townList + ' — the Memphis metro and the Mid-South']
+  ];
+  const general = [
+    ['What does GrayCo Construction Services do?', 'GrayCo is a Bartlett, Tennessee general contractor. We do ' + services.map(s => s.serviceType.toLowerCase()).join(', ') + ' — from the first call to the final walk-through, with one company doing the mitigation and the rebuild.'],
+    ['Where is GrayCo located?', 'Our office is at ' + address + '. We work across the Memphis metro and the Mid-South: ' + townList + '.'],
+    ['Is GrayCo licensed?', 'Yes. GrayCo is a licensed general contractor in Tennessee (#85034), Arkansas and Mississippi, and is rated A+ by the Better Business Bureau.'],
+    ['Does GrayCo answer water emergencies 24/7?', 'Yes. Call ' + ePhone + ' any hour, any day. The office line, ' + phone + ', is answered Monday to Friday, 7:00 AM to 5:00 PM.'],
+    ['Does GrayCo work with insurance companies?', 'Yes. We work directly with adjusters and carriers: we document the loss with photos and moisture readings and write a line-item scope for the claim. You choose your contractor — your insurance company does not.'],
+    ['Is GrayCo\'s work guaranteed?', 'Yes — a one-year workmanship warranty, in writing.'],
+    ['How do I get an estimate?', 'Estimates are free. Call ' + phone + ' or send the form on any page of grayco-cs.com; we reply within one business day.']
+  ];
+  const seen = new Set(general.map(f => f[0]));
+  const groups = all.map(p => ({ p, faqs: (p.faqs || []).filter(f => !seen.has(f[0] + '|' + f[1]) && seen.add(f[0] + '|' + f[1])) })).filter(g => g.faqs.length);
+  const allFaqs = general.concat(...groups.map(g => g.faqs));
+  const label = p => p.kind === 'town' ? p.town + ', ' + p.state : p.serviceType;
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', url, name: 'GrayCo job photos', about: withPh.map(x => x.serviceType) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: site + '/' }, { '@type': 'ListItem', position: 2, name: 'Our work', item: url }] }
+  ];
+  const title = 'Our work — fire, water, storm, mold and remodeling jobs | GrayCo Construction Services';
+  const desc = 'Photos from real GrayCo jobs around Memphis — fire and water damage, trees on houses, mold, remodeling and commercial — and what we do on each kind of job.';
+  const first = withPh[0] && withPh[0].photos[0];
+  return `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#171055">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GrayCo Construction Services">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${first ? site + first[0] : site + '/icon-512.png'}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,700..800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>${CSS}
+.facts{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.facts dt,.facts dd{margin:0;padding:12px 16px;border-top:1px solid var(--line)}.facts dt{font-weight:700;color:var(--ink);background:var(--paper)}
+.facts dt:first-of-type,.facts dd:first-of-type{border-top:0}
+@media (max-width:640px){.facts{grid-template-columns:1fr}.facts dd{border-top:0;padding-top:0}}
+h3.g{font:700 20px/1.3 var(--sans);color:var(--ink);margin:28px 0 10px}h3.g a{text-decoration:none}</style>
+${ld.map(jsonLd).join('\n')}
+<script src="/gc-track.js" defer></script>
+</head><body data-landing="our-work">
+<header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
+<nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="/contact">Contact</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
+<main>
+<div class="hero"><div class="w" style="display:block">
+<p class="crumbs"><a href="/">Home</a> › Our work</p>
+<div class="kick">Real jobs · Memphis area</div>
+<h1>Our work: what the damage looked like and what we do about it</h1>
+<p class="lead">Photos from GrayCo job sites. Addresses and names are left out.</p>
+<div class="btns"><a class="btn o" href="tel:${eHref}">Water emergency 24/7: ${esc(ePhone)}</a><a class="btn g" href="tel:${phoneHref}">Office ${esc(phone)}</a></div>
+</div></div>
+${withPh.map((x, i) => `<section${i % 2 ? ' class="alt"' : ''}><div class="w"><h2 class="s">${esc(x.serviceType)}</h2><div class="grid">${x.photos.map(workCard).join('')}</div><p style="margin-top:14px"><a href="/${x.slug}">${esc(x.serviceType)}: how it works and a free estimate →</a></p></div></section>`).join('\n')}
 </main>
 <footer><div class="w cols">
 <div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>
@@ -249,6 +333,7 @@ export function renderLlms(ctx) {
 - [Facts & FAQ](${site}/faq): licenses, hours, service area and direct answers to common questions
 - [Services](${site}/services)
 - [Projects](${site}/projects): completed work with photos
+- [Our work](${site}/our-work): photos from real GrayCo jobs (fire, water, storm, mold, remodeling, commercial) and what we do on each kind of job
 - [About GrayCo](${site}/company)
 - [Contact](${site}/contact)
 
