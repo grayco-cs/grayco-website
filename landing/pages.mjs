@@ -26,7 +26,7 @@ export const SERVICES = [
     type: 'storm', need: 'Water damage',
     serviceType: 'Water damage restoration',
     bullets: [
-      ['24/7 emergency response', 'Call (901) 585-0944 any hour, any day. We come out, stop the water damage and start drying.'],
+      ['24/7 emergency response', 'Call (901) 582-8255 any hour, any day. We come out, stop the water damage and start drying.'],
       ['Mitigation and dry-out', 'Demolition of wet materials, air movers and dehumidifiers, moisture readings until the structure is dry.'],
       ['Burst and frozen pipes', 'We find every leak — on one Collierville home a winter freeze left 20 pinhole leaks upstairs.'],
       ['Water heater, fridge and dishwasher leaks', 'The slow leaks that ruin subfloors and cabinets before anyone sees them.'],
@@ -37,7 +37,7 @@ export const SERVICES = [
     projects: ['Winter Storm Restoration', 'Water Damage Restoration & Interior Rebuild', 'Hotel mitigation', 'Water heater damage home', 'Fridge leak', 'Kitchen water damage'],
     steps: [['Call us — 24/7', 'Day or night. Shut the water off at the main if you can, then call.'], ['We stop the damage', 'Wet materials out, drying equipment in, readings every visit.'], ['Insurance', 'We document the loss and work directly with your adjuster.'], ['We rebuild', 'One crew puts it back — and a one-year workmanship warranty in writing.']],
     faqs: [
-      ['Do you answer water emergencies at night and on weekends?', 'Yes — 24/7, every day of the year. Call (901) 585-0944. The sooner the drying starts, the less has to be torn out.'],
+      ['Do you answer water emergencies at night and on weekends?', 'Yes — 24/7, every day of the year. Call (901) 582-8255. The sooner the drying starts, the less has to be torn out.'],
       ['Do you work with my insurance company?', 'Yes. We work directly with adjusters and carriers every week: we document the loss with photos and moisture readings and write a line-item scope for the claim. You choose your contractor — your insurance company does not.'],
       ['How long does drying take?', 'Most homes are dry in three to five days, depending on how long the water sat and what it soaked into. We take moisture readings until the numbers say it is dry — not until a calendar says so. A 15,000 SF hotel in Cordova took four days.'],
       ['Who is doing the work?', 'GrayCo — a licensed Tennessee general contractor (#85034) with IICRC WRT-certified water restoration training on the ownership team. The same company does the mitigation and the rebuild, so nothing falls between two contractors.'],
