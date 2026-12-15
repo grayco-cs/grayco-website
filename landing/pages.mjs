@@ -25,6 +25,7 @@ export const SERVICES = [
     intro: 'Water emergencies do not wait for business hours, and neither do we — call any time, day or night, weekends and holidays. A frozen pipe, a failed water heater, a refrigerator line that leaked for a week. We stop the damage, dry the structure with professional equipment, document everything for your adjuster, and then rebuild — floors, cabinets, drywall and paint — with one crew from the first call to the last coat.',
     type: 'storm', need: 'Water damage',
     serviceType: 'Water damage restoration',
+    photos: [['/img/water-kitchen.jpg', 'Air movers drying a kitchen after a water leak, with the wet flooring pulled up — a GrayCo water job'], ['/img/water-floor.jpg', 'A living room taken down to the slab and drying after water damage — a GrayCo water job']],
     bullets: [
       ['24/7 emergency response', 'Call (901) 582-8255 any hour, any day. We come out, stop the water damage and start drying.'],
       ['Mitigation and dry-out', 'Demolition of wet materials, air movers and dehumidifiers, moisture readings until the structure is dry.'],
@@ -111,6 +112,7 @@ export const SERVICES = [
     intro: 'Warehouse to office in eight weeks. A car wash rebuilt inside and out. A 150-foot range baffle built in one week. GrayCo is a multi-trade general contractor that self-performs the trades that set the schedule — and pays its trade partners on time.',
     type: 'commercial', need: 'Commercial project',
     serviceType: 'Commercial construction',
+    photos: [['/img/commercial-framing.jpg', 'Steel framing going up on a commercial building — a GrayCo commercial job']],
     bullets: [
       ['Tenant improvements', 'Office build-outs, ADA restrooms, ceilings, flooring, mechanicals.'],
       ['Retail and restaurant build-outs', 'Framing to finishes on the opening date you were promised.'],
@@ -138,6 +140,7 @@ export const SERVICES = [
     intro: 'Site-built cabinetry, custom tile showers, load-bearing walls moved, attics turned into bedrooms. GrayCo remodels homes across Bartlett, Memphis and the suburbs with the same project management we bring to commercial work — and a one-year workmanship warranty in writing.',
     type: 'estimate', need: 'Remodel',
     serviceType: 'Home remodeling',
+    photos: [['/img/porch-ceiling.jpg', 'A covered back porch with a stained wood ceiling and beams — built by GrayCo']],
     bullets: [
       ['Kitchen remodels', 'New layouts, beam installs, site-built cabinetry, quartz countertops.'],
       ['Bathroom remodels', 'Custom tile walk-in showers, vanities, plumbing.'],
