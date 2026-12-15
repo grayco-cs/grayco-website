@@ -5,7 +5,7 @@ process.env.SITE_EDIT_KEY = 'k'.repeat(40); process.env.SITE_BUILD_HOOK = 'https
 const M = await import('../netlify/functions/site-pages.mjs');
 const { applyEdits, cleanPage } = await import('../landing/edits.mjs');
 const mem = new Map();
-M._setStore({ get: async (k) => mem.has(k) ? JSON.parse(mem.get(k)) : null, setJSON: async (k, v) => { mem.set(k, JSON.stringify(v)); }, delete: async (k) => { mem.delete(k); } });
+M._setStore({ get: async (k) => mem.has(k) ? JSON.parse(mem.get(k)) : null, setJSON: async (k, v) => { mem.set(k, JSON.stringify(v)); }, set: async (k, v) => { mem.set('media:' + k, v.length); }, delete: async (k) => { mem.delete(k); } });
 const html = readFileSync('index.html', 'utf8'); let hooks = 0;
 const fetchFake = async (u, o) => { if (u === 'https://grayco-cs.com/') return new Response(html); if (u === 'https://hook.test/b') { hooks++; return new Response('ok'); } if (u.endsWith('/build-info.json')) return new Response(JSON.stringify({ version: '' })); return new Response('no', { status: 404 }); };
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
@@ -20,7 +20,8 @@ ok((await call({ op: 'list' }, 'x'.repeat(40))).status === 401, 'wrong key refus
 ok((await call({ op: 'list' }, undefined, -10 * 60e3)).status === 401, 'stale refused');
 // S2 list
 let L = await call({ op: 'list' }); ok(L.j.ok && L.j.pages.length >= 20 && L.j.pages.some(p => p.slug === 'mold-remediation'), 'list pages');
-ok(L.j.home.current.hero && L.j.home.current.hero.h1, 'home current');
+ok(L.j.home.current.top && L.j.home.current.top.line1 && L.j.home.current.tiles.length === 6, 'home current: top + 6 tiles');
+ok(L.j.photos.length > 10 && L.j.photos.every(p => /^https:/.test(p.url)), 'photo gallery from the projects');
 // S3 draft is cleaned: html stripped, unknown fields dropped, unknown slug refused
 await call({ op: 'draft', slug: 'bartlett', by: 'a@x', fields: { h1: 'Bartlett <script>x</script> contractor', evil: 'x', faqs: [['Q1?', 'A1'], ['', 'no']] } });
 L = await call({ op: 'list' }); const bd = L.j.pages.find(p => p.slug === 'bartlett').draft;
@@ -30,10 +31,16 @@ ok((await call({ op: 'draft', slug: 'nope', fields: { h1: 'x' } })).status === 4
 const pv = await call({ op: 'preview', slug: 'bartlett' }); ok(pv.j.html.includes('Bartlett script x /script contractor') || pv.j.html.includes('Bartlett scriptx/script contractor') || /Bartlett\s*script/.test(pv.j.html), 'preview has draft');
 ok(pv.j.html.includes('noindex'), 'preview noindex');
 // S5 home draft + publish: content updated now, pages-live updated, build hook called once, draft cleared
-await call({ op: 'draft', slug: 'home', by: 'a@x', fields: { hero: { h1: 'We build it' }, stats: [{ num: '24/7', label: 'Water line' }] } });
+// photo upload: a fake JPEG is accepted, an HTML file posing as a photo is refused
+const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(40)]).toString('base64');
+const up = await call({ op: 'upload', type: 'image/jpeg', data: jpg, name: 'roof.jpg' }); ok(up.j.ok && /^\/\.netlify\/functions\/media\?id=crm-/.test(up.j.url), 'upload a photo');
+ok((await call({ op: 'upload', type: 'image/jpeg', data: Buffer.from('<html><script>x</script></html>').toString('base64') })).status === 400, 'fake photo refused');
+ok((await call({ op: 'list' })).j.photos[0].url === up.j.url, 'the upload is first in the gallery');
+await call({ op: 'draft', slug: 'home', by: 'a@x', fields: { top: { line1: 'We build it', image: up.j.url, evil: 1 }, tiles: [{ title: 'Water', text: 'Dry', image: 'javascript:alert(1)', link: 'javascript:x' }, { title: 'Fire', image: 'https://res.cloudinary.com/x/y.jpg', wide: true }], stats: [{ num: '24/7', label: 'Water line' }] } });
 const P = await call({ op: 'publish', by: 'a@x' }); ok(P.j.ok && P.j.deploying && hooks === 1, 'publish ' + JSON.stringify(P.j));
 const live = JSON.parse(mem.get('pages-live')); ok(live.pages.bartlett && live.version === P.j.version, 'live saved');
-const content = JSON.parse(mem.get('content')); ok(content.hero.h1 === 'We build it' && content.hero.highlight && content.stats.length === 1 && content.projects, 'home merged into full content');
+const content = JSON.parse(mem.get('content')); ok(content.top.line1 === 'We build it' && content.top.image === up.j.url && content.top.line2 && !content.top.evil && content.stats.length === 1 && content.projects && content.hero, 'home top merged into the full content, photo kept', content.top);
+ok(content.tiles.length === 2 && content.tiles[0].image === '' && content.tiles[0].link === '/services' && content.tiles[1].wide === true, 'tiles: bad photo / link dropped', content.tiles);
 ok((await call({ op: 'publish' })).status === 400, 'nothing to push');
 // S6 public live read
 const r = await M.handle(new Request('https://grayco-cs.com/.netlify/functions/site-pages?live=1', { headers: { 'x-nf-client-connection-ip': '5.6.7.8' } }));

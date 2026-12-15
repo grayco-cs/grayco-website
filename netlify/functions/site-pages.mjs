@@ -15,7 +15,7 @@
 import { getStore } from '@netlify/blobs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { limited } from './_guard.mjs';
-import { cleanPage, cleanHome, FIELDS } from '../../landing/edits.mjs';
+import { cleanPage, cleanHome, FIELDS, photoOk } from '../../landing/edits.mjs';
 import { buildCtx, contentOf } from '../../landing/ctx.mjs';
 import { render } from '../../landing/template.mjs';
 
@@ -49,13 +49,17 @@ async function list(deps) {
   const html = await siteHtml(deps);
   const live = await readJ('pages-live', { pages: {}, version: '' }), draft = await readJ('pages-draft', { pages: {}, home: null, by: {} });
   const { all } = buildCtx(html, { pages: {} });
-  const content = (await readJ('content', null)) || contentOf(html);
+  const content = (await readJ('content', null)) || contentOf(html), defs = contentOf(html);
+  const photos = []; const seen = new Set();
+  (await readJ('pages-uploads', [])).slice(-40).reverse().forEach(u => { if (!seen.has(u.url)) { seen.add(u.url); photos.push({ url: u.url, label: u.name || 'Uploaded', uploaded: true }); } });
+  (content.projects || defs.projects || []).forEach(p => (p.photos || []).slice(0, 4).forEach(u => { if (photoOk(u) && !seen.has(u) && !/\.(mp4|mov|webm)$/i.test(u)) { seen.add(u); photos.push({ url: u, label: p.title }); } }));
   const hist = (await readJ('pages-history', [])).slice(-8).reverse().map(h => ({ version: h.version, at: h.at, by: h.by, slugs: h.slugs, undone: !!h.undone, isUndo: !!h.isUndo }));
   let built = ''; try { const r = await (deps.fetch || fetch)(SITE + '/build-info.json', { headers: { 'cache-control': 'no-cache' } }); if (r.ok) built = String((await r.json()).version || ''); } catch (e) {}
   return {
     ok: true, site: SITE,
     pages: all.map(p => ({ slug: p.slug, kind: p.kind, label: labelOf(p), url: SITE + '/' + p.slug, defaults: fieldsOf(p), live: live.pages[p.slug] || null, draft: draft.pages[p.slug] || null, by: (draft.by || {})[p.slug] || '' })),
-    home: { current: { hero: content.hero || {}, stats: content.stats || [] }, draft: draft.home || null, by: (draft.by || {}).home || '' },
+    home: { current: { top: Object.assign({}, defs.top, content.top || {}), tiles: content.tiles && content.tiles.length ? content.tiles : defs.tiles || [], stats: content.stats || [] }, draft: draft.home || null, by: (draft.by || {}).home || '' },
+    photos: photos.slice(0, 120),
     live: { version: live.version || '', at: live.at || '', by: live.by || '', built, isLive: !live.version || built === live.version },
     history: hist, setup: { buildHook: !!process.env.SITE_BUILD_HOOK }
   };
@@ -88,6 +92,22 @@ async function preview(b, deps) {
   return json({ ok: true, html: '<!-- PREVIEW — not live -->' + out });
 }
 
+/* a photo from the CRM (already shrunk there): the same checks as the gear editor's upload-media — photos only */
+const MAGIC = { 'image/jpeg': b => b[0] === 0xff && b[1] === 0xd8, 'image/png': b => b[0] === 0x89 && b[1] === 0x50, 'image/webp': b => b.subarray(8, 12).toString() === 'WEBP' };
+async function upload(b) {
+  const type = String(b.type || '').toLowerCase();
+  if (!MAGIC[type]) return json({ ok: false, error: 'Photos only (JPEG, PNG or WebP).' }, 400);
+  const bytes = Buffer.from(String(b.data || ''), 'base64');
+  if (bytes.length < 12 || bytes.length > 3 * 1024 * 1024) return json({ ok: false, error: 'The photo must be under 3 MB.' }, 400);
+  if (!MAGIC[type](bytes)) return json({ ok: false, error: 'That file is not the kind of photo it says it is.' }, 400);
+  const id = 'crm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name = String(b.name || '').replace(/[^\w .()-]/g, '').slice(0, 80);
+  await (STORE || getStore('grayco-media')).set(id, bytes, { metadata: { type, name } });
+  const url = '/.netlify/functions/media?id=' + id;
+  const l = await readJ('pages-uploads', []); l.push({ url, name, at: new Date().toISOString(), by: String(b.by || '').slice(0, 120) });
+  await store().setJSON('pages-uploads', l.slice(-500));
+  return json({ ok: true, url });
+}
+
 async function deploy(deps) {
   const hook = process.env.SITE_BUILD_HOOK;
   if (!hook) return false;
@@ -114,7 +134,8 @@ async function publish(b, deps) {
     const cur = (await readJ('content', null));
     if (cur) { await store().setJSON('content-backup-push-' + version, cur); undo.content = 'content-backup-push-' + version; } else undo.content = '';
     const base = cur || contentOf(html);
-    if (d.home.hero) base.hero = Object.assign({}, base.hero, d.home.hero);
+    if (d.home.top) base.top = Object.assign({}, base.top || {}, d.home.top);
+    if (d.home.tiles) base.tiles = d.home.tiles;
     if (d.home.stats) base.stats = d.home.stats;
     await store().setJSON('content', base);
   }
@@ -152,7 +173,7 @@ export async function handle(req, deps = {}) {
   if (req.method !== 'POST') return json({ error: 'Not found' }, 404);
   if (await limited(req, 'site-pages', 300, 3600e3)) return json({ ok: false, error: 'Too many requests — wait a few minutes.' }, 429);
   const raw = await req.text();
-  if (raw.length > 200000) return json({ ok: false, error: 'Too large' }, 413);
+  if (raw.length > 4500000) return json({ ok: false, error: 'Too large' }, 413);
   if (!process.env.SITE_EDIT_KEY) return json({ ok: false, error: 'Website editing is off until SITE_EDIT_KEY is set on the website.' }, 503);
   if (!signed(process.env.SITE_EDIT_KEY, req.headers.get('x-gc-ts'), req.headers.get('x-gc-sig'), raw)) return json({ ok: false, error: 'Not signed by the CRM.' }, 401);
   let b; try { b = JSON.parse(raw); } catch (e) { return json({ ok: false, error: 'Bad request' }, 400); }
@@ -162,6 +183,7 @@ export async function handle(req, deps = {}) {
     if (b.op === 'preview') return await preview(b, deps);
     if (b.op === 'publish') return await publish(b, deps);
     if (b.op === 'undo') return await undoLast(b, deps);
+    if (b.op === 'upload') return await upload(b);
     return json({ ok: false, error: 'Unknown request' }, 400);
   } catch (e) { return json({ ok: false, error: 'The website could not do that: ' + String(e && e.message || e).slice(0, 160) }, 500); }
 }
