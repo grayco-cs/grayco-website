@@ -61,6 +61,10 @@
   from = "/portal"
   to = "/pages/portal.html"
   status = 200
+[[redirects]]
+  from = "/referrals"
+  to = "/pages/referrals.html"
+  status = 200
 
 # /review → Google's "write a review" box for GrayCo (for QR codes, cards, e-mails, trucks)
 [[redirects]]
