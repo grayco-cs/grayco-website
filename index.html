@@ -448,7 +448,8 @@
 
   /* CAREERS: subcontractors */
   .subjoin{display:flex;justify-content:space-between;align-items:center;gap:24px 40px;flex-wrap:wrap;border-top:2px solid var(--ink);padding:36px 0;margin-top:44px}
-  .subjoin .h2{font-size:clamp(32px,3.6vw,52px)}.subjoin .lede{margin:12px 0 0;max-width:56ch}
+  .subjoin .h2{font-size:clamp(32px,3.6vw,52px)}.subjoin>div:first-child{flex:1 1 420px}.subjoin .lede{margin:12px 0 0;max-width:52ch}.subjoin .go{display:flex;gap:12px;flex-wrap:wrap}
+  @media(max-width:640px){.subjoin .go,.subjoin .go .btn{width:100%}.subjoin .go .btn{justify-content:center}}
 
   /* PAGES */
   .page{display:none}
@@ -775,7 +776,7 @@
   <div class="wrap">
     <div class="head center rv" style="margin-bottom:40px"><h2 class="h2" id="carHead"></h2><p class="lede" id="carText" style="margin:18px auto 0"></p></div>
     <div class="path-grid rv" id="carPaths" data-edit="careers"></div>
-    <div class="subjoin rv" id="subJoin"><div><h2 class="h2">Become a subcontractor</h2><p class="lede">Tell us your trade and where you work. We'll follow up about your W-9, insurance and open jobs.</p></div><a class="btn primary" href="/contact" data-need="sub">Become a subcontractor</a></div>
+    <div class="subjoin rv" id="subJoin"><div><h2 class="h2">Become a subcontractor or supplier</h2><p class="lede">Sign up on our portal. Have your insurance, your W-9 and photos of your work, and you will be accepted.</p></div><div class="go"><a class="btn primary" href="https://portal.grayco-cs.com/?signup=sub">Subcontractor sign-up</a><a class="btn" href="https://portal.grayco-cs.com/?signup=supplier">Supplier sign-up</a></div></div>
     <ul class="perks rv" id="carPerks" data-edit="careers"></ul>
   </div>
 </section>
@@ -1067,7 +1068,7 @@ function render(){
       <div><h4>Follow GrayCo</h4><div class="social">${soc.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener" aria-label="${x[0]}"><svg viewBox="0 0 24 24">${x[2]}</svg></a>`).join('')}</div></div>
     </div>
     <div class="bot"><span>© ${new Date().getFullYear()} GrayCo Construction Services, LLC. All rights reserved. Equal opportunity employer.</span>
-      <nav><a href="/contact">Privacy</a><a href="/contact">Subcontractor Prequalification</a><a href="/contact">Insurance &amp; Bonding</a></nav></div></div>`;
+      <nav><a href="/contact">Privacy</a><a href="https://portal.grayco-cs.com/?signup=sub">Subcontractor &amp; Supplier Sign-up</a><a href="/contact">Insurance &amp; Bonding</a></nav></div></div>`;
   const cb = document.getElementById('cbCall'); if (cb && ct.phone) cb.href = 'tel:+1' + ct.phone.replace(/\D/g,'').slice(-10);
   /* "Call now" opens a small pop-up with both numbers: the office line and the call/text line (TWILIO_FROM, from the phones function).
      Only tapping a number counts as a call (gc-track counts tel: taps), so opening the pop-up is not a conversion. */
