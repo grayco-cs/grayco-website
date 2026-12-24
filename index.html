@@ -446,6 +446,10 @@
   @media (max-width:1100px){footer .top{grid-template-columns:1fr 1fr}}
   @media (max-width:600px){footer .top{grid-template-columns:1fr}}
 
+  /* CAREERS: subcontractors */
+  .subjoin{display:flex;justify-content:space-between;align-items:center;gap:24px 40px;flex-wrap:wrap;border-top:2px solid var(--ink);padding:36px 0;margin-top:44px}
+  .subjoin .h2{font-size:clamp(32px,3.6vw,52px)}.subjoin .lede{margin:12px 0 0;max-width:56ch}
+
   /* PAGES */
   .page{display:none}
   .page.on{display:block}
@@ -657,13 +661,11 @@
       <a href="/company">Our Company</a>
       <a href="/services">Our Services</a>
       <a href="/projects">Our Projects</a>
-      <a href="/our-work">Job Photos</a>
       <a href="/news">News &amp; Insights</a>
       <a href="/careers">Careers</a>
     </nav>
     <div class="util">
       <a href="/contact">Contact Us</a>
-      <a class="sub" href="/contact" data-need="sub">Become a Subcontractor</a>
       <button class="ico" id="searchToggle" aria-label="Search" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="ico menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -773,6 +775,7 @@
   <div class="wrap">
     <div class="head center rv" style="margin-bottom:40px"><h2 class="h2" id="carHead"></h2><p class="lede" id="carText" style="margin:18px auto 0"></p></div>
     <div class="path-grid rv" id="carPaths" data-edit="careers"></div>
+    <div class="subjoin rv" id="subJoin"><div><h2 class="h2">Become a subcontractor</h2><p class="lede">Tell us your trade and where you work. We'll follow up about your W-9, insurance and open jobs.</p></div><a class="btn primary" href="/contact" data-need="sub">Become a subcontractor</a></div>
     <ul class="perks rv" id="carPerks" data-edit="careers"></ul>
   </div>
 </section>
