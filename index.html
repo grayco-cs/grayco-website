@@ -67,7 +67,7 @@ h.classList.add('gc-m');
 try{if(!sessionStorage.getItem('gc_open')){sessionStorage.setItem('gc_open','1');h.classList.add('gc-first')}}catch(e){}
 if(own)h.classList.add('gc-go');
 setTimeout(function(){if(!w.__gcMotion)h.classList.remove('gc-m','gc-first')},4000);
-setTimeout(function(){h.classList.remove('gc-first','gc-go')},2400);
+setTimeout(function(){var t=d.getElementById('top');if(t)t.classList.add('gc-still');h.classList.remove('gc-first','gc-go')},2400);
 })(document,window);/*gc-motion-head-end*/</script>
 </head>
 <body>
