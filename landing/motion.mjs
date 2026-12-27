@@ -47,7 +47,7 @@ export const CORE_CSS = `
 ::view-transition-old(root){animation:gc-vo .2s ease-in both}
 ::view-transition-new(root){animation:gc-vn .5s var(--gE) .06s both}
 @keyframes gc-vo{to{opacity:0;transform:translateY(-8px)}}@keyframes gc-vn{from{opacity:0;transform:translateY(14px)}}
-::view-transition-group(gc-pic){animation-duration:.62s;animation-timing-function:var(--gX)}
+::view-transition-group(gc-pic){animation-duration:.7s;animation-timing-function:var(--gX)}
 ::view-transition-old(gc-pic),::view-transition-new(gc-pic){width:100%;height:100%;object-fit:cover}
 ::view-transition-group(gc-nav),::view-transition-group(gc-bar){z-index:5}
 ::view-transition-new(gc-veil):only-child{animation:gc-fade .5s ease-out .12s both}
@@ -77,9 +77,10 @@ function show(el,i){el.style.setProperty('--i',i);el.classList.add('gb');if(w.gc
 function ready(el,i){var im=el.getAttribute('data-b')==='pic'&&(el.tagName==='IMG'?el:el.querySelector('img'));
 if(!im||(im.complete&&im.naturalWidth)){show(el,i);return}
 var done=0,f=function(){if(!done){done=1;show(el,0)}};im.addEventListener('load',f,{once:true});im.addEventListener('error',f,{once:true});setTimeout(f,700)}
+/* what is above the screen, or waits to the side in a row that is swiped, is simply there */
 /* gcScan({line:'…',up:'…',set:'…',pic:'…'}): mark what gets built; safe to call again after the page is drawn again */
 w.gcScan=function(map){if(!h.classList.contains('gc-m')||!w.IntersectionObserver)return;
-if(!io)io=new IntersectionObserver(function(es){var i=0;es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);ready(e.target,Math.min(i++,4))}else if(e.boundingClientRect.bottom<0&&e.boundingClientRect.height){io.unobserve(e.target);e.target.classList.add('gb','gb0')}})},{rootMargin:'0px 0px -40px 0px'});
+if(!io)io=new IntersectionObserver(function(es){var i=0;es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);ready(e.target,Math.min(i++,4))}else if(e.boundingClientRect.height&&(e.boundingClientRect.bottom<0||(e.rootBounds&&e.boundingClientRect.left>=e.rootBounds.width))){io.unobserve(e.target);e.target.classList.add('gb','gb0')}})},{rootMargin:'0px 0px -40px 0px'});
 var fresh=[],vh=w.innerHeight,k;
 for(k in map)d.querySelectorAll(map[k]).forEach(function(el){if(!el.hasAttribute('data-b')){el.setAttribute('data-b',k);fresh.push(el)}});
 if(seen){var r=fresh.map(function(el){return !!el.offsetParent&&el.getBoundingClientRect().top<vh});fresh.forEach(function(el,i){if(r[i]){el.classList.add('gb','gb0');fresh[i]=null}})}
