@@ -1890,12 +1890,12 @@ w.gcForms();
 const GC_SCROLLY = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
 const GC_MAP = { line: 'main .head,.svc-grid,.steps4,.rev-grid,.path-grid,.three>.wrap,.rf-join',
   up: 'main .h2,.cta h2,.local h2,.life h2',
-  pic: '.t2,main .ph,.phone .scr,.rf-pic',
-  set: '.fact .wrap>div,.card,.news-card,.svc,.member,.rev,.path,.pj,.ba,.follow>div:first-child,.phone figcaption,.cta p,.cta .btn,#contactInfo,.contact form,.rf-two>div,.rf-join form,.pk-tabs,.filters,.perks,.cc,.offer,.vid,.company .top' + (GC_SCROLLY ? '' : ',.steps4 li') };
+  pic: '.t2,main .ph:not(.pj .ph),.phone .scr,.rf-pic',   /* the project rows stand still: 20 of them settling at once made the scroll stutter on a phone */
+  set: '.fact .wrap>div,.card,.news-card,.svc,.member,.rev,.path,.ba,.follow>div:first-child,.phone figcaption,.cta p,.cta .btn,#contactInfo,.contact form,.rf-two>div,.rf-join form,.pk-tabs,.filters,.perks,.cc,.offer,.vid,.company .top' + (GC_SCROLLY ? '' : ',.steps4 li') };
 /* a before/after pair arrives showing "before", then the line slides to the middle: it says "drag me" without words */
 window.gcShown = el => { const box = el.classList.contains('ba') && el.querySelector('.ba-box'); if (!box) return;
-  let stop = false; const off = () => { stop = true; }; box.addEventListener('pointerdown', off, { once: true }); box.addEventListener('keydown', off, { once: true });
-  const t0 = performance.now() + 300; (function f(now){ if (stop) return; const k = Math.min(1, Math.max(0, (now - t0) / 1100)); baSet(box, 92 - 42 * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0 - 300); };
+  let stop = false, at = -1; const off = () => { stop = true; }; box.addEventListener('pointerdown', off, { once: true }); box.addEventListener('keydown', off, { once: true });
+  const t0 = performance.now() + 300; (function f(now){ if (stop) return; const k = Math.min(1, Math.max(0, (now - t0) / 1100)), v = Math.round(92 - 42 * (1 - Math.pow(1 - k, 3))); if (v !== at) baSet(box, at = v); if (k < 1) requestAnimationFrame(f); })(t0 - 300); };
 /* a headline written with line breaks stands up one line after the other */
 function gcLines(){ document.querySelectorAll('.page-hero h1').forEach(h => { if (h.querySelector('.gl') || [...h.childNodes].some(n => n.nodeType !== 3 && n.nodeName !== 'BR')) return;
   h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map((t, i) => `<span class="gl"><span style="--i:${i}">${t}</span></span>`).join(''); }); }
@@ -1916,10 +1916,11 @@ function gcSwap(fn, modal){
 }
 /* where the visitor was on a page is kept with the page, so Back returns to the same spot */
 try { history.scrollRestoration = 'manual'; } catch (e) {}
-let gcYT = 0;
+let gcYT = 0, gcB = 0, gcY = 0;
 const gcBan = () => { const b = document.getElementById('gcHoliday'); return b ? b.offsetHeight : 0; };   /* the holiday banner arrives after the page: keep the spot without it */
-const gcSaveY = () => { try { history.replaceState(Object.assign({}, history.state, { gcY: Math.max(0, Math.round(scrollY) - gcBan()) }), ''); } catch (e) {} };
-addEventListener('scroll', () => { clearTimeout(gcYT); gcYT = setTimeout(gcSaveY, 400); }, { passive: true });
+const gcSaveY = e => { if (!e || e.type !== 'pagehide') { gcB = gcBan(); gcY = scrollY; }   /* on the way out the browser may already have moved the page: use the last spot the visitor saw */
+  try { history.replaceState(Object.assign({}, history.state, { gcY: Math.max(0, Math.round(gcY) - gcB) }), ''); } catch (x) {} };
+addEventListener('scroll', () => { gcY = scrollY; clearTimeout(gcYT); gcYT = setTimeout(gcSaveY, 400); }, { passive: true });
 addEventListener('pagehide', gcSaveY);
 /* a project row's picture grows into the big picture, and goes back to its row on close */
 function gcOpen(b){ const id = +b.dataset.id, im = b.querySelector('.ph img');
@@ -1934,7 +1935,10 @@ function gcClose(){ const row = cur && document.querySelector('.pj[data-id="' + 
 /* boot */
 render();
 go(currentPage(), true);
-try { const nt = (performance.getEntriesByType('navigation')[0] || {}).type; if ((nt === 'back_forward' || nt === 'reload') && history.state && history.state.gcY) { scrollTo({ top: history.state.gcY, behavior: 'instant' }); if (window.gcSettle) gcSettle(); document.querySelectorAll('.t2 img,.svc .ph img').forEach(im => { const r = im.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) im.loading = 'eager'; }); } } catch (e) {}
+try { const nt = (performance.getEntriesByType('navigation')[0] || {}).type; if ((nt === 'back_forward' || nt === 'reload') && history.state && history.state.gcY) { const y = history.state.gcY, keep = () => scrollTo({ top: y + gcBan(), behavior: 'instant' }); keep();
+  /* the banner, the fonts and the saved words arrive a moment later and move the page: hold the spot until it has settled or the visitor touches it */
+  if (window.ResizeObserver) { const ro = new ResizeObserver(keep), rs = document.documentElement.style, off = () => { ro.disconnect(); rs.overflowAnchor = ''; }; rs.overflowAnchor = 'none'; ro.observe(document.body); setTimeout(off, 2500); ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(n => addEventListener(n, off, { once: true, passive: true })); }
+  if (window.gcSettle) gcSettle(); document.querySelectorAll('.t2 img,.svc .ph img').forEach(im => { const r = im.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) im.loading = 'eager'; }); } } catch (e) {}
 detectStorage().then(loadContent).then(initAnalytics).then(() => { if (creds() && location.hash === '#edit') enterEdit(); });
 </script>
 <i id="gc-end" hidden></i>
