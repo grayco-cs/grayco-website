@@ -748,6 +748,7 @@ setTimeout(function(){var t=d.getElementById('top');if(t)t.classList.add('gc-sti
 /*gc-motion-css-end*/
   /* the pages of this file only */
   .nav{view-transition-name:gc-nav}.callbar{view-transition-name:gc-bar}
+  html.gc-vm .nav,html.gc-vm .callbar{view-transition-name:none}   /* the project window covers the header from its first frame */
   html.gc-vm::view-transition-old(root){animation:none}
   html.gc-vm::view-transition-new(root){animation:gc-fade .3s ease-out both}
   .gc-m .page.gc-enter{animation:gc-vn .45s var(--gE) both}
@@ -1805,7 +1806,7 @@ document.addEventListener('click', e => {
   if (p === null || !PAGE_TITLES.hasOwnProperty(p)) return;
   e.preventDefault(); if (p === currentPageSafe()) go(p); else gcSwap(() => go(p));
 });
-addEventListener('popstate', () => { const p = currentPage(), y = (history.state && history.state.gcY) || 0; if (p === currentPageSafe()) showPage(p, y); else gcSwap(() => showPage(p, y)); });
+addEventListener('popstate', () => { const p = currentPage(), s = (history.state && history.state.gcY) || 0, y = s && s + gcBan(); if (p === currentPageSafe()) showPage(p, y); else gcSwap(() => showPage(p, y)); });
 addEventListener('hashchange', () => { if (location.hash.startsWith('#/')) go(currentPage(), true); });
 const SECTION_PAGE = {hero:'home', stats:'home', cards:'home', cta:'home', reviews:'home', news:'news', videos:'news', about:'company', team:'company', locations:'company', commitments:'company', services:'services', projects:'projects', careers:'careers', careerPaths:'careers', life:'careers', contact:'contact', footer:'home', steps:'home', portal:'portal', portalKinds:'portal', beforeAfter:'projects', newsPinned:'news', referral:'referrals'};
 document.getElementById('editor').addEventListener('toggle', e => {
@@ -1864,10 +1865,16 @@ w.gcSettle=function(){if(!io)return;var l=[].slice.call(d.querySelectorAll('[dat
 /* the picture that was tapped keeps its name across the page change, so it grows into the next page's top picture */
 function mark(im){d.querySelectorAll('[style*="view-transition-name"]').forEach(function(x){x.style.viewTransitionName=''});if(im)im.style.viewTransitionName='gc-pic'}
 w.gcMark=mark;
+/* a tap while the page is still changing: the browser swallows it, so the change ends at once and the tap counts ("Call now" always works) */
+var vt=null,tapT=0;
+w.gcVT=function(t){vt=t;var f=function(){if(vt===t)vt=null};t.finished.then(f,f);t.ready.catch(function(){})};
+d.addEventListener('pointerdown',function(){if(vt){tapT=Date.now();vt.skipTransition()}},true);
+d.addEventListener('click',function(e){if(e.target!==h||!e.isTrusted||Date.now()-tapT>1500)return;tapT=0;var n=0;
+(function f(){var x=d.elementFromPoint(e.clientX,e.clientY),c=x&&x.closest('a,button,input,select,textarea,label,summary');if(c){if(c.matches('input,select,textarea'))c.focus();c.click()}else if((!x||x===h)&&n++<6)setTimeout(f,16)})()},true);
 d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="/"]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
 var b=a.matches('.t2')?a:a.closest('.svc'),im=b&&b.querySelector('img');if(!im||!im.naturalWidth)return;mark(im);
 try{var m=JSON.parse(sessionStorage.getItem('gc_hp')||'{}');m[a.pathname]=im.currentSrc||im.src;sessionStorage.setItem('gc_hp',JSON.stringify(m))}catch(x){}},true);
-w.addEventListener('pagereveal',function(e){if(!e.viewTransition)return;var hp=d.querySelector('.hero .hpic'),a=w.navigation&&navigation.activation,im=null;
+w.addEventListener('pagereveal',function(e){if(!e.viewTransition)return;w.gcVT(e.viewTransition);var hp=d.querySelector('.hero .hpic'),a=w.navigation&&navigation.activation,im=null;
 if(hp){if(!(hp.complete&&hp.naturalWidth))hp.style.viewTransitionName='none'}
 else if(a&&a.from&&a.navigationType==='traverse'){var p=new URL(a.from.url).pathname,vh=w.innerHeight;
 d.querySelectorAll('a[href="'+p+'"]').forEach(function(x){var b=x.matches('.t2')?x:x.closest('.svc'),i=b&&b.querySelector('img'),r=i&&i.getBoundingClientRect();if(i&&!im&&r.bottom>0&&r.top<vh&&i.complete&&i.naturalWidth)im=i});mark(im)}
@@ -1902,7 +1909,7 @@ function gcSwap(fn, modal){
   if (!modal && h.classList.contains('gc-m')) { h.classList.remove('gc-go'); void h.offsetWidth; h.classList.add('gc-go'); clearTimeout(gcGoT); gcGoT = setTimeout(() => h.classList.remove('gc-go'), 1100); }
   if (document.startViewTransition && !document.body.classList.contains('editing')) {
     h.classList.toggle('gc-vm', !!modal);
-    try { const t = document.startViewTransition(fn); t.finished.then(done, done); return; } catch (e) { h.classList.remove('gc-vm'); }
+    try { const t = document.startViewTransition(fn); gcVT(t); t.finished.then(done, done); return; } catch (e) { h.classList.remove('gc-vm'); }
   }
   fn();
   if (!modal) { const pg = document.querySelector('.page.on'); if (pg) { pg.classList.add('gc-enter'); setTimeout(() => pg.classList.remove('gc-enter'), 600); } }
@@ -1910,7 +1917,8 @@ function gcSwap(fn, modal){
 /* where the visitor was on a page is kept with the page, so Back returns to the same spot */
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 let gcYT = 0;
-const gcSaveY = () => { try { history.replaceState(Object.assign({}, history.state, { gcY: Math.round(scrollY) }), ''); } catch (e) {} };
+const gcBan = () => { const b = document.getElementById('gcHoliday'); return b ? b.offsetHeight : 0; };   /* the holiday banner arrives after the page: keep the spot without it */
+const gcSaveY = () => { try { history.replaceState(Object.assign({}, history.state, { gcY: Math.max(0, Math.round(scrollY) - gcBan()) }), ''); } catch (e) {} };
 addEventListener('scroll', () => { clearTimeout(gcYT); gcYT = setTimeout(gcSaveY, 400); }, { passive: true });
 addEventListener('pagehide', gcSaveY);
 /* a project row's picture grows into the big picture, and goes back to its row on close */

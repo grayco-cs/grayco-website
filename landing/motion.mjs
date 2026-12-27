@@ -90,10 +90,16 @@ w.gcSettle=function(){if(!io)return;var l=[].slice.call(d.querySelectorAll('[dat
 /* the picture that was tapped keeps its name across the page change, so it grows into the next page's top picture */
 function mark(im){d.querySelectorAll('[style*="view-transition-name"]').forEach(function(x){x.style.viewTransitionName=''});if(im)im.style.viewTransitionName='gc-pic'}
 w.gcMark=mark;
+/* a tap while the page is still changing: the browser swallows it, so the change ends at once and the tap counts ("Call now" always works) */
+var vt=null,tapT=0;
+w.gcVT=function(t){vt=t;var f=function(){if(vt===t)vt=null};t.finished.then(f,f);t.ready.catch(function(){})};
+d.addEventListener('pointerdown',function(){if(vt){tapT=Date.now();vt.skipTransition()}},true);
+d.addEventListener('click',function(e){if(e.target!==h||!e.isTrusted||Date.now()-tapT>1500)return;tapT=0;var n=0;
+(function f(){var x=d.elementFromPoint(e.clientX,e.clientY),c=x&&x.closest('a,button,input,select,textarea,label,summary');if(c){if(c.matches('input,select,textarea'))c.focus();c.click()}else if((!x||x===h)&&n++<6)setTimeout(f,16)})()},true);
 d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="/"]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
 var b=a.matches('.t2')?a:a.closest('.svc'),im=b&&b.querySelector('img');if(!im||!im.naturalWidth)return;mark(im);
 try{var m=JSON.parse(sessionStorage.getItem('gc_hp')||'{}');m[a.pathname]=im.currentSrc||im.src;sessionStorage.setItem('gc_hp',JSON.stringify(m))}catch(x){}},true);
-w.addEventListener('pagereveal',function(e){if(!e.viewTransition)return;var hp=d.querySelector('.hero .hpic'),a=w.navigation&&navigation.activation,im=null;
+w.addEventListener('pagereveal',function(e){if(!e.viewTransition)return;w.gcVT(e.viewTransition);var hp=d.querySelector('.hero .hpic'),a=w.navigation&&navigation.activation,im=null;
 if(hp){if(!(hp.complete&&hp.naturalWidth))hp.style.viewTransitionName='none'}
 else if(a&&a.from&&a.navigationType==='traverse'){var p=new URL(a.from.url).pathname,vh=w.innerHeight;
 d.querySelectorAll('a[href="'+p+'"]').forEach(function(x){var b=x.matches('.t2')?x:x.closest('.svc'),i=b&&b.querySelector('img'),r=i&&i.getBoundingClientRect();if(i&&!im&&r.bottom>0&&r.top<vh&&i.complete&&i.naturalWidth)im=i});mark(im)}

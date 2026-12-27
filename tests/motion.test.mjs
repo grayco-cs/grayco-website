@@ -19,6 +19,9 @@ for (const m of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) { const sel = m[1].trim
 for (const m of mine.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)/g)) for (const p of m[2].matchAll(/([a-z-]+)\s*:/g))
   ok(['transform', 'opacity', 'clip-path', 'transform-origin', 'stroke-dashoffset'].includes(p[1]), 'keyframes ' + m[1] + ' animates ' + p[1]);
 ok(/prefers-reduced-motion: reduce\)'\)\.matches\)return;\s*h\.classList\.add\('gc-m'\)/.test(CORE_HEAD), 'reduce motion: the motion class is never set');
+// a tap during a page change must count (the browser gives it to <html>, so "Call now" did nothing for 0.7 s after every page change)
+ok(/pointerdown[\s\S]{0,80}skipTransition\(\)/.test(CORE_JS) && /elementFromPoint/.test(CORE_JS), 'a tap while the page changes ends the change and is passed on');
+ok(/pagereveal[\s\S]{0,80}gcVT\(e\.viewTransition\)/.test(CORE_JS) && /startViewTransition\(fn\); gcVT\(t\)/.test(html), 'every page change is covered by it');
 ok(!/setInterval|requestAnimationFrame/.test(CORE_JS), 'no timers that run for ever in the shared part');
 // the landing pages carry it
 const { render } = await import('../landing/template.mjs'); const { buildCtx } = await import('../landing/ctx.mjs');
