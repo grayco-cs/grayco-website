@@ -631,7 +631,7 @@ setTimeout(function(){var t=d.getElementById('top');if(t)t.classList.add('gc-sti
   .cp-two{display:flex;gap:8px}
   .cp-num,.cp-sms{display:inline-block;background:var(--accent);color:#fff;font-weight:800;padding:11px 14px;border-radius:6px;text-decoration:none;white-space:nowrap;font-size:15px}
   .cp-sms{background:var(--ink)}
-  @media (max-width:820px){.callbar{display:grid}body{padding-bottom:56px}body.editing .callbar{display:none}}
+  @media (max-width:820px){.adm-fab{bottom:calc(68px + env(safe-area-inset-bottom))!important}.callbar{display:grid}body{padding-bottom:56px}body.editing .callbar{display:none}}
   /* ADMIN */
   .adm-fab{position:fixed;right:18px;bottom:18px;z-index:90;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);opacity:.75}
   .adm-fab:hover{opacity:1}
@@ -1872,18 +1872,18 @@ d.addEventListener('pointerdown',function(){if(vt){tapT=Date.now();vt.skipTransi
 d.addEventListener('click',function(e){if(e.target!==h||!e.isTrusted||Date.now()-tapT>1500)return;tapT=0;var n=0;
 (function f(){var x=d.elementFromPoint(e.clientX,e.clientY),c=x&&x.closest('a,button,input,select,textarea,label,summary');if(c){if(c.matches('input,select,textarea'))c.focus();c.click()}else if((!x||x===h)&&n++<6)setTimeout(f,16)})()},true);
 d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="/"]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-var b=a.matches('.t2')?a:a.closest('.svc'),im=b&&b.querySelector('img');if(!im||!im.naturalWidth)return;mark(im);
+var b=a.matches('.t2')?a:a.closest('.svc'),im=b&&b.querySelector('img');if(!im||!im.naturalWidth)return;if(w.innerWidth>900)mark(im);   /* on a phone it would only show a meaningless crop */
 try{var m=JSON.parse(sessionStorage.getItem('gc_hp')||'{}');m[a.pathname]=im.currentSrc||im.src;sessionStorage.setItem('gc_hp',JSON.stringify(m))}catch(x){}},true);
 w.addEventListener('pagereveal',function(e){if(!e.viewTransition)return;w.gcVT(e.viewTransition);var hp=d.querySelector('.hero .hpic'),a=w.navigation&&navigation.activation,im=null;
 if(hp){if(!(hp.complete&&hp.naturalWidth))hp.style.viewTransitionName='none'}
-else if(a&&a.from&&a.navigationType==='traverse'){var p=new URL(a.from.url).pathname,vh=w.innerHeight;
+else if(w.innerWidth>900&&a&&a.from&&a.navigationType==='traverse'){var p=new URL(a.from.url).pathname,vh=w.innerHeight;
 d.querySelectorAll('a[href="'+p+'"]').forEach(function(x){var b=x.matches('.t2')?x:x.closest('.svc'),i=b&&b.querySelector('img'),r=i&&i.getBoundingClientRect();if(i&&!im&&r.bottom>0&&r.top<vh&&i.complete&&i.naturalWidth)im=i});mark(im)}
 e.viewTransition.finished.then(function(){mark(null)},function(){})});
 /* the thank-you after a form is sent: a line, a tick that draws itself */
 var CHK='<svg class="gc-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>';
 w.gcForms=function(){d.querySelectorAll('[role=status]').forEach(function(m){if(m.__gc)return;m.__gc=1;
 new MutationObserver(function(){var ok=/^(Thank you|We already have)/.test(m.textContent||'');
-if(ok&&!m.querySelector('.gc-chk')){m.classList.add('gc-ok');m.insertAdjacentHTML('afterbegin',CHK)}else if(!ok)m.classList.remove('gc-ok')}).observe(m,{childList:true})})};
+if(ok&&!m.querySelector('.gc-chk')){m.classList.add('gc-ok');m.insertAdjacentHTML('afterbegin',CHK);var o=m.getBoundingClientRect().bottom-(w.innerHeight-90);if(o>0)w.scrollBy({top:o+20,behavior:h.classList.contains('gc-m')?'smooth':'auto'})}else if(!ok)m.classList.remove('gc-ok')}).observe(m,{childList:true})})};
 w.gcForms();
 })(window,document);/*gc-motion-js-end*/
 /* the pages of this file: what gets built on scroll, the page change, the project picture that opens, the opening */

@@ -97,28 +97,30 @@ d.addEventListener('pointerdown',function(){if(vt){tapT=Date.now();vt.skipTransi
 d.addEventListener('click',function(e){if(e.target!==h||!e.isTrusted||Date.now()-tapT>1500)return;tapT=0;var n=0;
 (function f(){var x=d.elementFromPoint(e.clientX,e.clientY),c=x&&x.closest('a,button,input,select,textarea,label,summary');if(c){if(c.matches('input,select,textarea'))c.focus();c.click()}else if((!x||x===h)&&n++<6)setTimeout(f,16)})()},true);
 d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="/"]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-var b=a.matches('.t2')?a:a.closest('.svc'),im=b&&b.querySelector('img');if(!im||!im.naturalWidth)return;mark(im);
+var b=a.matches('.t2')?a:a.closest('.svc'),im=b&&b.querySelector('img');if(!im||!im.naturalWidth)return;if(w.innerWidth>900)mark(im);   /* on a phone it would only show a meaningless crop */
 try{var m=JSON.parse(sessionStorage.getItem('gc_hp')||'{}');m[a.pathname]=im.currentSrc||im.src;sessionStorage.setItem('gc_hp',JSON.stringify(m))}catch(x){}},true);
 w.addEventListener('pagereveal',function(e){if(!e.viewTransition)return;w.gcVT(e.viewTransition);var hp=d.querySelector('.hero .hpic'),a=w.navigation&&navigation.activation,im=null;
 if(hp){if(!(hp.complete&&hp.naturalWidth))hp.style.viewTransitionName='none'}
-else if(a&&a.from&&a.navigationType==='traverse'){var p=new URL(a.from.url).pathname,vh=w.innerHeight;
+else if(w.innerWidth>900&&a&&a.from&&a.navigationType==='traverse'){var p=new URL(a.from.url).pathname,vh=w.innerHeight;
 d.querySelectorAll('a[href="'+p+'"]').forEach(function(x){var b=x.matches('.t2')?x:x.closest('.svc'),i=b&&b.querySelector('img'),r=i&&i.getBoundingClientRect();if(i&&!im&&r.bottom>0&&r.top<vh&&i.complete&&i.naturalWidth)im=i});mark(im)}
 e.viewTransition.finished.then(function(){mark(null)},function(){})});
 /* the thank-you after a form is sent: a line, a tick that draws itself */
 var CHK='<svg class="gc-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>';
 w.gcForms=function(){d.querySelectorAll('[role=status]').forEach(function(m){if(m.__gc)return;m.__gc=1;
 new MutationObserver(function(){var ok=/^(Thank you|We already have)/.test(m.textContent||'');
-if(ok&&!m.querySelector('.gc-chk')){m.classList.add('gc-ok');m.insertAdjacentHTML('afterbegin',CHK)}else if(!ok)m.classList.remove('gc-ok')}).observe(m,{childList:true})})};
+if(ok&&!m.querySelector('.gc-chk')){m.classList.add('gc-ok');m.insertAdjacentHTML('afterbegin',CHK);var o=m.getBoundingClientRect().bottom-(w.innerHeight-90);if(o>0)w.scrollBy({top:o+20,behavior:h.classList.contains('gc-m')?'smooth':'auto'})}else if(!ok)m.classList.remove('gc-ok')}).observe(m,{childList:true})})};
 w.gcForms();
 })(window,document);`;
 
 /* ── the landing pages only (landing/template.mjs) ── */
 export const LAND_CSS = `
 .top{view-transition-name:gc-nav}.bar{view-transition-name:gc-bar}
+/* the header here differs from the menu pages' one: the old one is gone before the new one comes, no double picture */
+@media (prefers-reduced-motion:no-preference){::view-transition-old(gc-nav){animation:gc-fade .1s linear reverse both}::view-transition-new(gc-nav){animation:gc-fade .18s linear .08s both}}
 .hero{position:relative;overflow:hidden}.hero>.w{position:relative;view-transition-name:gc-hero}
 .hero .hpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;view-transition-name:gc-pic}
 .hero .hveil{position:absolute;inset:0;view-transition-name:gc-veil;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 95%,transparent),color-mix(in srgb,var(--ink) 84%,transparent) 48%,color-mix(in srgb,var(--ink) 46%,transparent)),linear-gradient(0deg,color-mix(in srgb,var(--ink) 80%,transparent),transparent 55%)}
-@media (max-width:900px){.hero .hveil{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 80%,transparent),color-mix(in srgb,var(--ink) 93%,transparent) 42%,var(--ink) 78%)}}
+@media (max-width:900px){.hero .hpic,.hero .hveil{view-transition-name:none}.hero .hveil{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 80%,transparent),color-mix(in srgb,var(--ink) 93%,transparent) 42%,var(--ink) 78%)}}
 .hero h1{position:relative}
 .gc-first .hero h1::after{content:"";position:absolute;left:0;bottom:-9px;width:min(100%,560px);height:2px;background:var(--accent);transform-origin:0 50%;animation:gc-snap 1.15s var(--gX) both}
 .gc-m .steps div{border-top-color:transparent;position:relative}
