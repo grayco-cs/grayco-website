@@ -2,6 +2,9 @@
 // (Google Ads Quality Score and Core Web Vitals) and readable by every search engine without JavaScript.
 // The form and the tracking come from /gc-track.js.
 
+import { CORE_HEAD, CORE_CSS, CORE_JS, LAND_CSS, LAND_HERO, LAND_JS } from './motion.mjs';
+const MOTION_END = `<script>${CORE_JS}
+${LAND_JS}</script><i id="gc-end" hidden></i>`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const jsonLd = o => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
 const cld = (u, w) => /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u) ? u.replace('/image/upload/', `/image/upload/f_auto,q_auto,c_fill,w_${w},h_${Math.round(w * 0.66)}/`) : u;
@@ -58,11 +61,11 @@ footer h4{color:#fff;margin:0 0 8px;font-size:14px;text-transform:uppercase;lett
 .bar a{display:flex;align-items:center;justify-content:center;gap:6px;padding:15px 8px;font-weight:700;text-decoration:none;color:#fff;background:var(--accent)}.bar a+a{background:var(--ink)}
 @media (min-width:901px){.bar{display:none}body{padding-bottom:0}}
 .crumbs{font-size:13px;color:#B9B6D8;margin:0 0 6px}.crumbs a{color:#B9B6D8}
-`;
+` + CORE_CSS + LAND_CSS;
 
 /* one item of the job-photo list: a photo, or a before / after pair side by side */
 function workCard(w) {
-  const img = (ph, lab) => `<div style="position:relative;flex:1;min-width:0"><img src="${esc(ph[0])}" alt="${esc(ph[1])}" width="1050" height="788" loading="lazy" style="height:auto;aspect-ratio:${w.kind === 'pair' ? '3/4' : '4/3'};object-fit:cover;width:100%;display:block">${lab ? `<span style="position:absolute;left:8px;top:8px;background:rgba(15,20,40,.82);color:#fff;font:700 12px var(--sans);letter-spacing:.06em;padding:4px 8px;border-radius:3px">${lab}</span>` : ''}</div>`;
+  const img = (ph, lab) => `<div class="pw" style="position:relative;flex:1;min-width:0"><img src="${esc(ph[0])}" alt="${esc(ph[1])}" width="1050" height="788" loading="lazy" style="height:auto;aspect-ratio:${w.kind === 'pair' ? '3/4' : '4/3'};object-fit:cover;width:100%;display:block">${lab ? `<span style="position:absolute;left:8px;top:8px;background:rgba(15,20,40,.82);color:#fff;font:700 12px var(--sans);letter-spacing:.06em;padding:4px 8px;border-radius:3px">${lab}</span>` : ''}</div>`;
   const pics = w.kind === 'pair' ? `<div style="display:flex;gap:3px">${img(w.photos[0], 'BEFORE')}${img(w.photos[1], 'AFTER')}</div>` : img(w.photos[0], '');
   return `<figure class="pj" style="margin:0">${pics}<figcaption><div>${w.title ? `<h3>${esc(w.title)}</h3>` : ''}${w.note ? `<p>${esc(w.note)}</p>` : ''}</div></figcaption></figure>`;
 }
@@ -107,13 +110,14 @@ export function render(p, ctx) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,700..800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <style>${CSS}</style>
 ${ld.map(jsonLd).join('\n')}
+<script>${CORE_HEAD}</script>
 <script src="/gc-track.js" defer></script>
 <script src="/holiday.js" defer></script>
 </head><body data-landing="${esc(p.slug)}" data-town="${esc(isTown ? p.town : '')}" data-service="${esc(isTown ? '' : p.serviceType)}">
 <header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
 <nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="#estimate">Get an estimate</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
 <main>
-<div class="hero"><div class="w"><div>
+<div class="hero"><script>${LAND_HERO}</script><div class="w"><div>
 <p class="crumbs"><a href="/">Home</a> › ${esc(isTown ? p.town + ', ' + p.state : p.serviceType)}</p>
 <div class="kick">${esc(isTown ? 'Licensed general contractor · ' + p.town + ', ' + p.state : p.kicker)}</div>
 <h1>${esc(p.h1)}</h1>
@@ -152,6 +156,7 @@ ${faqs.length ? `<section><div class="w"><h2 class="s">Questions we hear</h2>${f
 <div><h4>Areas we serve</h4><ul>${all.filter(x => x.kind === 'town').map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
 </div></footer>
 <div class="bar"><a href="tel:${p.emergency ? eHref : phoneHref}">📞 ${p.emergency ? 'Call 24/7' : 'Call now'}</a><a href="#estimate">Get an estimate</a></div>
+${MOTION_END}
 </body></html>
 `;
 }
@@ -213,6 +218,7 @@ export function renderFaq(ctx) {
 @media (max-width:640px){.facts{grid-template-columns:1fr}.facts dd{border-top:0;padding-top:0}}
 h3.g{font:700 20px/1.3 var(--sans);color:var(--ink);margin:28px 0 10px}h3.g a{text-decoration:none}</style>
 ${ld.map(jsonLd).join('\n')}
+<script>${CORE_HEAD}</script>
 <script src="/gc-track.js" defer></script>
 <script src="/holiday.js" defer></script>
 </head><body data-landing="faq">
@@ -237,6 +243,7 @@ ${groups.map(g => `<h3 class="g"><a href="/${g.p.slug}">${esc(label(g.p))} →</
 <div><h4>Areas we serve</h4><ul>${towns.map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
 </div></footer>
 <div class="bar"><a href="tel:${eHref}">📞 Call 24/7</a><a href="tel:${phoneHref}">Office</a></div>
+${MOTION_END}
 </body></html>
 `;
 }
@@ -296,6 +303,7 @@ export function renderWork(ctx) {
 @media (max-width:640px){.facts{grid-template-columns:1fr}.facts dd{border-top:0;padding-top:0}}
 h3.g{font:700 20px/1.3 var(--sans);color:var(--ink);margin:28px 0 10px}h3.g a{text-decoration:none}</style>
 ${ld.map(jsonLd).join('\n')}
+<script>${CORE_HEAD}</script>
 <script src="/gc-track.js" defer></script>
 <script src="/holiday.js" defer></script>
 </head><body data-landing="our-work">
@@ -318,6 +326,7 @@ ${withPh.map((x, i) => `<section${i % 2 ? ' class="alt"' : ''} id="${esc(x.slug)
 <div><h4>Areas we serve</h4><ul>${towns.map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
 </div></footer>
 <div class="bar"><a href="tel:${eHref}">📞 Call 24/7</a><a href="tel:${phoneHref}">Office</a></div>
+${MOTION_END}
 </body></html>
 `;
 }
