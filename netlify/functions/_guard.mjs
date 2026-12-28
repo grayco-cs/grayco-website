@@ -36,7 +36,7 @@ export function corsHeaders(req) {
 /* the only photo/video types upload-media takes and media serves inline (never SVG/HTML: they can run script) */
 export const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'video/mp4', 'video/webm', 'video/quicktime'];
 export const SEC = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
-  'strict-transport-security': 'max-age=63072000; includeSubDomains',
+  'strict-transport-security': 'max-age=63072000',
   'content-security-policy': "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox" };   /* netlify.toml's headers do not reach function answers */
 
 export function reply(req, body, status = 200, extra = {}) {
