@@ -1750,10 +1750,10 @@ function enterEdit(){
   document.getElementById('admWho').textContent = 'Editing as ' + c.email + ' · ' + ({artifact:'saves to this page', netlify:'saves to grayco-cs.com', local:'preview only — saves to this browser'})[storage.mode];
   setStatus('');
 }
-function exitEdit(){ document.body.classList.remove('editing'); }
+function exitEdit(){ document.body.classList.remove('editing'); if (storage.mode === 'netlify' && !creds()) fetch('/.netlify/functions/check-login', {method:'POST', headers:{'Content-Type':'application/json'}, body: '{"act":"out"}'}).catch(() => {}); }   /* logged out: the cookie goes too */
 document.getElementById('admFab').onclick = () => { if (creds()) enterEdit(); else { document.getElementById('login').classList.add('open'); document.getElementById('lgEmail').focus(); } };
 document.getElementById('drawerClose').onclick = () => { if (dirty && !confirm('You have unsaved changes. Close the editor anyway?')) return; exitEdit(); };
-document.getElementById('admLogout').onclick = () => { if (dirty && !confirm('You have unsaved changes. Log out anyway?')) return; sessionStorage.removeItem('grayco-admin'); dirty = false; if (storage.mode === 'netlify') fetch('/.netlify/functions/check-login', {method:'POST', headers:{'Content-Type':'application/json'}, body: '{"act":"out"}'}).catch(() => {}); exitEdit(); };
+document.getElementById('admLogout').onclick = () => { if (dirty && !confirm('You have unsaved changes. Log out anyway?')) return; sessionStorage.removeItem('grayco-admin'); exitEdit(); };
 document.getElementById('admDiscard').onclick = async () => { if (!dirty || confirm('Throw away your unsaved changes?')) { CONTENT = JSON.parse(JSON.stringify(DEFAULT_CONTENT)); await loadContent(); render(); dirty = false; document.getElementById('admSave').disabled = true; setStatus(''); buildEditor(); } };
 document.getElementById('admSave').onclick = async () => {
   const b = document.getElementById('admSave'); b.disabled = true; setStatus('Saving…');

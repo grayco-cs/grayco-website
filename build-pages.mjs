@@ -5,6 +5,9 @@
 // to PAGE_TITLES and PAGE_DESC in index.html and to netlify.toml and sitemap.xml.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
+/* security.txt must carry a date less than a year ahead: every deploy renews it */
+writeFileSync('security.txt', readFileSync('security.txt', 'utf8').replace(/^Expires: .*$/m, 'Expires: ' + new Date(Date.now() + 330 * 864e5).toISOString()));
+
 const html = readFileSync('index.html', 'utf8');
 const grab = name => {
   const m = html.match(new RegExp('const ' + name + ' = (\\{[\\s\\S]*?\\n?\\});'));
@@ -19,9 +22,6 @@ const swap = (src, find, val) => {
   if (!ok) throw new Error('index.html is missing ' + find);
   return src.replace(find, () => val);
 };
-
-/* security.txt must carry a date less than a year ahead: every deploy renews it */
-writeFileSync('security.txt', readFileSync('security.txt', 'utf8').replace(/^Expires: .*$/m, 'Expires: ' + new Date(Date.now() + 330 * 864e5).toISOString()));
 
 mkdirSync('pages', { recursive: true });
 for (const p of Object.keys(TITLES)) {
