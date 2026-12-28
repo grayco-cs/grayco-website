@@ -4,6 +4,7 @@
 
 import { HOL_HEAD } from './holiday-head.mjs';
 import { CORE_HEAD, CORE_CSS, CORE_JS, LAND_CSS, LAND_HERO, LAND_JS } from './motion.mjs';
+import { SKY_TAG } from './skyline.mjs';
 const MOTION_END = `<script>${CORE_JS}
 ${LAND_JS}</script><i id="gc-end" hidden></i>`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -134,7 +135,7 @@ ${ld.map(jsonLd).join('\n')}
 <label for="f-msg">What happened / what do you need?</label><textarea id="f-msg" name="message" maxlength="4000"></textarea>
 <label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off" maxlength="200"></label>
 <button class="btn o" type="submit">Send</button><p class="msg" role="status" aria-live="polite"></p>
-</form></div></div>
+</form></div>${SKY_TAG}</div>
 
 <section><div class="w"><h2 class="s">${isTown ? 'What we do in ' + esc(p.town) : 'What we handle'}</h2><div class="grid">${bullets}</div></div></section>
 ${myWork.length ? `<section class="alt" id="our-work"><div class="w"><h2 class="s">From our ${esc(p.serviceType.toLowerCase())} jobs</h2><div class="grid">${myWork.slice(0, 4).map(workCard).join('')}</div><p class="sm" style="margin-top:14px">Real GrayCo job photos — addresses and names left out. <a href="/our-work#${esc(p.slug)}">See all ${esc(p.serviceType.toLowerCase())} photos →</a></p></div></section>` : ''}
@@ -155,7 +156,7 @@ ${faqs.length ? `<section><div class="w"><h2 class="s">Questions we hear</h2>${f
 <div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>
 <div><h4>Services</h4><ul>${all.filter(x => x.kind !== 'town').map(x => `<li><a href="/${x.slug}">${esc(x.serviceType)}</a></li>`).join('')}</ul></div>
 <div><h4>Areas we serve</h4><ul>${all.filter(x => x.kind === 'town').map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
-</div></footer>
+</div>${SKY_TAG}</footer>
 <div class="bar"><a href="tel:${p.emergency ? eHref : phoneHref}">📞 ${p.emergency ? 'Call 24/7' : 'Call now'}</a><a href="#estimate">Get an estimate</a></div>
 ${MOTION_END}
 </body></html>
@@ -232,7 +233,7 @@ ${ld.map(jsonLd).join('\n')}
 <h1>GrayCo Construction Services: facts and straight answers</h1>
 <p class="lead">Who we are, where we work, what we are licensed for and how a job with us goes — in plain words.</p>
 <div class="btns"><a class="btn o" href="tel:${eHref}">Water emergency 24/7: ${esc(ePhone)}</a><a class="btn g" href="tel:${phoneHref}">Office ${esc(phone)}</a></div>
-</div></div>
+</div>${SKY_TAG}</div>
 <section><div class="w"><h2 class="s">At a glance</h2><dl class="facts">${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl></div></section>
 <section class="alt"><div class="w"><h2 class="s">Common questions</h2>${general.map(qa).join('')}
 ${groups.map(g => `<h3 class="g"><a href="/${g.p.slug}">${esc(label(g.p))} →</a></h3>${g.faqs.map(qa).join('')}`).join('\n')}</div></section>
@@ -242,7 +243,7 @@ ${groups.map(g => `<h3 class="g"><a href="/${g.p.slug}">${esc(label(g.p))} →</
 <div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>
 <div><h4>Services</h4><ul>${services.map(x => `<li><a href="/${x.slug}">${esc(x.serviceType)}</a></li>`).join('')}</ul></div>
 <div><h4>Areas we serve</h4><ul>${towns.map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
-</div></footer>
+</div>${SKY_TAG}</footer>
 <div class="bar"><a href="tel:${eHref}">📞 Call 24/7</a><a href="tel:${phoneHref}">Office</a></div>
 ${MOTION_END}
 </body></html>
@@ -318,14 +319,14 @@ ${ld.map(jsonLd).join('\n')}
 <p class="lead">Photos and before / afters from GrayCo job sites, sorted by the kind of work, newest first. Addresses and names are left out.</p>
 <p class="links" style="margin-top:14px">${withPh.map(x => `<a href="#${esc(x.slug)}">${esc(x.serviceType)}</a>`).join('')}</p>
 <div class="btns"><a class="btn o" href="tel:${eHref}">Water emergency 24/7: ${esc(ePhone)}</a><a class="btn g" href="tel:${phoneHref}">Office ${esc(phone)}</a></div>
-</div></div>
+</div>${SKY_TAG}</div>
 ${withPh.map((x, i) => `<section${i % 2 ? ' class="alt"' : ''} id="${esc(x.slug)}"><div class="w"><h2 class="s">${esc(x.serviceType)}</h2><div class="grid">${x.items.map(workCard).join('')}</div><p style="margin-top:14px"><a href="/${x.slug}">${esc(x.serviceType)}: how it works →</a></p></div></section>`).join('\n')}
 </main>
 <footer><div class="w cols">
 <div><h4>GrayCo Construction Services</h4><p style="margin:0">${esc(address)}<br><a href="tel:${phoneHref}">${esc(phone)}</a> · <a href="mailto:office@grayco-cs.com">office@grayco-cs.com</a><br>Office: Mon – Fri, 7:00 AM – 5:00 PM<br><b>Water emergencies 24/7: <a href="tel:${eHref}">${esc(ePhone)}</a></b><br>Licensed General Contractor in Tennessee (#85034), Arkansas &amp; Mississippi</p></div>
 <div><h4>Services</h4><ul>${services.map(x => `<li><a href="/${x.slug}">${esc(x.serviceType)}</a></li>`).join('')}</ul></div>
 <div><h4>Areas we serve</h4><ul>${towns.map(x => `<li><a href="/${x.slug}">${esc(x.town)}, ${esc(x.state)}</a></li>`).join('')}</ul></div>
-</div></footer>
+</div>${SKY_TAG}</footer>
 <div class="bar"><a href="tel:${eHref}">📞 Call 24/7</a><a href="tel:${phoneHref}">Office</a></div>
 ${MOTION_END}
 </body></html>

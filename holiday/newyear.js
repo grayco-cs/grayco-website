@@ -18,6 +18,7 @@
   var G = w.GCHoliday; if (!G || !G.day) return;
   var GOLD = '#EBC56E', PALE = '#FFF3D0', ICE = '#C9D8FF', NIGHT = '#0C1030', h = d.documentElement;
   var H = 'html[data-holiday=newyear]', M = H + '.gc-m';
+  h.classList.add('gc-sky1');   /* this file draws no city of its own: the shared line may show */
   var svg = function(box, body){ return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + box + '" fill="none" stroke="' + GOLD + '" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>') + '")'; };
   var P = function(dd, o){ return '<path vector-effect="non-scaling-stroke" stroke-width="' + (o || 1.15) + '" d="' + dd + '"/>'; };
   /* the line: bridge deck and its two arches with hangers, the Pyramid, downtown, a house */
@@ -37,10 +38,8 @@
     /* night and gold where the page is dark; the deep gold of the head lines stays where the page is light */
     H + ' .top2 .tr2{position:relative;border-top-color:rgba(235,197,110,.5)}' +
     H + ' .top2 .tr2 li::before{color:' + GOLD + '}' +
-    H + ' .top2 .tr2::before{content:"";position:absolute;right:0;bottom:100%;width:min(100%,680px);aspect-ratio:10/1;background:' + SKY + ' right bottom/100% 100% no-repeat;pointer-events:none}' +
     H + ' .top2 .k2::before,' + H + ' .kicker::before,' + H + ' .head .kicker::after{background:' + GOLD + ';clip-path:' + STAR + ';transform:scale(1.7)}' +
     H + ' .kicker::before,' + H + ' .head .kicker::after{background:var(--accent)}' +
-    H + ' main>.hero::after{content:"";position:absolute;right:max(20px,calc(50% - 540px));bottom:0;width:min(86%,420px);aspect-ratio:10/1;background:' + SKY + ' right bottom/100% 100% no-repeat;opacity:.75;pointer-events:none}' +
     H + ' .hero .btn.g{border-color:rgba(235,197,110,.7)}' +
     H + ' .cta{background:#161C4C;border-top:1px solid rgba(235,197,110,.55)}' + H + ' .cta .btn{background:' + GOLD + ';border-color:' + GOLD + ';color:' + NIGHT + '}' +
     H + ' .cta .btn.o{background:' + GOLD + ';color:' + NIGHT + '}' +
@@ -92,12 +91,12 @@
     '@keyframes ny-flip{from{transform:perspective(70px) rotateX(-86deg);opacity:.15}to{transform:none;opacity:1}}' +
     '#gcHoliday.ny-min #gcHolC i{color:#FFE9A8;text-shadow:0 0 10px rgba(235,197,110,.95),0 0 2px #fff}' +
     /* first page of a visit: the line is drawn from the river to the house */
-    '.gc-first' + H + ' .top2:not(.gc-still) .tr2::before{animation:ny-line 1.9s cubic-bezier(.3,.6,.2,1) .7s backwards}' +
-    '.gc-first' + H + ' main>.hero::after{animation:ny-line 1.9s cubic-bezier(.3,.6,.2,1) .5s backwards}' +
     /* footer: the same line, quieter, with a spark now and then while it is on the screen */
     H + ' #footer .wm-row,' + H + ' body>footer{position:relative}' +
-    '.ny-foot{position:absolute;right:0;bottom:0;width:min(58%,560px);aspect-ratio:10/1;background:' + SKY + ' right bottom/100% 100% no-repeat;opacity:.6;pointer-events:none}' +
-    'body>footer>.ny-foot{right:max(20px,calc(50% - 540px));width:min(70%,420px)}' +
+    '.ny-foot{position:absolute;right:0;bottom:0;width:min(58%,560px);aspect-ratio:10/1;pointer-events:none}' +
+    'body>footer>.ny-foot{right:max(16px,calc(50% - 544px));width:min(70%,420px)}' +
+    /* the city is the shared line (landing/skyline.mjs): gold from --hHi, a pale gold light */
+    H + '{--sky-hi:' + PALE + '}' +
     '.ny-foot i{position:absolute;width:54px;height:54px;margin:-27px;background:' + RAYS + ' center/contain no-repeat;opacity:0}' +
     '.ny-foot i:first-child{left:31%;top:-58%}.ny-foot i+i{left:72%;top:-110%;width:38px;height:38px;margin:-19px}' +
     H + '.gc-m:not(.gc-bg) .ny-foot.gc-on i{animation:ny-pop 11s ease-out 1.5s infinite}' + H + '.gc-m:not(.gc-bg) .ny-foot.gc-on i+i{animation-duration:17s;animation-delay:6s}' +
