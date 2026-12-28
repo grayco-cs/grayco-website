@@ -1187,7 +1187,7 @@ function render(){
   const NEWS_MAX = 10;   /* the newest 10 show; older ones drop off the page (their own post links keep working) */
   /* pinned stories stay first (an article or card marked Pinned, then CONTENT.newsPinned); the rest keeps its date order */
   const isPin = n => n.pinned === true || n.pinned === 'Yes', PINS = (C.newsPinned || []).filter(n => n.title).map(n => ({ ...n, pinned: true }));
-  const notPin = n => !PINS.some(p => p.title === n.title && p.link === n.link);   /* the home page already has its own portal part */
+  const notPin = n => !PINS.some(p => p.link && p.title === n.title && p.link === n.link);   /* the home page already has its own portal part; a pinned story without a link (like the new office) shows there too */
   const pinFirst = l => l.filter(isPin).map(n => ({ ...n, pinned: true })).concat(PINS, l.filter(n => !isPin(n)).map(n => ({ ...n, pinned: false })));
   const NEWS0 = pinFirst(ARTS.concat(C.news));
   document.getElementById('rail').innerHTML = NEWS0.filter(notPin).slice(0, NEWS_MAX).map(newsCard).join('');
