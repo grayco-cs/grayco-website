@@ -9,11 +9,13 @@
 // part of the holiday (Christmas, New Year) the eve counts as the first day. sp() and on() below say it once for all days.
 // A day: [name, dates for year y, banner words, ink, accent, tint, own file (none = classic), first-paint extras,
 // 1 = the banner counts down to midnight January 1 in Memphis (the CRM's own words then stand beside the countdown)].
-export const HOL_HEAD = String.raw`(function(w,d){if(w.GCHoliday)return;var h=d.documentElement,cur='',txt='',st=null,ban=null,cn=null,got={},over={},age=0,q='';
+export const HOL_HEAD = String.raw`(function(w,d){if(w.GCHoliday)return;var h=d.documentElement,cur='',txt='',st=null,ban=null,cn=null,got={},over={},age=0,hr=0,q='';
 function p2(n){return(n<10?'0':'')+n}
 function ymd(t){return t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate())}
 function day(y,m,a){return new Date(y,m-1,a,12)}
 function add(t,n){var x=new Date(t.getTime());x.setDate(x.getDate()+n);return x}
+/* today in Memphis, wherever the visitor is */
+function mem(){var t=new Date(),a;try{a=t.toLocaleDateString('en-US',{timeZone:'America/Chicago'}).split('/');if(a[2]>2e3)t=day(a[2],a[0],a[1])}catch(e){}return t}
 function nth(y,m,o,n){var t=day(y,m,1);while(t.getDay()!==o)t=add(t,1);return add(t,7*(n-1))}
 function last(y,m,o){var t=day(y,m+1,0);while(t.getDay()!==o)t=add(t,-1);return t}
 function sp(f,e){return function(y){var t=f(y);return[add(t,-3-(e||0)),add(t,1)]}}
@@ -21,7 +23,7 @@ function on(m,a,e){return sp(function(y){return day(y,m,a)},e)}
 var B='#gcHoliday{background:',US=B+'linear-gradient(90deg,#b22234 0 33%,#0a3161 33% 67%,#b22234 67%)}',N='html[data-holiday=newyear]';
 var CAL={
 newyear:['New Year',on(1,1,1),'Happy New Year from all of us at GrayCo!','#0C1030','#8F6508','8,11,36','newyear',
-N+'{--hHi:#EBC56E;--dark-2:#161C4C}'+N+' .top2 h1 em{color:var(--hHi)}'+N+' .top2 .k2,'+N+' .hero .kick{color:#E9D9A6}'+N+' .top2 .b2.o,'+N+' .hero .btn.o,'+N+' .callbar a:first-child,'+N+' .bar a:first-child{background:var(--hHi);color:#0C1030}'+N+' #gcHoliday{color:#F3DFA2;background:radial-gradient(60% 150% at 50% 50%,#0C1030 30%,rgba(12,16,48,0)),repeating-linear-gradient(135deg,rgba(235,197,110,.26) 0 1px,transparent 1px 9px),repeating-linear-gradient(45deg,rgba(235,197,110,.26) 0 1px,transparent 1px 9px),#0C1030}#gcHolC{margin:0 .45em;font-variant-numeric:tabular-nums}#gcHolC b{font-weight:500;display:inline-block}#gcHolC i{display:inline-block;min-width:1.3em;margin-left:.3em;text-align:right;font-style:normal;font-weight:800;color:#fff}',1],
+N+'{--hHi:#EBC56E;--dark-2:#161C4C}'+N+' .top2 h1 em{color:var(--hHi)}'+N+' .top2 .k2,'+N+' .hero .kick{color:#E9D9A6}'+N+' .top2 .b2.o,'+N+' .hero .btn.o,'+N+' .callbar a:first-child,'+N+' .bar a:first-child{background:var(--hHi);color:#0C1030}'+N+' #gcHoliday{color:#F3DFA2;background:radial-gradient(60% 150% at 50% 50%,#0C1030 30%,rgba(12,16,48,0)),repeating-linear-gradient(135deg,rgba(235,197,110,.26) 0 1px,transparent 1px 9px),repeating-linear-gradient(45deg,rgba(235,197,110,.26) 0 1px,transparent 1px 9px),#0C1030}#gcHolC{margin:0 .45em;font-variant-numeric:tabular-nums}#gcHolC b{font-weight:500;display:inline-block}#gcHolC i{display:inline-block;min-width:1.3em;margin-left:.3em;text-align:right;font-style:normal;font-weight:800;color:#fff}@media(max-width:374px){#gcHoliday{font-size:13px;padding:10px 40px 10px 12px}}',1],
 memorial:['Memorial Day',sp(function(y){return last(y,5,1)}),'This Memorial Day we honor those who gave everything for our country.','#0a3161','#b22234','10,30,72','',US],
 july4:['4th of July',on(7,4),'Happy 4th of July from GrayCo Construction Services!','#0a3161','#b22234','10,30,72','',US],
 labor:['Labor Day',sp(function(y){return nth(y,9,1,1)}),'Happy Labor Day — thank you to every tradesperson who builds this country.','#0a3161','#b22234','10,30,72','',US],
@@ -37,12 +39,13 @@ if(ok(s)&&ok(e)&&e>=ymd(add(now,-60))){if(s<=t&&t<=e)return k;continue}
 for(j=0;j<2;j++){x=CAL[k][1](y+j);if(ymd(x[0])<=t&&t<=ymd(x[1]))return k}}return ''}
 /* New Year: [the year it is about, seconds until it begins in Memphis (midnight there = 06:00 world time, wherever the visitor is)] */
 function ny(){var n=Date.now(),y=new Date(n+158e8).getFullYear();return[y,Math.ceil((Date.UTC(y,0,1,6)-n)/1e3)]}
-function tick(){if(!cn)return;var a=ny(),s=a[1],f=function(v,u){return'<i>'+p2(v|0)+'</i>'+u},t=s>0?a[0]+' starts in <b>'+(s<86400?'':f(s/86400,'d'))+f(s/3600%24,'h')+f(s/60%60,'m')+(w.matchMedia&&w.matchMedia('(prefers-reduced-motion:reduce)').matches?'':f(s%60,'s'))+'</b>':'Happy New Year '+a[0];if(t!==cn.t)cn.innerHTML=cn.t=t}
+/* a page left open looks at the calendar once an hour */
+function tick(){var u=Math.floor(Date.now()/36e5),was=hr;hr=u;if(was&&was!==u)apply();if(!cn)return;var a=ny(),s=a[1],f=function(v,u){return'<i>'+p2(v|0)+'</i>'+u},t=s>0?a[0]+' starts in <b>'+(s<86400?'':f(s/86400,'d'))+f(s/3600%24,'h')+f(s/60%60,'m')+(w.matchMedia&&w.matchMedia('(prefers-reduced-motion:reduce)').matches?'':f(s%60,'s'))+'</b>':'Happy New Year '+a[0];if(t!==cn.t)cn.innerHTML=cn.t=t}
 function js(f){if(got[f])return;got[f]=1;var s=d.createElement('script');s.src=f;s.async=false;d.head.appendChild(s)}
 function bar(){if(ban&&!ban.parentNode&&d.body)d.body.insertBefore(ban,d.body.firstChild)}
 /* apply(): today's day with what is remembered; apply(changes): the CRM's switches just read (null = none) */
 function apply(o){if(o!==undefined){over=o||{};try{localStorage.setItem('gc_hol',JSON.stringify({t:Date.now(),o:over}))}catch(e){}}
-var k=CAL[q]?q:pick(over,new Date()),c=CAL[k],own=k?String(over[k+'Banner']||'').slice(0,160):'',words=own||(k?c[2]:''),T,x,shut=0;
+var k=CAL[q]?q:pick(over,mem()),c=CAL[k],own=k?String(over[k+'Banner']||'').slice(0,160):'',words=own||(k?c[2]:''),T,x,shut=0;
 if(k===cur&&words===txt)return k;
 if(st)st.remove();if(ban)ban.remove();st=ban=cn=null;if(cur&&k!==cur&&G.off)G.off();
 cur=k;txt=words;if(!k){h.removeAttribute('data-holiday');return ''}

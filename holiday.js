@@ -68,7 +68,7 @@
   function watch(n){ if (!w.IntersectionObserver) { n.classList.add('gc-on'); return; }
     if (!seen) seen = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('gc-on', e.isIntersecting); }); });
     seen.observe(n); }
-  d.addEventListener('visibilitychange', function(){ h.classList.toggle('gc-bg', d.hidden); });
+  d.addEventListener('visibilitychange', function(){ h.classList.toggle('gc-bg', d.hidden); if (!d.hidden) G.tick(); });
 
   /* put the day's pieces in their places; safe to call again when a part of the page was written again */
   function dress(){ if (!def || !d.body) return;

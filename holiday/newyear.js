@@ -160,13 +160,16 @@
     for (i = 0; i < l.length; i++) { if (prev.length === l.length && prev[i] !== l[i].textContent) l[i].className = 'ny-f'; prev[i] = l[i].textContent; } prev.length = l.length; }
   /* once a second while the page is in front (once a minute for "reduce motion"): the banner's countdown, the sky of
      December 31 and January 1 (Memphis time), the last ten seconds, the moment itself */
-  function second(api){ tmr = 0; if (d.hidden) return; G.tick(); flip();
+  function second(api){ tmr = 0; if (d.hidden) return; G.tick();
+    if (G.active() !== 'newyear') { h.classList.remove('ny-live'); if (FW && FW.stop) FW.stop(); return; }   /* the days are over, or the CRM turned it off: nothing goes on */
+    flip();
     var a = G.ny(), s = a[1], live = s <= 86400 && s > -86400, ms = Date.now(), b = d.getElementById('gcHoliday');
     h.classList.toggle('ny-live', live); if (b) b.classList.toggle('ny-min', s > 0 && s <= 60);
     if (!api.calm) {
       if (live && hero) need(function(f){ f.sky(hero, true, s <= 3600 && s > -3600); });
       if (s > 0 && s <= 10 && FW && !typing(d.activeElement)) { count(s); FW.count(s); } else if (cnt && !(s > 0 && s <= 10)) count(0);
-      if (last !== null && last > 0 && s <= 0 && s > -20) moment(api, a); }
+      if (last !== null && last > 0 && s <= 0 && s > -20) moment(api, a);
+      else if (s <= 0 && last > 0) show('ny-now', a[0]); }   /* the phone slept over midnight: the year stands there */
     else { if (skyNode) skyNode.classList.toggle('ny-still', live); if (s <= 0 && last !== null && last > 0) show('ny-now', a[0]); }
     last = s; tmr = setTimeout(function(){ second(api); }, (api.calm ? 60000 - ms % 60000 : 1000 - ms % 1000) + 15); }
 
