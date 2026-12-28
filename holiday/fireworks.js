@@ -102,7 +102,7 @@
     for (i = 0; i < parts.length; i++) flash(ox + parts[i][0], oy + parts[i][1], fs * .9, PALE, t, .3, 5);
     for (yy = st / 2; yy < c2.height; yy += st) for (xx = st / 2; xx < c2.width; xx += st) { i = Math.min(c2.width - 1, xx + (rnd() - .5) * st | 0); j = Math.min(c2.height - 1, yy + (rnd() - .5) * st | 0);
       if (im[(j * c2.width + i) * 4 + 3] < 128) continue; best = 1e9; for (p = 0; p < parts.length; p++) { dd = Math.abs(parts[p][0] - i) + Math.abs(parts[p][1] - j) * 3; if (dd < best) { best = dd; o = parts[p]; } }
-      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (2 + rnd() * 9), rnd() < .2 ? PALE : c, 1.15, .07, .95, 3, AMBER); } }
+      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (.8 + rnd() * 3.2), rnd() < .2 ? PALE : c, 1.15, .07, .95, 3, AMBER); } }
 
   /* ── the shows: [seconds, kind, across, down, size, color, second color, far] ── */
   var OPEN = [[1.5, 'chr', .5, .3, 1, GOLD, AMBER], [2.9, 'peo', .2, .23, .62, RED, GOLD, .7], [3.3, 'peo', .78, .27, .74, BLUE, WHITE], [4.5, 'rng', .5, .23, .86, VIOLET, GOLD],
