@@ -5,6 +5,7 @@
 import { createServer } from 'node:https'; import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import { join, resolve } from 'node:path'; import { tmpdir } from 'node:os';
 const { chromium } = createRequire(import.meta.url)(process.env.NODE_PATH ? join(process.env.NODE_PATH, 'playwright') : 'playwright');
+if (existsSync('/dev/shm')) process.env.TMPDIR = '/dev/shm';   /* the browser's own files stay off the disk */
 const [NEW, OLD] = process.argv.slice(2).map(x => resolve(x)); const PW = 'made-up-password-for-tests', T = mkdtempSync(join(tmpdir(), 'click-'));
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; if (process.env.V) console.log('ok  ', m); } else { fail++; console.log('FAIL', m); } };
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=test', '-keyout', T + '/k', '-out', T + '/c'], { stdio: 'ignore' });
