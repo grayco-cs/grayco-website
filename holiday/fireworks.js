@@ -37,9 +37,9 @@
   function mix(a, b, t){ return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function dim(c, z){ return [c[0] * z, c[1] * z, c[2] * z]; }
   function flash(x, y, r, c, t0, amp, rate){ var i, n = 0; for (i = 0; i < FL.length; i++) if (Math.abs(FL[i][4] - t0) < .4 && FL[i][6] > 2) n++;
-    FL.push([x, y, r, c, t0, amp / (1 + n), rate]); if (t0 + 5 / rate > tEnd) tEnd = t0 + 5 / rate; }
-  function crackle(x, y, t0, n, z){ var j, a, s; for (j = 0; j < n; j++) { a = rnd() * PI2; s = 40 + rnd() * 150;
-    put(x, y, Math.cos(a) * s, Math.sin(a) * s, t0, .14 + rnd() * .22, 5, 60, dim(WHITE, z), 1.5, .5, 1.3, 2); } }
+    FL.push([x, y, r, c, t0, amp / (1 + n), rate]); }
+  function crackle(x, y, t0, n, z){ var j, a, s; for (j = 0; j < n; j++) { a = rnd() * PI2; s = 20 + rnd() * 80;
+    put(x, y, Math.cos(a) * s, Math.sin(a) * s, t0, .12 + rnd() * .2, 5, 60, dim(PALE, z), 1.4, .25, 1.4, 2); } }
 
   /* ── the shells ── */
   var KIND = {
@@ -53,7 +53,7 @@
         if (i % 9 === 0) { v = at(x, y, v[0] * s, v[1] * s, k, 62, l); crackle(v[0], v[1], t + l, 3, z); } } },
     /* gold willow: slow heavy sparks that hang and fall down the whole screen */
     wil: function(x, y, r, c, c2, t, z, n){ var i, v, k = 1.45, s; n *= .62;
-      for (i = 0; i < n; i++) { v = dir(); s = r * .92 * k * (.55 + rnd() * .5); put(x, y, v[0] * s, v[1] * s - 30, t, 3.4 + rnd() * 1.5, k, 96, dim(c, z), 1.9 * z, 1.7, .62 * z, 2, dim(AMBER, z)); } },
+      for (i = 0; i < n; i++) { v = dir(); s = r * .92 * k * (.55 + rnd() * .5); put(x, y, v[0] * s, v[1] * s - 30, t, 3.2 + rnd() * 1.4, k, 96, dim(c, z), 1.9 * z, 1.7, .62 * z, 2, dim(AMBER, z)); } },
     /* palm: a few thick arms that arch over and drip */
     plm: function(x, y, r, c, c2, t, z, n){ var a, i, j, k = 1.75, s, arms = 9, th = rnd() * PI2, per = Math.round(n * .5 / arms), ax, ay;
       for (a = 0; a < arms; a++) { i = th + a / arms * PI2 + (rnd() - .5) * .25; s = .82 + rnd() * .26; ax = Math.cos(i) * s; ay = Math.sin(i) * s * .9 - .12;
@@ -77,14 +77,14 @@
       for (i = 0; i < n; i++) { v = dir(); s = r * k * (.25 + rnd() * .8); put(x, y, v[0] * s, v[1] * s, t, 2.6 + rnd() * 1.2, k, 34, dim(c, z), 2.2 * z, .12, 1.5 * z, 1, dim(c2 || c, z)); } } };
 
   function rocket(sx, x, y, t0, rise, z){ var k = 1.5, m = k / (1 - Math.exp(-k * rise)), y0 = H + 12, vx = (x - sx) * m, vy = (y - y0) * m, tt, p;
-    put(sx, y0, vx, vy, t0, rise, k, 0, dim(PALE, z), 2.6 * z, 1.5, 1.2 * z, 0);
+    for (tt = 0; tt < 3; tt++) put(sx, y0, vx, vy, t0 + tt * .0014, rise, k, 0, dim(mix(GOLD, PALE, .5), z), 2.4 * z, .3, tt ? 0 : 1.2 * z, 0);   /* three in step: one unbroken line */
     for (tt = .05; tt < rise * .93; tt += .03 / q) { p = at(sx, y0, vx, vy, k, 0, tt); put(p[0], p[1], (rnd() - .5) * 34, 20 + rnd() * 50, t0 + tt, .3 + rnd() * .45, 2, 90, dim(GOLD, z * .8), 1.3 * z, .3, .4 * z, 2); } }
   /* a shell: kind, where (window px), how wide, colors, when it opens; with its rocket unless bare */
   function shell(kind, x, y, r, c, c2, t, z, bare){ z = z || 1; var n = (small() ? 560 : 1000) * q * (z < .8 ? .55 : 1) * (x2 ? .3 : 1), rise = .85 + rnd() * .3;
     if (!bare) rocket(x + (rnd() - .5) * W * .14, x, y, t - rise, rise, z);
     KIND[kind](x, y, r, c, c2, t, z, n);
-    flash(x, y, r * 1.5, mix(c, WHITE, .35), t, .5 * z, 5.5);        /* the burst lights the page for a moment */
-    flash(x, y - r * .1, r * 1.2, [.5, .55, .7], t + .25, .05 * z, .55); }   /* and leaves a little smoke */
+    flash(x, y, r * 1.6, mix(c, WHITE, .3), t, .34 * z, 5.5);        /* the burst lights the page for a moment */
+    flash(x, y - r * .1, r * 1.2, [.5, .55, .7], t + .25, .05 * z, 1); }   /* and leaves a little smoke */
   function big(f){ return Math.min(W * .48, H * .37) * f; }
 
   /* ── words drawn by sparks: each letter's rocket opens into the letter, which hangs, glitters, sags and goes out ── */
@@ -97,12 +97,12 @@
       x.fillText(lines[i], lx, ly);
       for (j = 0; j < bits.length; j++) { px = lx + x.measureText(done).width; done += bits[j] + sp; parts.push([px + x.measureText(bits[j]).width / 2, ly]); } }
     im = x.getImageData(0, 0, c2.width, c2.height).data; for (i = 3; i < im.length; i += 4) if (im[i] > 128) cnt++;
-    st = Math.max(2, Math.sqrt(cnt / target)); ox = cx - c2.width / 2; oy = cy - c2.height / 2;
+    st = Math.max(3.3, Math.sqrt(cnt / target)); ox = cx - c2.width / 2; oy = cy - c2.height / 2;
     for (i = 0; i < parts.length; i++) rocket(ox + parts[i][0] + (rnd() - .5) * 60, ox + parts[i][0], oy + parts[i][1], t - 1, 1, 1);
     for (i = 0; i < parts.length; i++) flash(ox + parts[i][0], oy + parts[i][1], fs * .9, PALE, t, .3, 5);
     for (yy = st / 2; yy < c2.height; yy += st) for (xx = st / 2; xx < c2.width; xx += st) { i = Math.min(c2.width - 1, xx + (rnd() - .5) * st | 0); j = Math.min(c2.height - 1, yy + (rnd() - .5) * st | 0);
       if (im[(j * c2.width + i) * 4 + 3] < 128) continue; best = 1e9; for (p = 0; p < parts.length; p++) { dd = Math.abs(parts[p][0] - i) + Math.abs(parts[p][1] - j) * 3; if (dd < best) { best = dd; o = parts[p]; } }
-      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (2 + rnd() * 9), rnd() < .2 ? PALE : c, 2.3, .5, .95, 3, AMBER); } }
+      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (2 + rnd() * 9), rnd() < .2 ? PALE : c, 1.9, .09, .7, 3, AMBER); } }
 
   /* ── the shows: [seconds, kind, across, down, size, color, second color, far] ── */
   var OPEN = [[1.5, 'chr', .5, .3, 1, GOLD, AMBER], [2.9, 'peo', .2, .23, .62, RED, GOLD, .7], [3.3, 'peo', .78, .27, .74, BLUE, WHITE], [4.5, 'rng', .5, .23, .86, VIOLET, GOLD],
@@ -116,16 +116,16 @@
     row([0, k, far ? (rnd() < .5 ? .06 + rnd() * .2 : .74 + rnd() * .2) : .14 + rnd() * .72, (far ? .12 : .16) + rnd() * .2, far ? .4 + rnd() * .2 : .66 + rnd() * .4, k === 'wil' ? GOLD : c[0], k === 'wil' ? AMBER : c[1], z], t0); }
   function year(t0, hold){ var y = String(G.ny()[0]); sch(t0, function(tb){ words(y, W / 2, H * (small() ? .3 : .34), Math.min(W * .84, small() ? 400 : 760), tb, hold, GOLD); }); }
   var SHOWS = {
-    open: function(){ var i; for (i = 0; i < OPEN.length; i++) row(OPEN[i], 0); finale(10); return [.8, 13.3, 14.8]; },
+    open: function(){ var i; for (i = 0; i < OPEN.length; i++) row(OPEN[i], 0); finale(9.4); return [.8, 12.6, 14]; },
     again: function(){ row([1.25, 'chr', .5, .28, .96, GOLD, AMBER], 0); row([2, 'peo', .26 + rnd() * .5, .22, .7, RICH[1 + (rnd() * 5 | 0)][0], WHITE], 0); return [.58, 3.5, 5.2]; },
     jan1: function(){ row([1.4, 'peo', .22, .2, .66, RED, GOLD], 0); row([1.8, 'chg', .8, .22, .66, BLUE, WHITE], 0); year(3.1, 4.6); any(4.6, 1); any(5.3, 1); any(6, 1); any(6.6, 1); finale(8.2); return [.8, 11.5, 13]; },
     night: function(){ var i, t; for (i = 0; i < 3; i++) row([i * .12, i === 1 ? 'chr' : 'peo', [.22, .5, .78][i], [.24, .3, .22][i], i === 1 ? 1.05 : .8, [RED, GOLD, BLUE][i], [GOLD, AMBER, WHITE][i]], 0);
       for (i = 0; i < 9; i++) any(.7 + i * .5);
       year(6.2, 6.4); for (i = 0; i < 7; i++) any(7.3 + i * .8, 1);
       for (i = 0; i < OPEN.length; i++) row([13 + i * .78].concat(OPEN[i].slice(1)), 0);
-      sch(21.6, function(tb){ words(small() ? 'Happy\nNew Year' : 'Happy New Year', W / 2, H * (small() ? .31 : .33), Math.min(W * .88, small() ? 400 : 980), tb, 6.2, PALE); }); for (i = 0; i < 7; i++) any(22.8 + i * .8, 1);
-      for (t = 28.6, i = 0; t < 35.6; i++) { any(t, i % 4 === 3); t += Math.max(.3, .95 - i * .05); }
-      finale(35.4); finale(36.1); return [.86, 38.6, 40.2]; } };
+      sch(21.6, function(tb){ words(small() ? 'Happy\nNew Year' : 'Happy New Year', W / 2, H * (small() ? .31 : .33), Math.min(W * .93, small() ? 420 : 980), tb, 6.2, GOLD); }); for (i = 0; i < 7; i++) any(22.8 + i * .8, 1);
+      for (t = 28.6, i = 0; t < 34.6; i++) { any(t, i % 4 === 3); t += Math.max(.3, .95 - i * .05); }
+      finale(34.4); finale(35.1); return [.86, 37.8, 39.4]; } };
   KIND.chg = KIND.peo;
 
   function sch(t, fn){ S.push([T + t, fn]); S.sort(function(a, b){ return a[0] - b[0]; }); }
@@ -136,7 +136,7 @@
     'float k=a1.z,e=exp(-k*t),u=(1.-e)/k;vec2 p=a0.xy+a0.zw*u+vec2(0.,a1.w)*(t-u)/k;' +
     'float q=t/L,m=a4.y,b=smoothstep(1.,.68,q)*(1.+1.5*exp(-t*5.)),f=hs(a4.x+floor(uT*20.));' +
     'if(m>.5&&m<1.5)b*=step(.7,f)*2.2;else if(m>1.5&&m<2.5)b*=q>.55?step(.45,f)*1.5:1.;else if(m>2.5)b*=(.5+.7*step(.45,f))*min(1.,t*1.4+.35);' +
-    'vec3 c=mix(a2.rgb,a3.rgb,smoothstep(.3,.62,q));float h=b*a4.z*uB,sp=length(a0.zw*e+vec2(0.,a1.w)*(1.-e)/k);vC=uH>.5?vec4(c*h,h):vec4(c*b*a3.w*uB*(sp+8.)/a2.w,0.);' +
+    'vec3 c=mix(a2.rgb,a3.rgb,smoothstep(.3,.62,q));float h=b*a4.z*uB,sp=length(a0.zw*e+vec2(0.,a1.w)*(1.-e)/k);vC=uH>.5?vec4(c*h,h):vec4(c*min(1.6,b*a3.w*uB*(sp+8.)/a2.w),0.);' +
     'gl_PointSize=uH>.5?(a2.w*2.3+2.)*uS:max(1.6,a2.w*uS);gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);}';
   var FS = 'precision mediump float;varying vec4 vC;varying float vH;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);' +
     'gl_FragColor=vH>.5?vec4(vC.rgb*exp(-r*4.2)*.9+vec3(vC.a)*exp(-r*24.),0.):vec4(vC.rgb*smoothstep(1.,.15,r),0.);}';
@@ -199,7 +199,7 @@
     [['a', 'b', 1.2 / LW, 0], ['b', 'c', 0, 1.2 / LH], ['c', 'b', 2.6 / LW, 0], ['b', 'c', 0, 2.6 / LH]].forEach(function(s, j){ if (lvl > 2 && j > 1) return;
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[s[1]]); gl.bindTexture(gl.TEXTURE_2D, tex[s[0]]); gl.uniform2f(pr.b.uD, s[2], s[3]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
     gl.blendFunc(gl.ONE, gl.ONE); quad(pr.g);
-    for (i = FL.length - 1; i >= 0; i--) { f = FL[i]; a = T - f[4]; if (a < 0) continue; a = Math.exp(-a * f[6]) * f[5]; if (a < .004) { FL.splice(i, 1); continue; }
+    for (i = FL.length - 1; i >= 0; i--) { f = FL[i]; a = T - f[4]; if (a < 0) continue; a = Math.exp(-a * f[6]) * f[5];
       gl.uniform2f(pr.g.uP, f[0] / W, 1 - f[1] / H); gl.uniform2f(pr.g.uA, W / f[2], H / f[2]); gl.uniform3f(pr.g.uC, f[3][0] * a, f[3][1] * a, f[3][2] * a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     /* onto the page */
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.blendFunc(gl.ONE, gl.ZERO); quad(pr.c);
@@ -231,12 +231,13 @@
       skyNext = T + (skyBusy ? .9 + rnd() * 1.3 : 2.7 + rnd() * 2.6); }
     if (ending) { fade = Math.max(0, fade - dt * ending); if (fade <= 0) { rest(); return; } }
     veil += Math.max(-dt * veilV, Math.min(dt * veilV, veilT - veil));
+    for (s = FL.length - 1; s >= 0; s--) if (T > FL[s][4] && Math.exp((FL[s][4] - T) * FL[s][6]) * FL[s][5] < .004) FL.splice(s, 1);
     if (gl) draw(dt); else draw2();
-    if (!S.length && T > tEnd + 1.3 && veil < .004 && !FL.length) { rest(); return; }
+    if (!S.length && T > tEnd + .6 && veil < .004 && !FL.length) { rest(); return; }
     raf = requestAnimationFrame(frame); }
   /* nothing burns: the sheet goes; the sky of December 31 and January 1 wakes it for the next shell */
   function rest(){ wipe(); if (skyOn && skySeen && !d.hidden) { setMode('sky'); clearTimeout(tm); tm = setTimeout(function(){ tm = 0; wake(); }, skyBusy ? 700 : 1800); } }
-  function wake(){ if (raf || dead || d.hidden || !d.body || !make()) return false; clearTimeout(tm); tm = 0;
+  function wake(){ if (raf) return true; if (dead || d.hidden || !d.body || !make()) return false; clearTimeout(tm); tm = 0;
     if (!hw && !S.length) { ep = performance.now() / 1000; T = 0; skyNext = 0; } last = performance.now() / 1000; size(); cv.style.display = 'block'; raf = requestAnimationFrame(frame); return true; }
   d.addEventListener('visibilitychange', function(){ if (d.hidden) { hid = Date.now(); if (raf) cancelAnimationFrame(raf); raf = 0; return; }
     if (Date.now() - hid > 1500) rest(); else if (hw || S.length) { raf = 0; last = performance.now() / 1000; ep += (Date.now() - hid) / 1000; raf = requestAnimationFrame(frame); } });
@@ -244,7 +245,7 @@
 
   G.fw = {
     /* a whole show over the window: 'open', 'again' (the short welcome), 'jan1', 'night' (midnight); done(name) when the sky is clear */
-    play: function(name, done, keep){ if (showOn || !SHOWS[name] || !make()) return false;
+    run: function(name, done, keep){ if (showOn || !SHOWS[name] || !make()) return false;
       if (!keep) { rest(); clearTimeout(tm); tm = 0; setMode('show'); ep = performance.now() / 1000; T = 0; }
       showOn = name; onDone = done || null; var a = SHOWS[name](); veilT = a[0]; veilV = .75; sch(a[1] + 1.3, function(){ veilT = 0; veilV = .6; }); sch(a[2] + 1.3, function(){});
       return wake(); },
@@ -256,7 +257,7 @@
       var c = RICH[s % RICH.length], ms = 1 - Date.now() % 1000 / 1000;
       if (s > 1) shell(s % 3 ? 'peo' : 'rng', W * (s % 2 ? .3 : .7) + (rnd() - .5) * W * .2, H * (.2 + rnd() * .12), big(.6), c[0], c[1], T + ms, 1);
       S.length = 0; sch(3.5, function(){ if (showOn === 'count') { showOn = ''; veilT = 0; veilV = .6; } }); },
-    night: function(done){ var k = showOn === 'count' && raf; if (k) { showOn = ''; S.length = 0; } return G.fw.play('night', done, k); },
+    night: function(done){ var k = showOn === 'count' && raf; if (k) { showOn = ''; S.length = 0; } return G.fw.run('night', done, k); },
     /* December 31 and January 1: shells over the top of the page while it is in sight, more of them in the last hour */
     sky: function(el, on, busy){ skyBusy = !!busy; if (on === skyOn && el === sky) return; skyOn = !!on; sky = el;
       if (io) io.disconnect(); io = null; if (!on || !el) { skySeen = false; return; }

@@ -1,6 +1,9 @@
 // node tests/holiday.test.mjs — holidays: a normal day loads and changes nothing; on a holiday the colors and the banner
 // are there before the first paint; index.html carries landing/holiday-head.mjs word for word; the day's file only moves
 // transform, opacity and clip-path; the CRM's switches (off, words, dates) keep working.
+// The days and times below are Memphis days and times (the countdown is to midnight in Memphis), so the test keeps the
+// Memphis clock itself; on a machine with another clock six countdown checks used to fail by the hours between the two.
+process.env.TZ = 'America/Chicago';
 import { readFileSync, readdirSync } from 'node:fs';
 import { HOL_HEAD } from '../landing/holiday-head.mjs';
 const html = readFileSync('index.html', 'utf8');
@@ -79,7 +82,7 @@ v = visit('2026-12-30', { noBody: true }); ok(v.html.attrs['data-holiday'] === '
 
 // the files: no outside address, no emoji in the built days, only cheap properties move, sound never
 const base = readFileSync('holiday.js', 'utf8'), ny = readFileSync('holiday/newyear.js', 'utf8');
-for (const [n, s] of [['holiday.js', base], ['holiday/newyear.js', ny], ['head', HOL_HEAD]]) {
+for (const [n, s] of [['holiday.js', base], ['holiday/newyear.js', ny], ['holiday/fireworks.js', readFileSync('holiday/fireworks.js', 'utf8')], ['head', HOL_HEAD]]) {
   ok(!/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(s), n + ': nothing from another site');
   ok(!/Audio|\.play\(|setInterval/.test(s), n + ': no sound, no timer that runs for ever'); }
 ok(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(ny), 'New Year: drawn, no emoji');
@@ -89,5 +92,7 @@ ok(/transition:(opacity|transform)[^;}]*/.test(ny) && !/transition:(?!opacity|tr
 ok(/api\.fall\(/.test(ny) && /fall: function/.test(base) && /#gcFall\{[^}]*pointer-events:none/.test(base), 'the gentle pass over the whole page is the shared one and takes no taps');
 ok(/pointer-events:none/.test(base) && /d\.hidden/.test(base) && /prefers-reduced-motion/.test(base), 'shared part: takes no taps, stops in the background, knows "reduce motion"');
 ok(/prefers-reduced-motion:no-preference\)\{[^}]*view-transition/.test(ny), 'New Year page change: not for "reduce motion"');
+ok(/again\(api\)/.test(base) && /def\.banner\(d\.getElementById\('gcHoliday'\), api\)/.test(base), 'shared part: a short welcome on the next pages and a place for the day\'s own control in the banner');
+ok(/#nyCount\{[^}]*pointer-events:none/.test(ny) && /\.ny-sky\{[^}]*pointer-events:none/.test(ny), 'New Year: the count and the sky take no taps');
 for (const f of readdirSync('holiday')) ok(readFileSync('holiday/' + f).length < 40000, 'holiday/' + f + ' stays small');
 console.log(`holiday: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

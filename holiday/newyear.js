@@ -72,7 +72,8 @@
     H + '.ny-live .top2::after{background:linear-gradient(90deg,rgba(8,11,36,.95) 0%,rgba(8,11,36,.82) 42%,rgba(8,11,36,.56) 100%),linear-gradient(0deg,rgba(8,11,36,.88),transparent 45%)}' +
     '.ny-sky.ny-still{background:' + RAYS + ' 12% 30px/62px no-repeat,' + RAYS + ' 36% 84px/32px no-repeat,' + RAYS + ' 4% 104px/24px no-repeat}' +
     '.ny-yr{position:absolute;right:max(22px,calc(50% - 640px));top:clamp(26px,7vh,70px);display:flex;font:800 clamp(72px,12.5vw,190px)/1 var(--display,"Archivo",sans-serif);font-variation-settings:"wdth" 63;letter-spacing:.01em;color:transparent;-webkit-text-stroke:1.2px ' + GOLD + ';opacity:.62;pointer-events:none;user-select:none;transition:opacity 1.2s ease-out}' +
-    /* the year is here: filled */
+    /* the year is here: filled; while a show plays the sky is left to the sparks */
+    H + '.ny-show .ny-yr{opacity:0}' +
     '.ny-yr.ny-now{color:' + GOLD + ';opacity:.92}' +
     '.ny-l .ny-yr{opacity:0;top:14px;font-size:clamp(64px,9vw,120px)}.ny-l .ny-yr.ny-now.ny-pop{opacity:.9}' +
     '.ny-yr span{display:block;transform-origin:100% 40%}.ny-pop span{animation:ny-here 1.6s cubic-bezier(.16,1,.3,1) both}' +
@@ -85,7 +86,7 @@
     /* "Light the fireworks" in the banner: a small clear control on the left (its words are for screen readers on a narrow screen) */
     '#gcHoliday #gcHolF{left:8px;right:auto;width:auto;height:30px;padding:0 11px 0 7px;display:flex;align-items:center;gap:5px;font:700 12.5px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.02em;color:#F3DFA2;border:1px solid rgba(235,197,110,.62);border-radius:99px;background:rgba(235,197,110,.12)}' +
     '#gcHolF i{width:18px;height:18px;background:' + UP + ' center/contain no-repeat}#gcHolF:hover{background:rgba(235,197,110,.26)}#gcHolF:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
-    '@media (max-width:1040px){#gcHoliday #gcHolF{width:36px;height:32px;padding:0;justify-content:center}#gcHolF span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}' +
+    '@media (max-width:1040px){#gcHoliday #gcHolF{width:36px;height:32px;padding:0;justify-content:center}#gcHolF span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' + H + ' #gcHoliday.ny-b::before{visibility:hidden}}' +
     /* the countdown: a digit that changed turns in; in the last minute the digits glow */
     M + ' #gcHolC i.ny-f{animation:ny-flip .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 62%}' +
     '@keyframes ny-flip{from{transform:perspective(70px) rotateX(-86deg);opacity:.15}to{transform:none;opacity:1}}' +
@@ -140,10 +141,10 @@
       var y0 = w.scrollY, ev = ['pointerdown', 'keydown', 'focusin'],
         stop = function(e){ var t = e.target; if ((t && t.closest && t.closest('#gcHolF')) || (e.type === 'focusin' && !typing(t))) return; f.back(typing(t)); },
         far = function(){ if (Math.abs(w.scrollY - y0) > 140) f.back(); },
-        done = function(){ unguard(); if (after) after(); };
+        done = function(){ unguard(); h.classList.remove('ny-show'); if (after) after(); };
       unguard(); ev.forEach(function(n){ d.addEventListener(n, stop, true); }); w.addEventListener('scroll', far, { passive: true });
       guard = function(){ ev.forEach(function(n){ d.removeEventListener(n, stop, true); }); w.removeEventListener('scroll', far); };
-      if (!(name === 'night' ? f.night(done) : f.play(name, done))) unguard(); }); }
+      if (name === 'night' ? f.night(done) : f.run(name, done)) h.classList.add('ny-show'); else unguard(); }); }
   function which(){ var s = G.ny()[1]; return s <= 0 && s > -86400 ? 'jan1' : 'open'; }
 
   /* ── the year over the top photo; the count; the moment ── */
@@ -183,7 +184,7 @@
     footer: function(){ var n = d.createElement('div'); n.className = 'ny-foot'; n.innerHTML = '<i></i><i></i>'; return n; },
     /* "Light the fireworks": plays the show again; a real button, so the keyboard and screen readers have it too */
     banner: function(b, api){ if (!b || api.calm || d.getElementById('gcHolF')) return; var n = d.createElement('button'); n.id = 'gcHolF'; n.type = 'button';
-      n.innerHTML = '<i aria-hidden="true"></i><span>Light the fireworks</span>'; n.onclick = function(){ play(which()); }; b.insertBefore(n, b.lastChild); },
+      n.innerHTML = '<i aria-hidden="true"></i><span>Light the fireworks</span>'; n.onclick = function(){ play(which()); }; b.insertBefore(n, b.lastChild); b.classList.add('ny-b'); },
     /* once per visit: the show over the whole window, then gold confetti as the sky clears (not when the visitor has
        already pressed or scrolled on: then the page is theirs) */
     opening: function(api){ var s = G.ny()[1], cut = false; calm = api.calm;

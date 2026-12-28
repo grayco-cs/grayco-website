@@ -144,8 +144,14 @@ in `landing/holiday-head.mjs`); the words in the CRM list are in `landing/edits.
 Every day has the same feel as the Christmas version: the whole site in the day's colors, a patterned banner across the
 very top, a mark beside the logo, and drawn pieces falling gently over the whole page once per visit
 (`api.fall(...)` in `/holiday.js`). New Year adds a countdown in the banner to midnight January 1 in Memphis
-(words typed in the CRM stand beside it), and on December 31 and January 1 fireworks over the top photo, the last ten
-seconds counted large, and "Happy New Year <year>" at midnight on the open page.
+(words typed in the CRM stand beside it) and the fireworks (`holiday/fireworks.js`, asked for by `holiday/newyear.js`
+only after the page has loaded, never for "reduce motion"): once per visit a show of about fifteen seconds over the
+whole window while the page dims to night, a short welcome of two shells on the next pages, "Light the fireworks" in the
+banner to play it again, a shell where the empty top of the page is pressed; on December 31 and January 1 shells over
+the top of the page again and again, the last ten seconds counted huge, at midnight a show of about forty seconds with
+the year and "Happy New Year" drawn by sparks, and all of January 1 the page opens with the year drawn by sparks. A
+press, a key or scrolling makes a show step back, typing ends it at once, and its sheet never takes a tap
+(`node tests/fireworks.test.mjs`).
 
 - Preview any day on any page: add `?holiday=newyear` (or `memorial`, `july4`, `labor`, `halloween`, `veterans`,
   `thanksgiving`, `christmas`) to the address.
