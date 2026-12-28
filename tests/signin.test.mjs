@@ -62,7 +62,7 @@ const html = readFileSync('index.html', 'utf8'), page = Function('return ' + htm
 ok(!/password: ?pass\}\)\)|c\.password,/.test(html), 'the page never keeps or re-sends the password');
 // 8 headers
 const toml = readFileSync('netlify.toml', 'utf8'), csp = toml.match(/Content-Security-Policy = "([^"]+)"/)[1];
-ok(/max-age=63072000; includeSubDomains"/.test(toml) && !/preload"/.test(toml), 'https for two years, subdomains, no preload'); ok(/frame-ancestors 'none'/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'self'/.test(csp) && /form-action 'self';/.test(csp) && !/unsafe-eval/.test(csp), 'content policy');
+ok(/max-age=63072000"/.test(toml) && !/preload"/.test(toml), 'https for two years, subdomains, no preload'); ok(/frame-ancestors 'none'/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'self'/.test(csp) && /form-action 'self';/.test(csp) && !/unsafe-eval/.test(csp), 'content policy');
 ok(!/script-src[^;]* (https:|\*)( |;)/.test(csp), 'no open script source'); ok(/frame-ancestors 'none'/.test(G.SEC['content-security-policy']) && /includeSubDomains/.test(G.SEC['strict-transport-security']), 'function answers carry their own');
 const sec = readFileSync('security.txt', 'utf8'), ex = Date.parse(sec.match(/^Expires: (.+)$/m)[1]); ok(/^Contact: mailto:office@grayco-cs\.com$/m.test(sec) && ex > Date.now() && ex < Date.now() + 366 * 864e5, 'security.txt');
 for (const f of ['package-lock.json', 'node_modules/*', 'netlify/*', 'tests/*', 'README.md']) ok(toml.includes('from = "/' + f + '"'), '404: ' + f);

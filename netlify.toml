@@ -14,8 +14,8 @@
 # only outside address forms and scripts may send to; nobody may put the site in a frame (clickjacking).
 # 'unsafe-inline' stays for scripts because index.html uses inline handlers (onsubmit=, onclick=, onerror=); a nonce-based
 # policy would need those moved into script first. Forms post to this site only (the CRM gets them by script: connect-src).
-# Strict-Transport-Security: two years, every grayco-cs.com address (www, crm, portal, bids all answer on https; checked
-# 12/28). Not on the browsers' preload list. Adding a new outside script/service = add its address here.
+# Strict-Transport-Security: two years, this site only (no includeSubDomains: an address nobody listed must keep
+# opening). Not on the browsers' preload list. Adding a new outside script/service = add its address here.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -24,7 +24,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=(), browsing-topics=()"
-    Strict-Transport-Security = "max-age=63072000; includeSubDomains"
+    Strict-Transport-Security = "max-age=63072000"
     Cross-Origin-Opener-Policy = "same-origin-allow-popups"
     X-Permitted-Cross-Domain-Policies = "none"
 
