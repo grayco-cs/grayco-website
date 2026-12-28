@@ -2,6 +2,7 @@
 // (Google Ads Quality Score and Core Web Vitals) and readable by every search engine without JavaScript.
 // The form and the tracking come from /gc-track.js.
 
+import { HOL_HEAD } from './holiday-head.mjs';
 import { CORE_HEAD, CORE_CSS, CORE_JS, LAND_CSS, LAND_HERO, LAND_JS } from './motion.mjs';
 const MOTION_END = `<script>${CORE_JS}
 ${LAND_JS}</script><i id="gc-end" hidden></i>`;
@@ -112,7 +113,7 @@ export function render(p, ctx) {
 ${ld.map(jsonLd).join('\n')}
 <script>${CORE_HEAD}</script>
 <script src="/gc-track.js" defer></script>
-<script src="/holiday.js" defer></script>
+<script>${HOL_HEAD}</script>
 </head><body data-landing="${esc(p.slug)}" data-town="${esc(isTown ? p.town : '')}" data-service="${esc(isTown ? '' : p.serviceType)}">
 <header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
 <nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="#estimate">Get an estimate</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
@@ -220,7 +221,7 @@ h3.g{font:700 20px/1.3 var(--sans);color:var(--ink);margin:28px 0 10px}h3.g a{te
 ${ld.map(jsonLd).join('\n')}
 <script>${CORE_HEAD}</script>
 <script src="/gc-track.js" defer></script>
-<script src="/holiday.js" defer></script>
+<script>${HOL_HEAD}</script>
 </head><body data-landing="faq">
 <header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
 <nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="/contact">Contact</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>
@@ -305,7 +306,7 @@ h3.g{font:700 20px/1.3 var(--sans);color:var(--ink);margin:28px 0 10px}h3.g a{te
 ${ld.map(jsonLd).join('\n')}
 <script>${CORE_HEAD}</script>
 <script src="/gc-track.js" defer></script>
-<script src="/holiday.js" defer></script>
+<script>${HOL_HEAD}</script>
 </head><body data-landing="our-work">
 <header class="top"><div class="w"><a href="/" aria-label="GrayCo Construction Services home"><img src="/logo.png" alt="GrayCo Construction Services" width="69" height="40"></a>
 <nav><a class="hide" href="/services">Services</a><a class="hide" href="/projects">Projects</a><a class="hide" href="/contact">Contact</a><a class="ph" href="tel:${phoneHref}">${esc(phone)}</a></nav></div></header>

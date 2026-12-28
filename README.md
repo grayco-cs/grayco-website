@@ -128,3 +128,36 @@ See `sendMail()` and `captureAttribution()` in `index.html`.
 - The site logo is embedded as base64 PNGs in the CSS — that's why the file is large.
 - There is a separate, older React/Vite version of this site in the
   `grayco-cs/grayco-website` GitHub repo. This file is not that project.
+
+## Holidays and special days
+
+On a normal day the site is exactly the normal site: the few lines every page has in `<head>`
+(`landing/holiday-head.mjs`; `index.html` carries them word for word, `node tests/holiday.test.mjs` checks it)
+decide "no holiday" and nothing else is loaded or changed.
+
+On a holiday those lines set the day's colors and the banner before the first paint and load two small files:
+`/holiday.js` (the shared part: the places a day may dress, the drawing sheet, the rules) and the day's own file in
+`/holiday/` (`newyear.js`; `classic.js` holds the days that do not have their own version yet). When the dates are
+over, everything is gone by itself.
+
+Dates, the owner's rule for every day: the site changes 3 days before the holiday and is normal again 2 days after
+(so the day after the holiday is the last festive day). Where the eve is part of the holiday the eve counts as the
+first day: New Year = December 28 to January 2 (normal on January 3), Christmas = December 21 to December 26 (normal
+on December 27). The other days: day minus 3 to day plus 1. The rule is written once (`sp()` / `on()` in the calendar
+in `landing/holiday-head.mjs`); the words in the CRM list are in `landing/edits.mjs`.
+
+Every day has the same feel as the Christmas version: the whole site in the day's colors, a patterned banner across the
+very top, a mark beside the logo, and drawn pieces falling gently over the whole page once per visit
+(`api.fall(...)` in `/holiday.js`). New Year adds a countdown in the banner to midnight January 1 in Memphis
+(words typed in the CRM stand beside it), and on December 31 and January 1 fireworks over the top photo, the last ten
+seconds counted large, and "Happy New Year <year>" at midnight on the open page.
+
+- Preview any day on any page: add `?holiday=newyear` (or `memorial`, `july4`, `labor`, `halloween`, `veterans`,
+  `thanksgiving`, `christmas`) to the address.
+- Turning a day off, other banner words, other dates: GrayCo CRM → 📣 Marketing → 🌐 Website → 🎄 Holiday themes
+  (the `holidays` part of the site content, fields in `landing/edits.mjs`).
+- A new day: one line in the calendar in `landing/holiday-head.mjs` (dates, banner words, colors, file name), its
+  switches in `landing/edits.mjs`, and its file `holiday/<day>.js` calling `GCHoliday.day('<day>', { css, hero,
+  footer, opening, press, change, shown })`. Rules for every day: drawn pieces only (no emoji, no picture files from
+  elsewhere), only transform / opacity / clip-path move, nothing takes a tap, "reduce motion" gets the still version,
+  no sound.
