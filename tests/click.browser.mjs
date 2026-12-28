@@ -1,8 +1,8 @@
 // NODE_PATH=<playwright> node tests/click.browser.mjs <built site> [<older built site>] — the site in a real browser, nothing outside is reached.
 // A small https server answers for every address: the built pages with netlify.toml's headers and redirects, the site's own
 // functions with a local store, stand-ins for the CRM, tags and photos. Presses every button, follows every link, signs in to the editor,
-// saves, signs out; reports script errors and anything the content policy refused. With a second folder: are the pictures the same?
-import { createServer } from 'node:https'; import { createServer as plain } from 'node:http'; import { connect } from 'node:net'; import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
+// saves, signs out (ONLY=look: just the pictures); reports script errors and anything the content policy refused. With a second folder: are the pictures the same?
+import { createServer } from 'node:https'; import { createServer as plain } from 'node:http'; import { connect } from 'node:net'; import { readFileSync, existsSync, statSync, mkdtempSync, writeFileSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import { join, resolve } from 'node:path'; import { tmpdir } from 'node:os';
 const { chromium } = createRequire(import.meta.url)(process.env.NODE_PATH ? join(process.env.NODE_PATH, 'playwright') : 'playwright');
 if (existsSync('/dev/shm')) process.env.TMPDIR = '/dev/shm';   /* the browser's own files stay off the disk */
@@ -46,7 +46,7 @@ async function open(dir, o = {}) { const w = await site(dir), px = await door(w.
   c.on('page', p => { p.on('pageerror', e => bad.push(p.url() + ' ' + e.message)); p.on('console', m => { if (/CSP |Content Security|Refused to/i.test(m.text())) bad.push(p.url() + ' ' + m.text().slice(0, 200)); }); });
   return { b, c, w, bad, end: async () => { await b.close(); w.close(); px.close(); } }; }
 
-{ // 1 every page: no error, nothing refused by the policy; every link leads somewhere; every button can be pressed
+if (process.env.ONLY !== 'look') { // 1 every page: no error, nothing refused by the policy; every link leads somewhere; every button can be pressed
   const X = await open(NEW, { reducedMotion: 'reduce' }), p = await X.c.newPage(); await p.goto(S + '/').catch(async e => { console.log('   first page: ' + String(e.message).split('\n')[0] + ', the server was asked ' + reach + ' times; answering inside the browser instead'); ROUTE = true; });
   if (ROUTE) await inside(X.c, X.w.port); p.on('dialog', d => d.dismiss()); const links = new Set(); let pressed = 0;
   for (const u of PAGES) { const r = await p.goto(S + u, { waitUntil: 'load' }); ok(r.status() === 200 && r.headers()['strict-transport-security'] === 'max-age=63072000; includeSubDomains', u + ' ' + r.status()); await p.waitForTimeout(400);
@@ -58,7 +58,7 @@ async function open(dir, o = {}) { const w = await site(dir), px = await door(w.
   ok(!X.bad.length, 'errors: ' + [...new Set(X.bad)].slice(0, 6).join(' || '));
   const f = await X.c.newPage(); await f.goto('https://framer.test/'); await f.waitForTimeout(700); ok(!/grayco-cs/.test(f.frames()[1]?.url() || '') , 'no page of ours inside a frame'); await X.end(); }
 
-for (const [nm, o] of [['desktop', {}], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) { // 2 a visitor: menu, a form that reaches the CRM; then the editor
+if (process.env.ONLY !== 'look') for (const [nm, o] of [['desktop', {}], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) { // 2 a visitor: menu, a form that reaches the CRM; then the editor
   const X = await open(NEW, o), p = await X.c.newPage(); p.on('dialog', d => d.accept()); const tap = l => l.evaluate(e => e.click()); await p.goto(S + '/contact', { waitUntil: 'load' }); sent.length = 0; await p.waitForTimeout(4300);
   const F = p.locator('form[name=contact]'); await F.locator('[name=name]').fill('Test Person'); await F.locator('[name=email]').fill('test@example.test'); await F.locator('[name=phone]').fill('9015550100'); await F.locator('[name=message]').fill('A made-up message'); await F.locator('[type=submit]').click(); await p.waitForTimeout(4200);
   ok(sent.length === 1 && sent[0].name === 'Test Person' && sent[0].token, nm + ': the form reaches the CRM'); ok(/Thank you/.test(await p.locator('#cfMsg').innerText()), nm + ': thank you');
@@ -76,7 +76,7 @@ for (const [nm, o] of [['desktop', {}], ['phone', { viewport: { width: 390, heig
   ok(!X.bad.length, nm + ' errors: ' + [...new Set(X.bad)].slice(0, 6).join(' || ')); await X.end(); await (await fetch(edge + '/site/site:grayco-site/content', { method: 'DELETE', headers: { authorization: 'Bearer t' } })).text(); }
 
 if (OLD) for (const [nm, o] of [['desktop', {}], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) { // 3 the same pictures as before
-  const shots = []; for (const d of [OLD, NEW]) { const X = await open(d, Object.assign({ reducedMotion: 'reduce' }, o)), p = await X.c.newPage(), a = []; for (const u of PAGES) { if (late(385)) { if (d === NEW) skipped.push(nm + ' picture of ' + u); a.push(null); continue; } await p.goto(S + u, { waitUntil: 'load' }); await p.waitForTimeout(600); a.push(await p.screenshot({ fullPage: true, animations: 'disabled' })); } shots.push(a); await X.end(); }
-  const diff = PAGES.filter((u, i) => shots[0][i] && shots[1][i] && !shots[0][i].equals(shots[1][i])); ok(!diff.length, nm + ': looks different: ' + diff); }
+  const shots = []; for (const d of [OLD, NEW]) { const X = await open(d, Object.assign({ reducedMotion: 'reduce' }, o)), p = await X.c.newPage(), a = []; for (const u of PAGES) { if (late(385)) { if (d === NEW) skipped.push(nm + ' picture of ' + u); a.push(null); continue; } await p.goto(S + u, { waitUntil: 'load' }); await p.waitForTimeout(600); await p.evaluate(async () => { document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); }))); await document.fonts.ready; scrollTo(0, 0); }); await p.waitForTimeout(300); a.push(await p.screenshot({ fullPage: true, animations: 'disabled' })); } shots.push(a); await X.end(); }
+  const diff = PAGES.filter((u, i) => shots[0][i] && shots[1][i] && !shots[0][i].equals(shots[1][i])); for (const u of diff) ['before', 'after'].forEach((w, k) => writeFileSync(join(T, nm + u.replace('/', '_') + '_' + w + '.png'), shots[k][PAGES.indexOf(u)])); ok(!diff.length, nm + ': looks different: ' + diff + ' (pictures in ' + T + ')'); }
 if (skipped.length) console.log('   not reached in time: ' + skipped.join(', '));
 await bs.stop(); console.log(`click: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

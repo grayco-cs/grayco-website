@@ -56,7 +56,7 @@ export function sessionOf(req) {
 }
 
 /* One door for a password, used by check-login, save-content, upload-media and guard-admin.
-   → { ok, email, headers } or { stop: Response }. Every try takes a place in the count BEFORE the password is looked at. */
+   → { ok, email, cookies } or { stop: Response }. Every try takes a place in the count BEFORE the password is looked at. */
 export async function signIn(req, body) {
   if (notSetUp()) return { stop: reply(req, { error: 'Editing is off until ADMIN_PASSWORD is set in Netlify (Site configuration → Environment variables)' }, 503) };
   const dev = open('dev', cookie(req, 'gc_dev'));
