@@ -99,16 +99,19 @@
   function yearNode(turning, api){ var y = api.year(), n = d.createElement('div'); n.className = 'ny-yr' + (turning ? '' : ' ny-on');
     var s = String(y), o = String(y - 1), cut = 0; while (cut < 4 && s[cut] === o[cut]) cut++;   /* only the digits that change turn over */
     n.innerHTML = '<span>' + s.slice(0, cut) + '</span><b><i>' + o.slice(cut) + '</i><i>' + s.slice(cut) + '</i></b>'; return n; }
-  /* before midnight on December 31 the year turns over during the opening; from January 1 it simply says the new year */
-  function turns(api){ var now = new Date(); if (now.getMonth() < 10 || api.calm || !api.first()) return false;
+  /* before midnight on December 31 the year turns over during the opening of a visit; from January 1, on later pages
+     and for "reduce motion" it simply says the new year. state: 0 not decided, 1 waiting to turn, 2 turned */
+  var state = 0;
+  function waits(api){ var now = new Date(); if (now.getMonth() < 10 || api.calm || !api.first() || w.scrollY > 120) return false;
     try { return sessionStorage.getItem('gc_hol_open') !== 'newyear'; } catch (e) { return false; } }
+  function turn(){ if (state === 2) return; state = 2; var yr = d.querySelector('.ny-yr'); if (!yr) return;
+    yr.classList.add('ny-go', 'ny-on'); setTimeout(function(){ yr.classList.remove('ny-go'); }, 2600); }
 
   G.day('newyear', {
     css: css,
     hero: function(el, api){ if (!el.classList.contains('top2')) return null;
-      var n = yearNode(turns(api) && w.scrollY < 120, api);
-      setTimeout(function(){ n.classList.add('ny-on'); }, 7000);   /* whatever happens to the opening, the new year is what stays */
-      return n; },
+      if (!state) { state = waits(api) ? 1 : 2; if (state === 1) setTimeout(turn, 7000); }   /* whatever happens to the opening, the new year is what stays */
+      return yearNode(state === 1, api); },
     footer: function(){ var n = d.createElement('div'); n.className = 'ny-foot'; n.innerHTML = '<i></i><i></i>'; return n; },
     opening: function(api){ var st = api.stage(), hero = d.querySelector(api.spa ? '#top' : '.hero'); if (!hero) return null;
       var R = hero.getBoundingClientRect(), yr = hero.querySelector('.ny-yr'), Y = yr && yr.getBoundingClientRect(), W = w.innerWidth, wide = W > 820 && api.spa;
@@ -116,7 +119,6 @@
       var base = wide ? R.bottom - 110 : y1 + 120;
       var at = function(fx, fy){ return [x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy]; };
       var mid = Y ? [Y.left + Y.width * .5, Y.top + Y.height * .42] : at(.5, .4);
-      var turn = function(){ if (yr && !yr.classList.contains('ny-on')) { yr.classList.add('ny-go', 'ny-on'); setTimeout(function(){ yr.classList.remove('ny-go'); }, 2600); } };
       var Q = [[.35, at(.1, .62), 105, ''], [.85, at(.86, .2), 70, 'ice'], [1.4, mid, 165, 'willow', turn], [2.3, at(.42, .1), 62, 'ice'], [2.75, at(.97, .78), 100, 'willow']], t = 0;
       if (!api.spa) Q = [[.3, at(.12, .5), 90, ''], [.9, at(.6, .2), 70, 'ice'], [1.5, at(.34, .35), 120, 'willow']];
       quick = false;
