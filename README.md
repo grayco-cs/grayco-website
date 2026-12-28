@@ -47,7 +47,8 @@ Gear button, bottom-right → sign in → edit any section → "Save & publish".
 Who can sign in (Netlify → Site configuration → Environment variables, then redeploy):
 - `ADMIN_PASSWORD` — **required**. Until it is set, nobody can save (there is no built-in password any more).
 - Anyone with an `@grayco-cs.com` address, plus the addresses in `ADMIN_EMAILS`
-  (comma list — e.g. the marketing agency: `malcolm@adventuresmedia.com`). Remove an address to lock them out.
+  (comma list — e.g. the marketing agency: `malcolm@adventuresmedia.com`). Remove an address and it is out at once; when a person
+  leaves, set a new `ADMIN_PASSWORD` too, because everyone shares it.
 
 ## Landing pages (search + Google Ads)
 
@@ -81,6 +82,10 @@ to the CRM's Marketing → 🌐 Website, pixels & guides. Nothing loads until an
   Review / unblock: `/.netlify/functions/guard-admin` with header `x-guard-key: GUARD_ADMIN_KEY` (set the same secret on
   this site and the CRM). Optional `GUARD_REPORT_URL` (+ `GUARD_REPORT_KEY`): each incident is also posted there (the CRM's
   7 AM digest). No real-time alerts.
+- **Editor sign-in** — `_auth.mjs`: the password goes to `check-login` once and is never kept in the browser; a signed cookie
+  (12 hours, unreadable for page scripts) opens save and upload. 10 wrong tries per connection and 60 for the whole site in 15
+  minutes; above that new browsers wait their turn, browsers that signed in before are not held up. A new `ADMIN_PASSWORD` ends
+  every sign-in; use 16 characters or more. Removing `ADMIN_PASSWORD` switches this editor off. `node tests/signin.test.mjs`.
 - **Security headers** — `netlify.toml` (`[[headers]]`). Adding a new outside script or service = add its address to the
   Content-Security-Policy there, or the browser will refuse it.
 

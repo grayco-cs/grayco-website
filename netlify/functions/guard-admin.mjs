@@ -8,8 +8,8 @@
 //   POST { act:"incidents", day }      → that day's incident log (YYYY-MM-DD)
 import { timingSafeEqual } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
-import { authorized, FAIL } from './_auth.mjs';
-import { readJson, reply, preflight, wrongPassword, limited, isBlocked, blockedReply } from './_guard.mjs';
+import { signIn } from './_auth.mjs';
+import { readJson, reply, preflight, isBlocked, blockedReply } from './_guard.mjs';
 
 function keyOk(req) {
   const want = String(process.env.GUARD_ADMIN_KEY || ''), got = String(req.headers.get('x-guard-key') || '');
@@ -31,10 +31,9 @@ export default async (req) => {
   if (!byKey && await isBlocked(req)) return blockedReply(req);
   if (req.method === 'GET') return byKey ? reply(req, await list(store)) : reply(req, { error: 'Not allowed' }, 401);
   if (req.method !== 'POST') return reply(req, { error: 'GET or POST' }, 405);
-  if (!byKey && await limited(req, ...FAIL, { count: false })) return reply(req, { error: 'Too many tries — wait 15 minutes' }, 429);
   const { body, error } = await readJson(req, 4096);
   if (error) return reply(req, { error: 'Bad request' }, 400);
-  if (!byKey && !authorized(body.email, body.password)) { await wrongPassword(req, FAIL); return reply(req, { error: 'Wrong email or password' }, 401); }
+  if (!byKey) { const s = await signIn(req, body); if (s.stop) return s.stop; }
   if (body.act === 'unblock') {
     const k = String(body.key || '');
     if (!/^block-(ip|fp)-[0-9a-f]{24}$/.test(k)) return reply(req, { error: 'Bad key' }, 400);

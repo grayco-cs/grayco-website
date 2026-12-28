@@ -20,6 +20,9 @@ const swap = (src, find, val) => {
   return src.replace(find, () => val);
 };
 
+/* security.txt must carry a date less than a year ahead: every deploy renews it */
+writeFileSync('security.txt', readFileSync('security.txt', 'utf8').replace(/^Expires: .*$/m, 'Expires: ' + new Date(Date.now() + 330 * 864e5).toISOString()));
+
 mkdirSync('pages', { recursive: true });
 for (const p of Object.keys(TITLES)) {
   if (p === 'home') continue;

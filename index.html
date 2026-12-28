@@ -1066,6 +1066,9 @@ const DEFAULT_CONTENT = {"top": {"kicker": "Bartlett, TN · Licensed in TN, AR &
 const ADMIN = { domain: 'grayco-cs.com' };   /* siteguard: no password in the page any more */ // preview / local file only (saves to this browser); the live site asks the server
 let CONTENT = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* an address that would run code (javascript:, vbscript:, a page inside data:) becomes empty; save-content does the same (safeLinks) */
+const safeLinks = v => typeof v === 'string' ? (/^(java|vb|live)script:|^data:(text|application|image\/svg)/i.test(v.replace(/[\u0000-\u0020\u007f-\u00a0\u200b-\u200f\u2028\u2029\ufeff]/g, '')) ? '' : v)
+  : Array.isArray(v) ? v.map(safeLinks) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safeLinks(x)])) : v;
 const localMedia = {}; // url -> object URL for files uploaded but not yet viewable by relative URL
 const src = u => localMedia[u] || u;
 const ph = (u, tag, alt, extra='') => `<div class="ph"${extra}>${u?`<img src="${esc(src(u))}" alt="${esc(alt||'')}" loading="lazy" onerror="this.remove()">`:''}<span class="tag">${esc(tag||'Photo')}</span></div>`;
@@ -1191,7 +1194,7 @@ function render(){
   document.getElementById('newsGrid').innerHTML = NEWS0.slice(0, NEWS_MAX).map(newsCard).join('');
   document.getElementById('newsHome').hidden = !NEWS0.length;
   /* News from the CRM: newsletters approved in GrayCo CRM (Marketing) show here automatically, newest first, ahead of the hand-entered cards */
-  if (!render._crmNews) { render._crmNews = fetch('https://crm.grayco-cs.com/.netlify/functions/mkt-public?news=1').then(r => r.json()).then(j => (j && j.posts || []).slice(0, NEWS_MAX)).catch(() => []); }
+  if (!render._crmNews) { render._crmNews = fetch('https://crm.grayco-cs.com/.netlify/functions/mkt-public?news=1').then(r => r.json()).then(j => safeLinks(j && j.posts || []).slice(0, NEWS_MAX)).catch(() => []); }
   render._crmNews.then(list => {
     if (!list.length) return;
     const fmt = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); } catch(e){ return d || ''; } };
@@ -1574,17 +1577,19 @@ async function loadContent(){
   try { const r = await fetch('/data/content.json', {cache:'no-store'}); if (r.ok) data = await r.json(); } catch(e){}
   if (!data) { try { const r = await fetch('/.netlify/functions/get-content', {cache:'no-store'}); if (r.ok) { const j = await r.json(); if (j && j.hero) data = j; } } catch(e){} }
   if (!data) { try { const s = localStorage.getItem('grayco-site-content'); if (s) data = JSON.parse(s); } catch(e){} }
-  if (data && data.hero) { CONTENT = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONTENT)), data); render(); }
+  if (data && data.hero) { CONTENT = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONTENT)), safeLinks(data)); render(); }
 }
-const creds = () => { try { return JSON.parse(sessionStorage.getItem('grayco-admin')||'null'); } catch(e){ return null; } };
+/* who is signed in, for the screen only: the sign-in itself is a cookie this page cannot read (check-login.mjs), never the password */
+const creds = () => { try { const c = JSON.parse(sessionStorage.getItem('grayco-admin')||'null'); if (c && c.password) { sessionStorage.removeItem('grayco-admin'); return null; } return c; } catch(e){ return null; } };
+function signInAgain(j){ if (j && j.signin) { sessionStorage.removeItem('grayco-admin'); document.getElementById('login').classList.add('open'); document.getElementById('lgPass').focus(); } }
 async function saveContent(){
   const c = creds(); if (!c) throw new Error('Not signed in');
   if (storage.mode === 'artifact'){
     const files = Object.assign({}, storage.pendingFiles, {'data/content.json': {content: JSON.stringify(CONTENT), contentType: 'application/json'}});
     await storage.artifact.publish(files); storage.pendingFiles = {};
   } else if (storage.mode === 'netlify'){
-    const r = await fetch('/.netlify/functions/save-content', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:c.email, password:c.password, content: CONTENT})});
-    const j = await r.json().catch(()=>({})); if (!r.ok || !j.ok) throw new Error(j.error || ('Save failed (HTTP '+r.status+')'));
+    const r = await fetch('/.netlify/functions/save-content', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({content: CONTENT})});
+    const j = await r.json().catch(()=>({})); if (!r.ok || !j.ok) { signInAgain(j); throw new Error(j.error || ('Save failed (HTTP '+r.status+')')); }
   } else {
     localStorage.setItem('grayco-site-content', JSON.stringify(CONTENT));
   }
@@ -1613,9 +1618,9 @@ async function uploadMedia(file, onProgress){
   }
   if (storage.mode === 'netlify'){
     if (f.size > 4.5*1024*1024) throw new Error('That file is over 4.5 MB. Photos are shrunk automatically; for videos, upload to YouTube and paste the link.');
-    const c = creds(); const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
-    const r = await fetch('/.netlify/functions/upload-media', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:c.email, password:c.password, id, type:f.type, name:f.name, data:b64})});
-    const j = await r.json().catch(()=>({})); if (!r.ok || !j.url) throw new Error(j.error || 'Upload failed'); return j.url;
+    const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
+    const r = await fetch('/.netlify/functions/upload-media', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type:f.type, name:f.name, data:b64})});
+    const j = await r.json().catch(()=>({})); if (!r.ok || !j.url) { signInAgain(j); throw new Error(j.error || 'Upload failed'); } return j.url;
   }
   if (f.size > 3*1024*1024) throw new Error('Too large for local preview (3 MB). Paste a link instead.');
   return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
@@ -1725,17 +1730,19 @@ async function doLogin(ev){
   const email = document.getElementById('lgEmail').value.trim().toLowerCase(), pass = document.getElementById('lgPass').value;
   const err = document.getElementById('lgErr');
   err.textContent = "That email or password isn't right.";
-  let ok;
+  let ok, weak = false;
   if (storage.mode === 'netlify') {   /* the live site: the server checks (ADMIN_PASSWORD, @grayco-cs.com or ADMIN_EMAILS) */
     try {
       const r = await fetch('/.netlify/functions/check-login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password: pass})});
-      const j = await r.json().catch(() => ({})); ok = r.ok && j.ok;
+      const j = await r.json().catch(() => ({})); ok = r.ok && j.ok; weak = !!j.weak;
       if (!ok && j.error) err.textContent = j.error;
     } catch(e){ ok = false; err.textContent = 'Could not reach the server — try again.'; }
   } else ok = email.endsWith('@' + ADMIN.domain) && pass.length >= 8;   /* preview / local file only: edits stay in this browser; the live site asks the server */
   err.style.display = ok ? 'none' : 'block'; if (!ok) return false;
-  sessionStorage.setItem('grayco-admin', JSON.stringify({email, password: pass}));
-  document.getElementById('login').classList.remove('open'); enterEdit(); return false;
+  sessionStorage.setItem('grayco-admin', JSON.stringify({email})); document.getElementById('lgPass').value = '';
+  document.getElementById('login').classList.remove('open');
+  if (dirty && document.body.classList.contains('editing')) { document.getElementById('admSave').disabled = false; setStatus('Signed in. Press Save & publish again.'); return false; }   /* signed out while editing: nothing typed is lost */
+  enterEdit(); if (weak) setStatus('The website password is short. An Admin should set one of 16 characters or more in Netlify.', true); return false;
 }
 function enterEdit(){
   const c = creds(); if (!c) return;
@@ -1746,7 +1753,7 @@ function enterEdit(){
 function exitEdit(){ document.body.classList.remove('editing'); }
 document.getElementById('admFab').onclick = () => { if (creds()) enterEdit(); else { document.getElementById('login').classList.add('open'); document.getElementById('lgEmail').focus(); } };
 document.getElementById('drawerClose').onclick = () => { if (dirty && !confirm('You have unsaved changes. Close the editor anyway?')) return; exitEdit(); };
-document.getElementById('admLogout').onclick = () => { if (dirty && !confirm('You have unsaved changes. Log out anyway?')) return; sessionStorage.removeItem('grayco-admin'); exitEdit(); };
+document.getElementById('admLogout').onclick = () => { if (dirty && !confirm('You have unsaved changes. Log out anyway?')) return; sessionStorage.removeItem('grayco-admin'); dirty = false; if (storage.mode === 'netlify') fetch('/.netlify/functions/check-login', {method:'POST', headers:{'Content-Type':'application/json'}, body: '{"act":"out"}'}).catch(() => {}); exitEdit(); };
 document.getElementById('admDiscard').onclick = async () => { if (!dirty || confirm('Throw away your unsaved changes?')) { CONTENT = JSON.parse(JSON.stringify(DEFAULT_CONTENT)); await loadContent(); render(); dirty = false; document.getElementById('admSave').disabled = true; setStatus(''); buildEditor(); } };
 document.getElementById('admSave').onclick = async () => {
   const b = document.getElementById('admSave'); b.disabled = true; setStatus('Saving…');

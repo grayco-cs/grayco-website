@@ -1,0 +1,6 @@
+# GrayCo Construction Services: how to tell us about a security problem on our website
+Contact: mailto:office@grayco-cs.com
+Contact: https://grayco-cs.com/contact
+Expires: 2027-12-20T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://grayco-cs.com/.well-known/security.txt

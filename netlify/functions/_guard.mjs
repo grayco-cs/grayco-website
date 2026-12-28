@@ -35,7 +35,9 @@ export function corsHeaders(req) {
 }
 /* the only photo/video types upload-media takes and media serves inline (never SVG/HTML: they can run script) */
 export const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'video/mp4', 'video/webm', 'video/quicktime'];
-export const SEC = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' };
+export const SEC = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
+  'strict-transport-security': 'max-age=63072000; includeSubDomains',
+  'content-security-policy': "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox" };   /* netlify.toml's headers do not reach function answers */
 
 export function reply(req, body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), { status,
@@ -79,7 +81,48 @@ export async function limited(req, bucket, max, windowMs, { memoryOnly = false, 
   } catch (e) { /* Blobs unreachable: the in-memory count above still applies */ }
   return false;
 }
-export const hit = (req, bucket, max, windowMs) => limited(req, bucket, max, windowMs);
+
+/* ── password tries: a place is taken BEFORE the password is looked at, so many tries at the same moment cannot slip past ──
+   Each try is its own small note (try-<who>/<time>-<random>): written first, then counted, so the 11th note always sees 10
+   others. A right password takes its note away again. Two counts, both over 15 minutes:
+     · 10 for one connection — or for one browser that has signed in before (dev), so nobody else can use its tries up
+     · 60 for the whole site: after that, browsers that never signed in here share 5 tries a minute. It slows down, never locks.
+   If the notes cannot be reached no password is checked (saving needs the same store, so nothing is lost by waiting). */
+const TRY = { win: 15 * 60e3, one: 10, all: 60, slow: 5 };
+let TRIES = null;
+export function _setTries(x) { TRIES = x; }   /* tests */
+async function tries(fn) {
+  const go = s => Promise.race([fn(s), new Promise((_, no) => setTimeout(no, 6000, new Error('slow store')).unref?.())]);
+  if (TRIES) return go(TRIES);
+  try { return await go(getStore({ name: 'grayco-guard', consistency: 'strong' })); }
+  catch (e) { if (!/consisten|uncachedEdgeURL/i.test(String(e && e.name + e.message))) throw e; return go(getStore('grayco-guard')); }
+}
+export async function claimTry(req, dev = '') {
+  const one = (dev ? keyOf(dev, 'try-dev') : keyOf(ipOf(req), 'try-ip')) + '/', all = 'try-all/', now = Date.now();
+  const me = now + '-' + createHash('sha256').update(ipOf(req) + Math.random() + process.hrtime.bigint()).digest('hex').slice(0, 16);
+  const notes = [one + me, all + me + '~' + one.slice(0, -1)];   /* the site-wide note names its twin, so both can be cleared later */
+  const wait = mins => ({ stop: reply(req, { error: 'Too many tries — wait ' + mins + (mins === 1 ? ' minute' : ' minutes') }, 429, { 'retry-after': String(mins * 60) }) });
+  const old = [], count = async p => {
+    const t = (await tries(s => s.list({ prefix: p }))).blobs.map(b => b.key), at = k => Number(k.slice(p.length).split('-')[0]);
+    t.forEach(k => { if (now - at(k) > TRY.win) { old.push(k); const [t0, who] = k.slice(p.length).split('~'); if (who) old.push(who + '/' + t0); } });
+    const live = t.filter(k => now - at(k) <= TRY.win);
+    return { n: live.length, lastMinute: live.filter(k => now - at(k) < 60e3).length };
+  };
+  const full = async mine => {
+    const [a, b] = await Promise.all([count(one), count(all)]);
+    if (a.n - mine >= TRY.one) return 15;
+    return !dev && b.n - mine >= TRY.all && b.lastMinute - mine >= TRY.slow ? 1 : (full.n = a.n, 0);
+  };
+  const drop = keys => Promise.all(keys.map(k => tries(s => s.delete(k)).catch(() => {})));
+  try {
+    let over = await full(0); if (over) return wait(over);
+    await Promise.all(notes.map(k => tries(s => s.set(k, '1'))));
+    over = await full(1);
+    if (over) { await drop(notes); return wait(over); }
+    if (old.length) await drop([...new Set(old)].slice(0, 40));
+    return { n: full.n, release: () => drop(notes) };
+  } catch (e) { console.error('sign-in count:', String(e && e.message || e).slice(0, 120)); return { stop: reply(req, { error: 'Could not check that right now — try again in a minute' }, 503) }; }
+}
 
 /* ── the blocklist: a block lasts FOR GOOD until an Admin reviews it (owner rule) ──
    Only clear abuse blocks (thresholds far above anything one person filling a form or browsing can reach):
@@ -122,11 +165,12 @@ export async function block(req, reason) {
   try { const store = getStore('grayco-guard'); for (const k of keys) await store.setJSON(k, Object.assign({ key: k, pair: keys }, rec)); } catch (e) {}
   await incident(req, { kind: 'block', reason });
 }
-/* a wrong password: counts toward the 15-minute pause (10) and, at 20 in an hour, a block until an Admin reviews */
-export async function wrongPassword(req, FAIL) {
-  await hit(req, ...FAIL);
+/* a wrong password: the answer comes a little later each time (up to 3 seconds) and, at 20 in an hour, a block until an Admin reviews */
+export async function wrongPassword(req, n = 1) {
+  await new Promise(r => setTimeout(r, Math.min(3000, 300 * n) * SLOW));
   if (await limited(req, 'login-fail-hour', 20, 3600e3)) await block(req, '20 wrong passwords in an hour');
 }
+let SLOW = 1; export function _noWait() { SLOW = 0; }   /* tests */
 export const blockedReply = req => reply(req, { error: 'This connection is blocked. If you are a customer, please call (901) 585-0944.' }, 403);
 
 /* ── incident log, for the CRM's 7 AM digest (claude/mailguard). No real-time alerts.
@@ -169,6 +213,14 @@ export async function gateGet(req, bucket, max) {
   if (await limited(req, 'flood-' + bucket, max * 10, 60e3, { memoryOnly: true })) { await block(req, 'flood on ' + bucket); return blockedReply(req); }
   if (await limited(req, bucket, max, 60e3, { memoryOnly: true })) return tooMany(req, 1);
   return null;
+}
+
+/* saved words and links: an address that would run code (javascript:, vbscript:, a page inside data:) becomes empty */
+export function safeLinks(v) {
+  if (typeof v === 'string') return /^(java|vb|live)script:|^data:(text|application|image\/svg)/i.test(v.replace(/[\u0000-\u0020\u007f-\u00a0\u200b-\u200f\u2028\u2029\ufeff]/g, '')) ? '' : v;
+  if (Array.isArray(v)) return v.map(safeLinks);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safeLinks(x)]));
+  return v;
 }
 
 export const tooMany = (req, mins) => reply(req, { error: 'Too many requests — please wait ' + mins + (mins === 1 ? ' minute' : ' minutes') + ' and try again.' }, 429, { 'retry-after': String(mins * 60) });
