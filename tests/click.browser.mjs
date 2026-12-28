@@ -2,7 +2,7 @@
 // A small https server answers for every address: the built pages with netlify.toml's headers and redirects, the site's own
 // functions with a local store, stand-ins for the CRM, tags and photos. Presses every button, follows every link, signs in to the editor,
 // saves, signs out; reports script errors and anything the content policy refused. With a second folder: are the pictures the same?
-import { createServer } from 'node:https'; import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
+import { createServer } from 'node:https'; import { createServer as plain } from 'node:http'; import { connect } from 'node:net'; import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import { join, resolve } from 'node:path'; import { tmpdir } from 'node:os';
 const { chromium } = createRequire(import.meta.url)(process.env.NODE_PATH ? join(process.env.NODE_PATH, 'playwright') : 'playwright');
 if (existsSync('/dev/shm')) process.env.TMPDIR = '/dev/shm';   /* the browser's own files stay off the disk */
@@ -34,16 +34,21 @@ async function site(dir) {
     out(st, Object.assign({}, H, { 'content-type': MIME[f.split('.').pop()] || 'application/octet-stream' }), readFileSync(f)); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); return { port: srv.address().port, H, close: () => srv.close() };
 }
+let ROUTE = false; const inside = (c, port) => c.route('**/*', async r => { const q = r.request(), u = new URL(q.url()); try { await r.fulfill({ response: await c.request.fetch('https://127.0.0.1:' + port + u.pathname + u.search, { method: q.method(), headers: Object.assign({}, await q.allHeaders(), { host: u.host }), data: q.postDataBuffer() || undefined, maxRedirects: 0 }) }); } catch (e) { await r.abort().catch(() => {}); } });
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', S = 'https://grayco-cs.com';
 const PAGES = ['/', '/company', '/services', '/projects', '/news', '/careers', '/contact', '/portal', '/referrals', '/water-damage-restoration', '/bartlett', '/faq', '/our-work'];
-async function open(dir, o = {}) { const w = await site(dir), b = await chromium.launch({ args: ['--host-resolver-rules=MAP * 127.0.0.1:' + w.port, '--no-proxy-server'] });
+/* the browser's only way out is this door, and it leads to the server above, whatever address is asked for */
+async function door(port) { const px = plain((q, s) => { s.writeHead(502); s.end(); }); px.on('connect', (q, c, head) => { const o = connect(port, '127.0.0.1', () => { c.write('HTTP/1.1 200 OK\r\n\r\n'); if (head.length) o.write(head); o.pipe(c); c.pipe(o); }); o.on('error', () => c.destroy()); c.on('error', () => o.destroy()); }); await new Promise(r => px.listen(0, '127.0.0.1', r)); return px; }
+async function open(dir, o = {}) { const w = await site(dir), px = await door(w.port), b = await chromium.launch({ proxy: { server: 'http://127.0.0.1:' + px.address().port } });
   const c = await b.newContext(Object.assign({ ignoreHTTPSErrors: true, userAgent: UA, viewport: { width: 1440, height: 900 } }, o)); const bad = [];
   await c.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); document.addEventListener('securitypolicyviolation', e => console.error('CSP ' + e.violatedDirective + ' ' + e.blockedURI)); });
+  if (ROUTE) await inside(c, w.port);
   c.on('page', p => { p.on('pageerror', e => bad.push(p.url() + ' ' + e.message)); p.on('console', m => { if (/CSP |Content Security|Refused to/i.test(m.text())) bad.push(p.url() + ' ' + m.text().slice(0, 200)); }); });
-  return { b, c, w, bad, end: async () => { await b.close(); w.close(); } }; }
+  return { b, c, w, bad, end: async () => { await b.close(); w.close(); px.close(); } }; }
 
 { // 1 every page: no error, nothing refused by the policy; every link leads somewhere; every button can be pressed
-  const X = await open(NEW, { reducedMotion: 'reduce' }), p = await X.c.newPage(); p.on('dialog', d => d.dismiss()); const links = new Set(); let pressed = 0;
+  const X = await open(NEW, { reducedMotion: 'reduce' }), p = await X.c.newPage(); await p.goto(S + '/').catch(async e => { console.log('   first page: ' + String(e.message).split('\n')[0] + ', the server was asked ' + reach + ' times; answering inside the browser instead'); ROUTE = true; });
+  if (ROUTE) await inside(X.c, X.w.port); p.on('dialog', d => d.dismiss()); const links = new Set(); let pressed = 0;
   for (const u of PAGES) { const r = await p.goto(S + u, { waitUntil: 'load' }); ok(r.status() === 200 && r.headers()['strict-transport-security'] === 'max-age=63072000; includeSubDomains', u + ' ' + r.status()); await p.waitForTimeout(400);
     for (const h of await p.$$eval('a[href]', a => a.map(x => x.getAttribute('href')))) { ok(!/^\s*javascript:/i.test(h), 'no code in links ' + h); if (/^\/(?!\/)/.test(h)) links.add(h.split('#')[0]); }
     const n = await p.$$eval('button', b => b.length); for (let i = 0; i < n; i++) { const e = p.locator('button').nth(i); if (late(170)) { skipped.push('buttons on ' + u); break; } if (!await e.isVisible().catch(() => false) || await e.isDisabled() || await e.getAttribute('type') === 'submit') continue; await e.click({ timeout: 2500, force: true }).catch(() => {}); pressed++; await p.keyboard.press('Escape'); if (p.url() !== S + u) await p.goto(S + u, { waitUntil: 'load' }); await p.evaluate(() => document.querySelectorAll('.login.open,.modal.open').forEach(x => x.classList.remove('open'))); } }
