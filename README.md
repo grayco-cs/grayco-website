@@ -164,7 +164,8 @@ whole window while the page dims to night, a short welcome of two shells on the 
 banner to play it again, a shell where the empty top of the page is pressed; on December 31 and January 1 shells over
 the top of the page again and again, the last ten seconds counted huge, at midnight a show of about forty seconds with
 the year and "Happy New Year" drawn by sparks, and all of January 1 the page opens with the year drawn by sparks. A
-press, a key or scrolling makes a show step back, typing ends it at once, and its sheet never takes a tap
+press on a link, button or field, a key or scrolling makes a show step back (a touch on the empty top adds a shell
+instead), typing ends it at once, its sheet never takes a tap, and an error or a lost graphics chip clears the page
 (`node tests/fireworks.test.mjs`).
 
 - Preview any day on any page: add `?holiday=newyear` (or `memorial`, `july4`, `labor`, `halloween`, `veterans`,

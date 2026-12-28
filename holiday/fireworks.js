@@ -88,7 +88,7 @@
   function big(f){ return Math.min(W * (small() ? .54 : .48), H * .37) * f; }   /* on a phone a full shell is as wide as the screen */
 
   /* ── words drawn by sparks: each letter's rocket opens into the letter, which hangs, glitters, sags and goes out ── */
-  function words(str, cx, cy, wid, t, hold, c){ var lines = str.split('\n'), cs = getComputedStyle(d.querySelector('h1') || d.body), c2 = d.createElement('canvas'), x = c2.getContext('2d'), wt = str.length > 5 ? '700 ' : '800 ', fam = wt + '100px ' + (cs.fontFamily || 'sans-serif'),
+  function words(str, cx, cy, wid, t, hold, c){ var lines = str.split('\n'), cs = getComputedStyle(d.querySelector('h1') || d.body), c2 = d.createElement('canvas'), x = c2.getContext('2d', { willReadFrequently: true }), wt = str.length > 5 ? '700 ' : '800 ', fam = wt + '100px ' + (cs.fontFamily || 'sans-serif'),
       mw = 1, i, j, s, fs, lh, px, im, cnt = 0, st, ox, oy, xx, yy, parts = [], target = (small() ? 1700 : 4200) * (x2 ? .5 : q > .7 ? 1 : .7), p, o, k = 4.5, best, dd;
     x.font = fam; for (i = 0; i < lines.length; i++) mw = Math.max(mw, x.measureText(lines[i]).width);
     s = wid / mw; fs = 100 * s; lh = fs * .95; c2.width = Math.ceil(wid) + 16; c2.height = Math.ceil(lh * lines.length) + 16;
