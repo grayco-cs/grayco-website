@@ -52,7 +52,8 @@ K.clear(); a = await Promise.all(Array.from({ length: 200 }, (_, i) => sign(ME, 
 K.clear(); down = true; const ce = console.error; console.error = () => {}; ok(await sign(ME, PW, { ip: '10.7.0.1' }) === 503, 'no count, no try'); console.error = ce; down = false;
 // 6 same answer and about the same work for every wrong guess
 ok(!A.authorized('sam@other.test', PW) && !A.authorized(ME, '') && !A.authorized(ME, undefined) && !A.authorized(ME, PW + ' ') && A.authorized(ME, PW), 'authorized');
-const t = (e, p) => { const s = process.hrtime.bigint(); for (let i = 0; i < 4000; i++) A.authorized(e, p); return Number(process.hrtime.bigint() - s) / 4e6; }; t(ME, 'x'); t(ME, PW); const T = [t(ME, 'x'), t(ME, 'm' + PW.slice(1) + 'x'), t(ME, PW)];
+const t = (e, p) => { const s = process.hrtime.bigint(); for (let i = 0; i < 200; i++) A.authorized(e, p); return Number(process.hrtime.bigint() - s) / 2e5; }, T = [1e9, 1e9, 1e9];   /* in turns, the best of each: a busy computer does not count */
+for (let k = 0; k < 120; k++) ['x', 'm' + PW.slice(1) + 'x', PW].forEach((g, i) => { const v = t(ME, g); if (k > 9 && v < T[i]) T[i] = v; });
 ok(Math.max(...T) / Math.min(...T) < 1.8, 'time per check (ms/1000): ' + T.map(x => x.toFixed(3)));
 ok(await st(admin(new Request('https://grayco-cs.com/.netlify/functions/guard-admin', { headers: { 'x-nf-client-connection-ip': '10.8.0.1' } })).catch(() => ({ status: 'store' }))) !== 200, 'the blocklist is not open');
 // 7 links that would run code
