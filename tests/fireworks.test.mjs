@@ -63,5 +63,6 @@ ok(/d\.readyState === 'complete'\) go\(\); else w\.addEventListener\('load', go\
 ok(/function play\(name, ok, after\)\{ if \(calm/.test(ny) && /banner: function\(b, api\)\{ if \(!b \|\| api\.calm/.test(ny), '"reduce motion": no show and no control');
 ok(/<span>Light the fireworks<\/span>/.test(ny) && /createElement\('button'\)/.test(ny), '"Light the fireworks" is a real button with its words');
 ok(/CTL = 'a,button,input,select,textarea,label,summary,\[role=button\]'/.test(ny) && /hero\.contains\(t\) \|\| t\.closest\(CTL\)\) return/.test(ny), 'a press on a link, button or field never opens a shell');
+ok(/\/\^\\\/\(water\|fire\|mold\)-\/\.test\(w\.location\.pathname\)/.test(ny) && /play\('again', mine\); return/.test(ny), 'water, fire and mold pages get the short welcome, not the long show');
 ok(src.length < 40000, 'the file stays small (' + src.length + ')');
 console.log(`fireworks: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

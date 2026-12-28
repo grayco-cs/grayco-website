@@ -188,6 +188,8 @@
     /* once per visit: the show over the whole window, then gold confetti as the sky clears (not when the visitor has
        already pressed or scrolled on: then the page is theirs) */
     opening: function(api){ var s = G.ny()[1], mine = function(){ return !used && w.scrollY < 160; }; calm = api.calm;
+      /* someone with water, fire or mold in the house needs the phone number, not a long show: two shells there */
+      if (/^\/(water|fire|mold)-/.test(w.location.pathname)) { if (!(s > 0 && s <= 30)) play('again', mine); return function(typing){ if (typing && endFall) endFall(); }; }
       if (!(s > 0 && s <= 30)) play(which(), mine, function(){ if (mine()) confetti(api); });
       return function(typing){ if (typing && endFall) endFall(); }; },
     /* the next pages of the visit: a short welcome of two big shells */
