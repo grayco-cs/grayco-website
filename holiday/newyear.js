@@ -64,7 +64,7 @@
     '.ny-sky{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.ny-sky canvas{position:absolute;left:0;top:0;width:100%;height:100%}' +
     /* December 31 and January 1: the top photo is a night sky */
     H + '.ny-live .top2::after{background:linear-gradient(90deg,rgba(8,11,36,.95) 0%,rgba(8,11,36,.82) 42%,rgba(8,11,36,.56) 100%),linear-gradient(0deg,rgba(8,11,36,.88),transparent 45%)}' +
-    '.ny-sky.ny-still{background:' + RAYS + ' 84% 16%/74px no-repeat,' + RAYS + ' 62% 30%/40px no-repeat,' + RAYS + ' 94% 44%/30px no-repeat}' +
+    '.ny-sky.ny-still{background:' + RAYS + ' 12% 30px/62px no-repeat,' + RAYS + ' 36% 84px/32px no-repeat,' + RAYS + ' 4% 104px/24px no-repeat}' +
     '.ny-yr{position:absolute;right:max(22px,calc(50% - 640px));top:clamp(26px,7vh,70px);display:flex;font:800 clamp(72px,12.5vw,190px)/1 var(--display,"Archivo",sans-serif);font-variation-settings:"wdth" 63;letter-spacing:.01em;color:transparent;-webkit-text-stroke:1.2px ' + GOLD + ';opacity:.62;pointer-events:none;user-select:none;transition:opacity 1.2s ease-out}' +
     /* the year is here: filled; the last ten seconds: one large number, each arriving with a beat */
     '.ny-yr.ny-now{color:' + GOLD + ';opacity:.92}.ny-yr.ny-cnt{color:' + PALE + ';-webkit-text-stroke-width:0;opacity:1;font-size:clamp(150px,21vw,300px)}' +
@@ -72,7 +72,7 @@
     '.ny-yr span{display:block;transform-origin:100% 40%}.ny-cnt span{animation:ny-beat .9s cubic-bezier(.16,1,.3,1) both}.ny-pop span{animation:ny-here 1.6s cubic-bezier(.16,1,.3,1) both}' +
     '@keyframes ny-beat{from{transform:scale(1.5);opacity:0}30%{opacity:1}to{transform:none;opacity:.86}}' +
     '@keyframes ny-here{from{transform:scale(1.9);opacity:0}25%{opacity:1}to{transform:none}}' +
-    '@media (max-width:820px){.ny-yr{top:18px;font-size:86px;-webkit-text-stroke-width:1px;opacity:.5}.ny-yr.ny-cnt{font-size:150px}}' +
+    '@media (max-width:820px){.ny-yr{top:18px;font-size:86px;-webkit-text-stroke-width:1px;opacity:.5}.ny-yr.ny-cnt{font-size:118px;top:6px}}' +
     /* first page of a visit: the line is drawn from the river to the house */
     '.gc-first' + H + ' .top2:not(.gc-still) .tr2::before{animation:ny-line 1.9s cubic-bezier(.3,.6,.2,1) .7s backwards}' +
     '.gc-first' + H + ' main>.hero::after{animation:ny-line 1.9s cubic-bezier(.3,.6,.2,1) .5s backwards}' +
@@ -120,9 +120,9 @@
         x.beginPath(); x.moveTo(ox, oy); x.lineTo(px, py); x.stroke(); }; }
     function flash(bx, by, r, col){ var t = 0;
       return function(dt){ t += dt; if (t > .2) return false; var g = x.createRadialGradient(bx, by, 0, bx, by, r);
-        g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,243,208,0)'); x.globalAlpha = (1 - t / .2) * .42; x.fillStyle = g; x.fillRect(bx - r, by - r, r * 2, r * 2); }; }
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,243,208,0)'); x.globalAlpha = (1 - t / .2) * .3; x.fillStyle = g; x.fillRect(bx - r, by - r, r * 2, r * 2); }; }
     function shell(bx, by, r){ var kind = rnd(), sh = SHADES[rnd() * SHADES.length | 0], v = r * 2.3, n, i, a, z, th, ca, sa;
-      P.push(flash(bx, by, r * .9, sh[1]));
+      P.push(flash(bx, by, r * .5, sh[1]));
       if (kind < .24) { n = Math.round(44 * q);   /* willow: long gold threads that hang */
         for (i = 0; i < n; i++) { a = rnd() * 6.2832; z = Math.sqrt(rnd()) * v * .62; P.push(part(bx, by, Math.cos(a) * z, Math.sin(a) * z - 20, 1.9 + rnd() * 1, i % 5 ? GOLD : PALE, 1.05, 1.25, 46)); } }
       else if (kind < .4) { n = Math.round(42 * q); th = rnd() * 3.14; ca = Math.cos(th); sa = Math.sin(th);   /* ring, seen at an angle */
@@ -137,8 +137,10 @@
         x.globalAlpha = .85 - k * .45; x.strokeStyle = PALE; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke();
         if (rnd() < .3) P.push(part(nx, ny, (rnd() - .5) * 26, 20 + rnd() * 40, .25 + rnd() * .25, GOLD, 1, 2, 80));
         px = nx; py = ny; if (k >= 1) { shell(tx, ty, r); return false; } }; }
-    function launch(){ if (P.length > 380) return; var ph = W < 700, tx = W * (ph ? .14 + rnd() * .72 : .34 + rnd() * .62), ty = H0 * (ph ? .07 + rnd() * .27 : .12 + rnd() * .4);
-      P.push(rocket(tx + (rnd() - .5) * W * .12, tx, ty, (ph ? 54 + rnd() * 44 : 88 + rnd() * 84) * Math.min(1, H0 / 520))); }
+    /* where shells open: beside the words on a computer, in the band above them on a phone; smaller on the pages whose top is all words */
+    function launch(){ if (P.length > 380) return; var ph = W < 700, low = node.classList.contains('ny-l'), hh = Math.min(H0, w.innerHeight),
+        tx = W * (ph ? .14 + rnd() * .72 : .46 + rnd() * .5), ty = low ? 30 + rnd() * 150 : ph ? 26 + rnd() * hh * .3 : hh * (.12 + rnd() * .4);
+      P.push(rocket(tx + (rnd() - .5) * W * .12, tx, ty, low ? 40 + rnd() * 34 : ph ? 54 + rnd() * 44 : 104 + rnd() * 92)); }
     function frame(now){ raf = 0; if (!ok()) { P.length = 0; wipe(); return; }
       var dt = Math.min(.05, Math.max(0, (now - t0) / 1000)), i, s; t0 = now; T += dt;
       if (dt > .03) { if (++slow > 24) { q = Math.max(.4, q * .8); slow = 0; } } else if (slow) slow--;
