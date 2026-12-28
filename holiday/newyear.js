@@ -34,6 +34,7 @@
     H + ' .hero .btn.g{border-color:rgba(235,197,110,.7)}' +
     H + ' .cta{background:#161C4C;border-top:1px solid rgba(235,197,110,.55)}' + H + ' .cta .btn{background:' + GOLD + ';border-color:' + GOLD + ';color:' + NIGHT + '}' +
     H + ' .cta .btn.o{background:' + GOLD + ';color:' + NIGHT + '}' +
+    H + ' .cta .btn:hover{background:#fff;border-color:#fff;color:' + NIGHT + '}' +
     H + ' .t2 .tg{background:' + GOLD + ';color:' + NIGHT + '}' +
     H + ' .t2::after{background:linear-gradient(0deg,rgba(8,11,36,.92),rgba(8,11,36,.08) 60%)}' +
     H + ' footer ul a:hover{color:' + GOLD + '}' +
@@ -47,9 +48,9 @@
     H + '.gc-bg header .brand::after,' + H + '.gc-bg header.top a[aria-label]::after{animation-play-state:paused}' +
     '@keyframes ny-wink{0%,86%,100%{transform:none;opacity:1}90%{transform:scale(.3) rotate(45deg);opacity:.4}94%{transform:scale(1.5) rotate(90deg);opacity:1}}' +
     /* photo frames: a gold hairline just inside the edge; it is drawn as the photo comes into view */
-    H + ' .t2::before,' + H + ' .pw::after{content:"";position:absolute;inset:9px;border:1px solid rgba(235,197,110,.78);border-radius:2px;z-index:1;pointer-events:none}' +
-    H + ' main .ph,' + H + ' .rf-pic{outline:1px solid rgba(235,197,110,.8);outline-offset:-9px}' +
-    M + ' .t2.gb:not(.gb0)::before,' + M + ' .pw.gb:not(.gb0)::after{animation:ny-line 1.1s cubic-bezier(.16,1,.3,1) .45s backwards}' +
+    H + ' .t2::before,' + H + ' .pw::after,' + H + ' main .ph::after{content:"";position:absolute;inset:9px;width:auto;height:auto;background:none;border:1px solid rgba(235,197,110,.78);border-radius:2px;z-index:1;pointer-events:none}' +
+    H + ' main .ph::after{z-index:2}' + H + ' .ph .tag{z-index:3}' + H + ' .pw span{z-index:2}' +
+    M + ' .t2.gb:not(.gb0)::before,' + M + ' .pw.gb:not(.gb0)::after,' + M + ' main .ph.gb:not(.gb0)::after{animation:ny-line 1.1s cubic-bezier(.16,1,.3,1) .45s backwards}' +
     '@keyframes ny-line{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}' +
     /* dividers: the mark at the end of a rule turns once as the rule is drawn */
     M + ' .head.gb:not(.gb0) .kicker::after{animation:ny-turn 1.2s cubic-bezier(.16,1,.3,1) .5s backwards}' +
