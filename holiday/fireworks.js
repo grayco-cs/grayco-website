@@ -19,7 +19,7 @@
   var raf = 0, tm = 0, ep = 0, T = 0, last = 0, ema = .016, slowN = 0, lvl = 0, q = 1, cap = 3;
   var mode = '', veil = 0, veilT = 0, veilV = 1, local = 0, fade = 1, ending = 0, S = [], FL = [], showOn = '', onDone = null;
   var sky = null, skyOn = false, skyBusy = false, skySeen = false, skyNext = 0, io = null, river = null, rv = -1, hid = 0;
-  var small = function(){ return W < 700; };
+  var small = function(){ return W < 700; }, lost = 0, typing = function(){ var a = d.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
   /* colors as light: gold leads */
   var GOLD = [1, .7, .28], PALE = [1, .92, .72], AMBER = [.95, .42, .08], RED = [1, .13, .1], BLUE = [.22, .42, 1], GREEN = [.16, 1, .38], VIOLET = [.7, .28, 1], WHITE = [1, 1, 1], ICE = [.62, .8, 1], PINK = [1, .3, .58];
   var RICH = [[GOLD, PALE], [RED, GOLD], [BLUE, ICE], [GREEN, PALE], [VIOLET, PINK], [WHITE, ICE], [PINK, PALE], [GOLD, AMBER]];
@@ -85,7 +85,7 @@
     KIND[kind](x, y, r, c, c2, t, z, n);
     flash(x, y, r * 1.6, mix(c, WHITE, .3), t, .34 * z, 5.5);        /* the burst lights the page for a moment */
     flash(x, y - r * .1, r * 1.2, [.5, .55, .7], t + .25, .05 * z, 1); }   /* and leaves a little smoke */
-  function big(f){ return Math.min(W * .48, H * .37) * f; }
+  function big(f){ return Math.min(W * (small() ? .54 : .48), H * .37) * f; }   /* on a phone a full shell is as wide as the screen */
 
   /* ── words drawn by sparks: each letter's rocket opens into the letter, which hangs, glitters, sags and goes out ── */
   function words(str, cx, cy, wid, t, hold, c){ var lines = str.split('\n'), cs = getComputedStyle(d.querySelector('h1') || d.body), c2 = d.createElement('canvas'), x = c2.getContext('2d'), wt = str.length > 5 ? '700 ' : '800 ', fam = wt + '100px ' + (cs.fontFamily || 'sans-serif'),
@@ -102,7 +102,7 @@
     for (i = 0; i < parts.length; i++) flash(ox + parts[i][0], oy + parts[i][1], fs * .9, PALE, t, .3, 5);
     for (yy = st / 2; yy < c2.height; yy += st) for (xx = st / 2; xx < c2.width; xx += st) { i = Math.min(c2.width - 1, xx + (rnd() - .5) * st | 0); j = Math.min(c2.height - 1, yy + (rnd() - .5) * st | 0);
       if (im[(j * c2.width + i) * 4 + 3] < 128) continue; best = 1e9; for (p = 0; p < parts.length; p++) { dd = Math.abs(parts[p][0] - i) + Math.abs(parts[p][1] - j) * 3; if (dd < best) { best = dd; o = parts[p]; } }
-      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (.8 + rnd() * 3.2), rnd() < .2 ? PALE : c, 1.15, .07, .95, 3, AMBER); } }
+      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (.8 + rnd() * 3.2), rnd() < .25 ? PALE : c, 1.25, .08, 1.1, 3, [1, .58, .17]); } }
 
   /* ── the shows: [seconds, kind, across, down, size, color, second color, far] ── */
   var OPEN = [[1.5, 'chr', .5, .3, 1, GOLD, AMBER], [2.9, 'peo', .2, .23, .62, RED, GOLD, .7], [3.3, 'peo', .78, .27, .74, BLUE, WHITE], [4.5, 'rng', .5, .23, .86, VIOLET, GOLD],
@@ -113,17 +113,18 @@
   function finale(t0){ var i; for (i = 0; i < FIN.length; i++) row(FIN[i], t0);
     sch(t0 + 3.2, function(tb){ var i; for (i = 0; i < (small() ? 110 : 200) * q; i++) crackle(W * (.08 + rnd() * .84), H * (.1 + rnd() * .5), tb + rnd() * 1.3, 4, 1); }); }
   function any(t0, far){ var k = ['peo', 'chr', 'peo', 'rng', 'plm', 'crs', 'str', 'wil', 'peo'][rnd() * 9 | 0], c = RICH[rnd() * RICH.length | 0], z = far ? .6 + rnd() * .15 : 1;
-    row([0, k, far ? (rnd() < .5 ? .06 + rnd() * .2 : .74 + rnd() * .2) : .14 + rnd() * .72, (far ? .12 : .16) + rnd() * .2, far ? .4 + rnd() * .2 : .66 + rnd() * .4, k === 'wil' ? GOLD : c[0], k === 'wil' ? AMBER : c[1], z], t0); }
+    /* far = 2: while words stand in the sky, the shells open below them */
+    row([0, k, far ? (rnd() < .5 ? .06 + rnd() * .2 : .74 + rnd() * .2) : .14 + rnd() * .72, far === 2 ? (small() ? .54 : .62) + rnd() * .12 : (far ? .12 : .16) + rnd() * .2, far ? .4 + rnd() * .2 : .66 + rnd() * .4, k === 'wil' ? GOLD : c[0], k === 'wil' ? AMBER : c[1], z], t0); }
   function year(t0, hold){ var y = String(G.ny()[0]); sch(t0, function(tb){ words(y, W / 2, H * (small() ? .3 : .34), Math.min(W * .84, small() ? 400 : 760), tb, hold, GOLD); }); }
   var SHOWS = {
     open: function(){ var i; for (i = 0; i < OPEN.length; i++) row(OPEN[i], 0); finale(9.4); return [.8, 12.6, 14]; },
     again: function(){ row([1.25, 'chr', .5, .28, .96, GOLD, AMBER], 0); row([2, 'peo', .26 + rnd() * .5, .22, .7, RICH[1 + (rnd() * 5 | 0)][0], WHITE], 0); return [.58, 3.5, 5.2]; },
-    jan1: function(){ row([1.4, 'peo', .22, .2, .66, RED, GOLD], 0); row([1.8, 'chg', .8, .22, .66, BLUE, WHITE], 0); year(3.1, 4.6); any(4.6, 1); any(5.3, 1); any(6, 1); any(6.6, 1); finale(8.2); return [.8, 11.5, 13]; },
+    jan1: function(){ row([1.4, 'peo', .22, .2, .66, RED, GOLD], 0); row([1.8, 'chg', .8, .22, .66, BLUE, WHITE], 0); year(3.1, 4.6); any(4.4, 2); any(5.1, 2); any(5.8, 2); any(6.5, 2); finale(8.2); return [.8, 11.5, 13]; },
     night: function(){ var i, t; for (i = 0; i < 3; i++) row([i * .12, i === 1 ? 'chr' : 'peo', [.22, .5, .78][i], [.24, .3, .22][i], i === 1 ? 1.05 : .8, [RED, GOLD, BLUE][i], [GOLD, AMBER, WHITE][i]], 0);
       for (i = 0; i < 9; i++) any(.7 + i * .5);
-      year(6.2, 6.4); for (i = 0; i < 7; i++) any(7.3 + i * .8, 1);
+      year(6.2, 6.4); for (i = 0; i < 7; i++) any(7.3 + i * .8, 2);
       for (i = 0; i < OPEN.length; i++) row([13 + i * .78].concat(OPEN[i].slice(1)), 0);
-      sch(21.6, function(tb){ words(small() ? 'Happy\nNew Year' : 'Happy New Year', W / 2, H * (small() ? .31 : .33), Math.min(W * .93, small() ? 420 : 1180), tb, 6.2, GOLD); }); for (i = 0; i < 7; i++) any(22.8 + i * .8, 1);
+      sch(21.6, function(tb){ words(small() ? 'Happy\nNew Year' : 'Happy New Year', W / 2, H * (small() ? .31 : .33), Math.min(W * .93, small() ? 420 : 1180), tb, 6.2, GOLD); }); for (i = 0; i < 7; i++) any(22.8 + i * .8, 2);
       for (t = 28.6, i = 0; t < 34.6; i++) { any(t, i % 4 === 3); t += Math.max(.3, .95 - i * .05); }
       finale(34.4); finale(35.1); return [.86, 37.8, 39.4]; } };
   KIND.chg = KIND.peo;
@@ -167,7 +168,7 @@
         vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.DYNAMIC_DRAW);
         qbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         maxPt = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
-        cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); dead = true; wipe(); }); } } catch (e) { gl = null; }
+        cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); drop(); }); } } catch (e) { gl = null; }
     if (!gl) { cv = d.createElement('canvas'); cv.className = 'gc-hd ny-fw'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none';
       x2 = cv.getContext('2d'); if (!x2) { dead = true; return false; } }
     var m = navigator.deviceMemory, hc = navigator.hardwareConcurrency; if ((m && m <= 2) || (hc && hc <= 2)) level(2);
@@ -182,6 +183,9 @@
   function setMode(m){ if (mode === m) return; mode = m; cv.style.position = m === 'sky' ? 'absolute' : 'fixed'; cv.style.zIndex = m === 'sky' ? 45 : 2147483000; size(1); }
   function wipe(){ S.length = 0; FL.length = 0; hw = wi = 0; d0 = N; d1 = 0; tEnd = 0; veil = veilT = 0; local = 0; fade = 1; ending = 0; if (cv) cv.style.display = 'none';
     if (raf) cancelAnimationFrame(raf); raf = 0; var f = onDone, s = showOn; showOn = ''; onDone = null; if (f) f(s); }
+  /* the graphics chip was taken away (a phone does that in the background), or something went wrong: the page is clear at
+     once; the next show gets a new sheet, after the third time there are no more */
+  function drop(){ if (!cv) return; if (++lost > 2) dead = true; var c = cv; wipe(); clearTimeout(tm); tm = 0; c.remove(); cv = gl = x2 = null; tex = {}; fbo = {}; pr = {}; W = H = 0; mode = ''; }
   function quad(p){ gl.useProgram(p.p); gl.bindBuffer(gl.ARRAY_BUFFER, qbo); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); for (var i = 1; i < 5; i++) gl.disableVertexAttribArray(i); }
   function sparks(tt, head, dep, sc){ var p = pr.s; gl.uniform1f(p.uT, tt); gl.uniform1f(p.uH, head); gl.uniform1f(p.uB, dep); gl.uniform1f(p.uS, sc); gl.drawArrays(gl.POINTS, 0, hw); }
   function draw(dt){ var i, f, n = Math.max(3, Math.min(8, Math.ceil(dt * 300))), p, fr = Math.exp(-4.3 * dt), a;
@@ -221,11 +225,12 @@
       x2.strokeStyle = CS[key] || (CS[key] = 'rgb(' + Math.round(Math.min(1, b[o + c] * 1.15 + .1) * 255) + ',' + Math.round(Math.min(1, b[o + c + 1] * 1.15 + .1) * 255) + ',' + Math.round(Math.min(1, b[o + c + 2] * 1.15 + .1) * 255) + ')');
       x2.globalAlpha = a; x2.lineWidth = b[o + 11] * .62; x2.beginPath(); x2.moveTo(x0, y0); x2.lineTo(x, y); x2.stroke(); } }
 
-  function frame(ts){ raf = 0; if (d.hidden || dead) return; var now = ts / 1000, dt = Math.min(.1, Math.max(.001, now - last)), s, c; last = now; T = now - ep;
+  function frame(ts){ raf = 0; if (d.hidden || dead || !cv) return; try { step(ts); } catch (e) { drop(); } }
+  function step(ts){ var now = ts / 1000, dt = Math.min(.1, Math.max(.001, now - last)), s, c; last = now; T = now - ep;
     /* slow for a while: lighten (a phone that shows 30 pictures a second on purpose is not slow) */
     ema += (dt - ema) * .08; if (ema > .042 && ++slowN > 30 && lvl < 3) { slowN = 0; ema = .02; level(lvl + 1); } else if (ema <= .042) slowN = 0;
     while (S.length && S[0][0] - 1.3 <= T) { s = S.shift(); s[1](s[0]); }
-    if (skyOn && !showOn && mode === 'sky' && skySeen && T >= skyNext) { s = small(); c = G.ny()[1];
+    if (skyOn && !showOn && mode === 'sky' && skySeen && T >= skyNext && w.scrollY < H * .8 && !typing()) { s = small(); c = G.ny()[1];
       if (!(c > 0 && c <= 12)) { c = RICH[rnd() * RICH.length | 0]; var kk = ['peo', 'chr', 'peo', 'rng', 'plm', 'crs', 'str', 'wil'][rnd() * 8 | 0];
         shell(kk, W * (s ? .16 + rnd() * .68 : .34 + rnd() * .58), H * (s ? .2 + rnd() * .2 : .2 + rnd() * .24), big(.6 + rnd() * .42), kk === 'wil' ? GOLD : c[0], kk === 'wil' ? AMBER : c[1], T + 1.25); }
       skyNext = T + (skyBusy ? .9 + rnd() * 1.3 : 2.7 + rnd() * 2.6); }
@@ -236,7 +241,8 @@
     if (!S.length && T > tEnd + .6 && veil < .004 && !FL.length) { rest(); return; }
     raf = requestAnimationFrame(frame); }
   /* nothing burns: the sheet goes; the sky of December 31 and January 1 wakes it for the next shell */
-  function rest(){ wipe(); if (skyOn && skySeen && !d.hidden) { setMode('sky'); clearTimeout(tm); tm = setTimeout(function(){ tm = 0; wake(); }, skyBusy ? 700 : 1800); } }
+  function rest(){ wipe(); if (!cv) return; if (!skyOn) { cv.width = cv.height = 1; W = 0; }   /* give the memory back */
+    if (skyOn && skySeen && !d.hidden) { setMode('sky'); clearTimeout(tm); tm = setTimeout(function(){ tm = 0; wake(); }, skyBusy ? 700 : 1800); } }
   function wake(){ if (raf) return true; if (dead || d.hidden || !d.body || !make()) return false; clearTimeout(tm); tm = 0;
     if (!hw && !S.length) { ep = performance.now() / 1000; T = 0; skyNext = 0; } last = performance.now() / 1000; size(); cv.style.display = 'block'; raf = requestAnimationFrame(frame); return true; }
   d.addEventListener('visibilitychange', function(){ if (d.hidden) { hid = Date.now(); if (raf) cancelAnimationFrame(raf); raf = 0; return; }
@@ -247,11 +253,13 @@
     /* a whole show over the window: 'open', 'again' (the short welcome), 'jan1', 'night' (midnight); done(name) when the sky is clear */
     run: function(name, done, keep){ if (showOn || !SHOWS[name] || !make()) return false;
       if (!keep) { rest(); clearTimeout(tm); tm = 0; setMode('show'); ep = performance.now() / 1000; T = 0; }
-      showOn = name; onDone = done || null; var a = SHOWS[name](); veilT = a[0]; veilV = .75; sch(a[1] + 1.3, function(){ veilT = 0; veilV = .6; }); sch(a[2] + 1.3, function(){});
+      size(); showOn = name; onDone = done || null; var a = SHOWS[name](); veilT = a[0]; veilV = .75; sch(a[1] + 1.3, function(){ veilT = 0; veilV = .6; }); sch(a[2] + 1.3, function(){});
       return wake(); },
     /* step back: politely (about half a second) or at once when someone types */
-    back: function(fast){ if (!showOn && !veil) return; S.length = 0; veilT = 0; veilV = fast ? 9 : 2.2; ending = fast ? 9 : 2.4; },
+    back: function(fast){ if (!raf || (!showOn && !veil && !fast)) return; S.length = 0; veilT = 0; veilV = fast ? 9 : 2.2; ending = fast ? 9 : 2.4; },
     on: function(){ return showOn; },
+    /* the days are over, or the CRM turned New Year off: everything ends and goes */
+    stop: function(){ skyOn = skySeen = false; sky = null; if (io) io.disconnect(); io = null; if (cv) { lost--; drop(); } },
     /* the last ten seconds: the night comes, one shell opens with every number, three wait for midnight */
     count: function(s){ if (!make()) return; if (showOn && showOn !== 'count') return; if (!showOn) { rest(); clearTimeout(tm); tm = 0; setMode('show'); ep = performance.now() / 1000; T = 0; showOn = 'count'; veilT = .8; veilV = .9; wake(); }
       var c = RICH[s % RICH.length], ms = 1 - Date.now() % 1000 / 1000;
@@ -261,7 +269,7 @@
     /* December 31 and January 1: shells over the top of the page while it is in sight, more of them in the last hour */
     sky: function(el, on, busy){ skyBusy = !!busy; if (on === skyOn && el === sky) return; skyOn = !!on; sky = el;
       if (io) io.disconnect(); io = null; if (!on || !el) { skySeen = false; return; }
-      if (w.IntersectionObserver) { io = new IntersectionObserver(function(es){ skySeen = es[es.length - 1].isIntersecting && w.scrollY < H * .8; if (skySeen && !showOn && !raf && make()) { setMode('sky'); wake(); } }); io.observe(el); }
+      if (w.IntersectionObserver) { io = new IntersectionObserver(function(es){ skySeen = es[es.length - 1].isIntersecting; if (skySeen && !showOn && !raf && make()) { setMode('sky'); wake(); } }); io.observe(el); }
       else skySeen = true; },
     /* a press on the empty sky: a big shell right there */
     tap: function(x, y){ if (!make()) return; var c = RICH[rnd() * RICH.length | 0], k = ['peo', 'chr', 'rng', 'crs', 'peo'][rnd() * 5 | 0];

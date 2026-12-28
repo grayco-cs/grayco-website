@@ -9,9 +9,8 @@
    top of the page again and again, more in the last hour, the last ten seconds counted huge with a shell each, at
    midnight the biggest show with the year and "Happy New Year" drawn by sparks; all of January 1 the page opens with
    the year drawn by sparks. A press, a key or scrolling makes a show step back; typing ends it at once.
-   Also: night over Memphis as one fine gold line (the river bridge, the Pyramid, downtown, a house) on the rule under the
-   top photo and in the footer, a page change that opens from the spot that was pressed, a few sparks under a pressed
-   button, a gold hairline on photos. Nothing here is a picture file or an emoji. Nothing takes a tap. "Reduce motion"
+   Also: the year-round Memphis line (landing/skyline.mjs) in gold under the top photo and in the footer, a page change
+   that opens from the spot that was pressed, a few sparks under a pressed button, a gold hairline on photos. Nothing here is a picture file or an emoji. Nothing takes a tap. "Reduce motion"
    gets the same look standing still, with a countdown that changes once a minute and no fireworks. */
 (function(w, d){
   'use strict';
@@ -21,13 +20,6 @@
   h.classList.add('gc-sky1');   /* this file draws no city of its own: the shared line may show */
   var svg = function(box, body){ return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + box + '" fill="none" stroke="' + GOLD + '" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>') + '")'; };
   var P = function(dd, o){ return '<path vector-effect="non-scaling-stroke" stroke-width="' + (o || 1.15) + '" d="' + dd + '"/>'; };
-  /* the line: bridge deck and its two arches with hangers, the Pyramid, downtown, a house */
-  var SKY = svg('0 0 1200 120',
-    P('M0 98H476M70 98V120M250 98V120M430 98V120M70 98Q160 -18 250 98Q340 -18 430 98') +
-    P('M100 98V66M130 98V46M160 98V40M190 98V46M220 98V66M280 98V66M310 98V46M340 98V40M370 98V46M400 98V66', .7) +
-    P('M506 120L570 44L634 120M570 44L594 120') +
-    P('M660 120V90H682V68H706V80H724V34H737V14V34H754V60H770V58H776V46H783V22V46H792V58H798V76H820V54H848V84H864V66H892V94H908V120') +
-    P('M1012 120V88M1000 92L1060 52L1120 92M1108 120V88M1086 69V56H1097V77M1050 120V99H1069V120'));
   /* a spark: eight fine rays, long and short */
   var RAYS = svg('0 0 64 64', P('M32 4V20M32 44V60M4 32H20M44 32H60', 1.3) + P('M13 13L22 22M51 13L42 22M13 51L22 42M51 51L42 42', .9));
   /* a rocket going up and opening: the mark of "Light the fireworks" */
@@ -79,7 +71,7 @@
     '@keyframes ny-here{from{transform:scale(1.9);opacity:0}25%{opacity:1}to{transform:none}}' +
     '@media (max-width:820px){.ny-yr{top:18px;font-size:86px;-webkit-text-stroke-width:1px;opacity:.5}}' +
     /* the last ten seconds: one huge number in the middle of the window, under the sparks, each arriving with a beat */
-    '#nyCount{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2147482990;font:800 min(62vw,64vh)/1 var(--display,"Archivo",system-ui,sans-serif);font-variation-settings:"wdth" 63;color:' + PALE + ';text-shadow:0 0 .1em rgba(235,197,110,.6)}' +
+    '#nyCount{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2147483001;font:800 min(62vw,64vh)/1 var(--display,"Archivo",system-ui,sans-serif);font-variation-settings:"wdth" 63;color:' + PALE + ';text-shadow:0 0 .1em rgba(235,197,110,.6)}' +
     '#nyCount span{display:block;animation:ny-beat .98s cubic-bezier(.16,1,.3,1) both}' +
     '@keyframes ny-beat{from{transform:scale(1.5);opacity:0}22%{opacity:.95}70%{opacity:.9}to{transform:scale(.96);opacity:.3}}' +
     /* "Light the fireworks" in the banner: a small clear control on the left (its words are for screen readers on a narrow screen) */
@@ -90,8 +82,7 @@
     M + ' #gcHolC i.ny-f{animation:ny-flip .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 62%}' +
     '@keyframes ny-flip{from{transform:perspective(70px) rotateX(-86deg);opacity:.15}to{transform:none;opacity:1}}' +
     '#gcHoliday.ny-min #gcHolC i{color:#FFE9A8;text-shadow:0 0 10px rgba(235,197,110,.95),0 0 2px #fff}' +
-    /* first page of a visit: the line is drawn from the river to the house */
-    /* footer: the same line, quieter, with a spark now and then while it is on the screen */
+    /* footer: a spark now and then over the shared line while it is on the screen */
     H + ' #footer .wm-row,' + H + ' body>footer{position:relative}' +
     '.ny-foot{position:absolute;right:0;bottom:0;width:min(58%,560px);aspect-ratio:10/1;pointer-events:none}' +
     'body>footer>.ny-foot{right:max(16px,calc(50% - 544px));width:min(70%,420px)}' +
@@ -129,17 +120,19 @@
     G.fwReady = function(f){ FW = f; f.river(line); var l = waits; waits = []; l.forEach(function(g){ g(f); }); };
     var go = function(){ var s = d.createElement('script'); s.src = '/holiday/fireworks.js'; s.async = true; d.head.appendChild(s); };
     if (d.readyState === 'complete') go(); else w.addEventListener('load', go); }
+  var CTL = 'a,button,input,select,textarea,label,summary,[role=button]', used = false;
   function typing(t){ return !!(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')); }
   /* where the river is: under the gold line at the foot of the top photo (the sky is mirrored there) */
   function line(sky){ var el = d.querySelector('.top2 .tr2'); if (!el || !el.offsetParent) return null; return el.getBoundingClientRect().top + (sky ? w.scrollY : 0); }
   function unguard(){ if (guard) guard(); guard = null; }
-  /* a show over the whole window. A press, a key or scrolling on makes it step back in about half a second; typing ends
-     it at once; nothing of it ever takes a tap. ok() is asked again when the file has arrived. */
+  /* a show over the whole window. A press on anything that does something, a key or scrolling on makes it step back in
+     about half a second (a touch on the empty top adds a shell instead); typing ends it at once; nothing of it
+     ever takes a tap. ok() is asked again when the file has arrived. */
   function play(name, ok, after){ if (calm || d.hidden || typing(d.activeElement)) return;
     need(function(f){ if ((f.on() && !(name === 'night' && f.on() === 'count')) || d.hidden || typing(d.activeElement) || (ok && !ok())) return;
       var y0 = w.scrollY, ev = ['pointerdown', 'keydown', 'focusin'],
-        stop = function(e){ var t = e.target; if ((t && t.closest && t.closest('#gcHolF')) || (e.type === 'focusin' && !typing(t))) return; f.back(typing(t)); },
-        far = function(){ if (Math.abs(w.scrollY - y0) > 140) f.back(); },
+        stop = function(e){ var t = e.target, ty = typing(t), c = t && t.closest && t.closest(CTL); if (e.type === 'focusin' ? !ty : (c && c.id === 'gcHolF') || (e.type === 'pointerdown' && !c && !ty && hero && hero.contains(t))) return; f.back(ty); },
+        far = function(){ if (Math.abs(w.scrollY - y0) > 90) f.back(); },
         done = function(){ unguard(); h.classList.remove('ny-show'); if (after) after(); };
       unguard(); ev.forEach(function(n){ d.addEventListener(n, stop, true); }); w.addEventListener('scroll', far, { passive: true });
       guard = function(){ ev.forEach(function(n){ d.removeEventListener(n, stop, true); }); w.removeEventListener('scroll', far); };
@@ -177,9 +170,14 @@
     hero: function(el, api){ var a = G.ny(), n = d.createElement('div'), y = d.createElement('div'); n.className = 'ny-sky' + (el.classList.contains('top2') ? '' : ' ny-l');
       y.className = 'ny-yr' + (a[1] > 0 ? '' : ' ny-now'); y.innerHTML = '<span>' + a[0] + '</span>'; n.appendChild(y);
       skyNode = n; hero = el; calm = api.calm; last = null;
-      if (!wired) { wired = true; d.addEventListener('visibilitychange', function(){ if (!d.hidden && !tmr) second(api); });
+      if (!wired) { wired = true;
+        /* someone types: whatever burns, counts or falls ends at once; someone already pressed something: no opening show over it */
+        d.addEventListener('focusin', function(e){ if (!typing(e.target)) return; used = true; count(0); if (FW) FW.back(true); if (endFall) endFall(); });
+        d.addEventListener('pointerdown', function(e){ if (e.target && e.target.closest && e.target.closest(CTL)) used = true; }, true);
+        w.addEventListener('popstate', function(){ if (FW) FW.back(); });
+        d.addEventListener('visibilitychange', function(){ if (!d.hidden && !tmr) second(api); });
         /* a press on the empty top of the page (not a link, a button or a field, not while marking words): a shell right there */
-        d.addEventListener('click', function(e){ var t = e.target; if (calm || !hero || !t || !t.closest || !hero.contains(t) || t.closest('a,button,input,select,textarea,label,summary,[role=button]')) return;
+        d.addEventListener('click', function(e){ var t = e.target; if (calm || !hero || !t || !t.closest || !hero.contains(t) || t.closest(CTL)) return;
           if (w.getSelection && String(w.getSelection())) return; need(function(f){ f.tap(e.clientX, e.clientY); }); }); }
       clearTimeout(tmr); second(api);
       return n; },
@@ -189,11 +187,11 @@
       n.innerHTML = '<i aria-hidden="true"></i><span>Light the fireworks</span>'; n.onclick = function(){ play(which()); }; b.insertBefore(n, b.lastChild); b.classList.add('ny-b'); },
     /* once per visit: the show over the whole window, then gold confetti as the sky clears (not when the visitor has
        already pressed or scrolled on: then the page is theirs) */
-    opening: function(api){ var s = G.ny()[1], cut = false; calm = api.calm;
-      if (!(s > 0 && s <= 30)) play(which(), function(){ return !cut && w.scrollY < 160; }, function(){ if (!cut) confetti(api); });
-      return function(typing){ cut = true; if (typing && endFall) endFall(); }; },
+    opening: function(api){ var s = G.ny()[1], mine = function(){ return !used && w.scrollY < 160; }; calm = api.calm;
+      if (!(s > 0 && s <= 30)) play(which(), mine, function(){ if (mine()) confetti(api); });
+      return function(typing){ if (typing && endFall) endFall(); }; },
     /* the next pages of the visit: a short welcome of two big shells */
-    again: function(api){ var s = G.ny()[1]; calm = api.calm; if (!(s > 0 && s <= 30)) play('again', function(){ return w.scrollY < 160; }); },
+    again: function(api){ var s = G.ny()[1]; calm = api.calm; if (!(s > 0 && s <= 30)) play('again', function(){ return !used && w.scrollY < 160; }); },
     press: function(x, y, el, api){ var st = api.stage(), i, a, s; if (st.count() > 90) return;
       for (i = 0; i < 9; i++) { a = -Math.PI * (.08 + .84 * (i + Math.random() * .6) / 9); s = 130 + Math.random() * 120;
         st.add(spark(x, y, Math.cos(a) * s, Math.sin(a) * s, .38 + Math.random() * .22, i % 3 ? GOLD : PALE, 1.2, 3.2, 260, .05)); } },

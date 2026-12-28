@@ -7,10 +7,10 @@ const src = readFileSync('holiday/fireworks.js', 'utf8'), ny = readFileSync('hol
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
 function page(o = {}) {
   let vt = 0, rafs = [], timers = [], id = 0; const st = { strokes: 0, veils: 0, draws: 0, done: [] };
-  const fn = () => () => ({}), glp = new Proxy({}, { get: (t, k) => k === 'getProgramParameter' ? () => true : k === 'getParameter' ? () => [1, 64] : k === 'drawArrays' ? () => { st.draws++; } : typeof k === 'string' && /^[A-Z_0-9]+$/.test(k) ? 1 : fn() });
+  const fn = () => () => ({}), glp = new Proxy({}, { get: (t, k) => k === 'getProgramParameter' ? () => true : k === 'getParameter' ? () => [1, 64] : k === 'drawArrays' ? () => { if (st.boom) throw new Error('boom'); st.draws++; } : typeof k === 'string' && /^[A-Z_0-9]+$/.test(k) ? 1 : fn() });
   const c2 = { setTransform(){}, clearRect(){}, fillRect(){ if (/rgba/.test(this.fillStyle || '')) st.veils++; }, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){ st.strokes++; }, fillText(){}, measureText: s => ({ width: s.length * 56 }),
     getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(255) }) };
-  const canvas = () => ({ style: {}, setAttribute(k, v){ this[k] = v; }, addEventListener(){}, getContext: t => t === '2d' ? c2 : o.nogl ? null : glp });
+  const canvas = () => ({ style: {}, setAttribute(k, v){ this[k] = v; }, addEventListener(n, f){ st['c_' + n] = f; }, remove(){ this.gone = true; }, getContext: t => t === '2d' ? c2 : o.nogl ? null : glp });
   const doc = { hidden: false, body: { appendChild(n){ st.sheet = n; } }, createElement: canvas, querySelector: () => null, addEventListener(n, f){ if (n === 'visibilitychange') st.vis = f; } };
   const win = { innerWidth: o.w || 390, innerHeight: o.h || 844, devicePixelRatio: 3, scrollY: 0, addEventListener(){}, GCHoliday: { ny: () => [2027, o.secs || 300000] },
     IntersectionObserver: class { constructor(f){ st.io = f; } observe(){} disconnect(){} } };
@@ -44,6 +44,11 @@ p.run(13.5); ok(p.st.done.length === 1 && p.st.done[0][0] === 'night' && p.st.do
 // nothing is drawn in the background; a long time away ends the show
 p = page(); p.fw.run('open', p.done); p.run(3); p.doc.hidden = true; p.st.vis(); const d0 = p.st.draws; p.run(2); ok(p.st.draws === d0 && !p.pending(), 'page in the background: nothing is drawn');
 p.doc.hidden = false; p.st.vis(); ok(p.fw.on() === '' && p.st.done.length === 1, 'back after a while: the show is over, the page is clear');
+// it can never stay stuck over the page: an error inside, the graphics chip taken away, New Year turned off
+p = page(); p.fw.run('open', p.done); p.run(4); p.st.boom = true; p.run(.1); ok(p.st.sheet.gone && p.st.sheet.style.display === 'none' && p.fw.on() === '' && p.st.done.length === 1 && !p.pending(), 'an error while drawing: the sheet is gone at once');
+p.st.boom = false; ok(p.fw.run('open', p.done) === true && !p.st.sheet.gone, 'and the next show gets a new sheet'); p.run(3); p.st.c_webglcontextlost({ preventDefault(){} }); ok(p.st.sheet.gone && p.fw.on() === '' && !p.pending(), 'the graphics chip is taken away: the page is clear at once');
+p.fw.run('open', p.done); p.run(1); p.st.c_webglcontextlost({ preventDefault(){} }); ok(p.fw.run('open', p.done) === false, 'after the third time there are no more shows');
+p = page(); p.fw.sky({}, true, false); p.st.io([{ isIntersecting: true }]); p.run(4); ok(p.fw.live() > 300, 'the sky of December 31: shells by themselves'); p.fw.stop(); p.run(4); ok(p.st.sheet.gone && !p.pending(), 'New Year turned off while the page is open: everything ends');
 // a press on the sky
 p = page(); p.fw.tap(200, 300); p.run(.2); ok(p.fw.live() > 400 && p.st.sheet.style.display === 'block' && p.fw.on() === '', 'a press on the sky: a shell right there (' + p.fw.live() + ')'); p.run(6); ok(p.st.sheet.style.display === 'none', 'which burns out and the sheet goes');
 // without the graphics chip: fine lines, fewer sparks, the same timing
@@ -56,6 +61,6 @@ ok(/level\(lvl \+ 1\)/.test(src) && /deviceMemory/.test(src), 'a slow phone gets
 ok(/d\.readyState === 'complete'\) go\(\); else w\.addEventListener\('load', go\)/.test(ny) && !/fireworks/.test(base) && !/fireworks/.test(readFileSync('landing/holiday-head.mjs', 'utf8')) && !/fireworks/.test(readFileSync('index.html', 'utf8')), 'the fireworks file is asked for only after the page has loaded, and only by the New Year file');
 ok(/function play\(name, ok, after\)\{ if \(calm/.test(ny) && /banner: function\(b, api\)\{ if \(!b \|\| api\.calm/.test(ny), '"reduce motion": no show and no control');
 ok(/<span>Light the fireworks<\/span>/.test(ny) && /createElement\('button'\)/.test(ny), '"Light the fireworks" is a real button with its words');
-ok(/t\.closest\('a,button,input,select,textarea,label,summary,\[role=button\]'\)/.test(ny), 'a press on a link, button or field never opens a shell');
+ok(/CTL = 'a,button,input,select,textarea,label,summary,\[role=button\]'/.test(ny) && /hero\.contains\(t\) \|\| t\.closest\(CTL\)\) return/.test(ny), 'a press on a link, button or field never opens a shell');
 ok(src.length < 40000, 'the file stays small (' + src.length + ')');
 console.log(`fireworks: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
