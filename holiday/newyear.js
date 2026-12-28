@@ -62,6 +62,8 @@
     /* the year over the top photo, in the headline type, as an outline */
     H + ' .top2 .wrap,' + H + ' main>.hero>.w{position:relative;z-index:2}' + H + ' main>.hero{position:relative}' +
     '.ny-sky{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.ny-sky canvas{position:absolute;left:0;top:0;width:100%;height:min(100%,100vh)}' +
+    /* on a phone the sheet is only the band of sky the shells use: less to draw, smooth on a slow phone */
+    '@media (max-width:700px){.ny-sky canvas{height:min(100%,560px)}.ny-l canvas{height:min(100%,400px)}}' +
     /* December 31 and January 1: the top photo is a night sky */
     H + '.ny-live .top2::after{background:linear-gradient(90deg,rgba(8,11,36,.95) 0%,rgba(8,11,36,.82) 42%,rgba(8,11,36,.56) 100%),linear-gradient(0deg,rgba(8,11,36,.88),transparent 45%)}' +
     '.ny-sky.ny-still{background:' + RAYS + ' 12% 30px/62px no-repeat,' + RAYS + ' 36% 84px/32px no-repeat,' + RAYS + ' 4% 104px/24px no-repeat}' +
@@ -134,7 +136,7 @@
         if (kind < .62) for (i = 0; i < n / 3; i++) { a = rnd() * 6.2832; z = (.25 + rnd() * .2) * v; P.push(part(bx, by, Math.cos(a) * z, Math.sin(a) * z, .8 + rnd() * .4, PALE, 1.2, 2.3, 34)); } } }
     function rocket(sx, tx, ty, r){ var t = 0, D = .85 + rnd() * .35, px = sx, py = H0 + 4, ph = rnd() * 6;
       return function(dt){ t += dt; var k = Math.min(1, t / D), e = 1 - (1 - k) * (1 - k), nx = sx + (tx - sx) * k + Math.sin(ph + k * 9) * 2.2 * (1 - k), ny = H0 + 4 - (H0 + 4 - ty) * e;
-        x.globalAlpha = .85 - k * .45; x.strokeStyle = PALE; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke();
+        x.globalAlpha = (.85 - k * .45) * Math.min(1, k * 5); x.strokeStyle = PALE; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke();
         if (rnd() < .3) P.push(part(nx, ny, (rnd() - .5) * 26, 20 + rnd() * 40, .25 + rnd() * .25, GOLD, 1, 2, 80));
         px = nx; py = ny; if (k >= 1) { shell(tx, ty, r); return false; } }; }
     /* where shells open: beside the words on a computer, in the band above them on a phone; smaller on the pages whose top is all words */
