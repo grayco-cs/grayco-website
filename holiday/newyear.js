@@ -108,7 +108,8 @@
     var c = d.createElement('canvas'), x = c.getContext('2d'), P = [], raf = 0, tm = 0, W = 0, H0 = 0, R = 1, t0 = 0, T = 0, next = .7, idle = 0, q = 1, slow = 0,
       auto = false, queue = 0, seen = !w.IntersectionObserver, rnd = Math.random;
     node.insertBefore(c, node.firstChild);
-    function size(){ var r = node.getBoundingClientRect(); R = Math.min(w.devicePixelRatio || 1, 2); W = r.width; H0 = r.height; c.width = Math.round(W * R); c.height = Math.round(H0 * R); }
+    function size(){ var r = node.getBoundingClientRect(), cw, ch; R = Math.min(w.devicePixelRatio || 1, 2); W = r.width; H0 = r.height; cw = Math.round(W * R); ch = Math.round(H0 * R);
+      if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } }
     function ok(){ return seen && !d.hidden && node.isConnected; }
     function wipe(){ x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); }
     function part(px, py, vx, vy, life, col, wd, drag, g, crk){ var t = 0;
