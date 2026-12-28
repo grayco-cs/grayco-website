@@ -5,11 +5,12 @@
    A day's file calls GCHoliday.day('key', { ... }) and dresses the same few places on every page:
      css       the day's own styles (frames, buttons, dividers, page change, logo touch, banner)
      hero(el)  → a node laid over the top photo (the sky)            footer(el) → a node in the footer
-     opening(api) → function that ends it at once                    plays once per visit, never for "reduce motion"
+     opening(api) → function(typing) that calms it                   plays once per visit, never for "reduce motion"
+     api.fall(n, piece, seconds)  the gentle pass of drawn pieces over the whole page that every day opens with
      press(x, y, el, api)   a main button was pressed                change(x, y, api)   a page change began
      shown(el, api)         a block came into view (scroll)
    Rules kept here so no day can break them: decorations take no taps (pointer-events: none) and are hidden from screen
-   readers; the opening never waits for anything and any tap, key or scroll ends it; drawing stops when nothing moves, when
+   readers; the opening never waits for anything, a tap, key or scroll calms it and it is gone the moment someone types; drawing stops when nothing moves, when
    the piece is out of sight or the page is in the background; "reduce motion" gets the still version; no sound, no timers
    that call anything, nothing from another site. Preview a day: add ?holiday=newyear to any address. */
 (function(w, d){
@@ -20,6 +21,10 @@
   var SPA = !!w.__GC_SPA__;
   var PLACES = { hero: SPA ? '#top' : '.hero', footer: SPA ? '#footer .wm-row' : 'footer' };
   var BTN = '.btn,.b2,.callbar a,.bar a,.top .ph,.more';
+  var FALL = '#gcFall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2147483000;contain:strict;transition:opacity .4s linear}' +
+    '#gcFall span{position:absolute;top:-28px;animation:gc-fall linear both;will-change:transform}#gcFall i{display:block;animation:gc-flip linear infinite}' +
+    '.gc-bg #gcFall span,.gc-bg #gcFall i{animation-play-state:paused}' +
+    '@keyframes gc-fall{to{transform:translate3d(var(--dx),calc(100vh + 60px),0)}}@keyframes gc-flip{to{transform:rotate3d(1,.35,.2,360deg)}}';
 
   /* one drawing sheet over the page for the moving pieces: sized for a sharp phone screen, shown only while something moves */
   function Stage(){
@@ -44,8 +49,18 @@
   }
   var api = { calm: calm, spa: SPA,
     stage: function(){ return stage || (stage = Stage()); },
-    /* the year a New Year theme is about: from December on it is next year */
-    year: function(now){ now = now || new Date(); return now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0); },
+    /* the gentle pass every day opens with (the Christmas snow, for any day): n drawn pieces fall once over the whole page.
+       piece(i, el) gives each its look (size, color, shape; no text). Only the compositor moves them: no work per frame.
+       Returns a function that takes them away softly. */
+    fall: function(n, piece, secs){ if (calm || !d.body) return function(){};
+      var box = d.createElement('div'), i, a, b, gone = false; box.id = 'gcFall'; box.className = 'gc-hd'; box.setAttribute('aria-hidden', 'true');
+      for (i = 0; i < n; i++) { a = d.createElement('span'); b = d.createElement('i'); a.appendChild(b);
+        a.style.cssText = 'left:' + (1 + Math.random() * 97).toFixed(1) + '%;animation-duration:' + (5.5 + Math.random() * 3.5).toFixed(2) + 's;animation-delay:' + (Math.random() * (secs - 9)).toFixed(2) + 's;--dx:' + Math.round(Math.random() * 120 - 60) + 'px';
+        b.style.animationDuration = (1.1 + Math.random() * 1.6).toFixed(2) + 's'; b.style.animationDelay = (-Math.random() * 2).toFixed(2) + 's';
+        piece(i, b); box.appendChild(a); }
+      d.body.appendChild(box);
+      var end = function(){ if (gone) return; gone = true; box.style.opacity = '0'; setTimeout(function(){ box.remove(); }, 450); };
+      setTimeout(end, secs * 1000); return end; },
     first: function(){ return h.classList.contains('gc-first'); } };
 
   /* pieces move only while they are on the screen (class gc-on) and the page is in front (no class gc-bg on <html>) */
@@ -73,12 +88,14 @@
     try { if (sessionStorage.getItem('gc_hol_open') === key) { played = true; return; } } catch (e) {}
     var a = d.activeElement; if (d.hidden || w.scrollY > 120 || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
     played = true; try { sessionStorage.setItem('gc_hol_open', key); } catch (e) {}
-    var end = def.opening(api), done = false;
-    var stop = function(){ if (done) return; done = true; if (end) end();
-      d.removeEventListener('pointerdown', stop, true); d.removeEventListener('keydown', stop, true); d.removeEventListener('focusin', stop, true); w.removeEventListener('scroll', far); };
+    var end = def.opening(api), done = 0; if (!end) return;
+    /* a tap, a key or scrolling on calms it (the day decides what stays); typing in a form ends all of it at once */
+    var stop = function(e){ var t = e && e.target, typing = !!(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')); if (done > 1 || (done && !typing)) return; done = typing ? 2 : 1; end(typing);
+      if (typing) { d.removeEventListener('pointerdown', stop, true); d.removeEventListener('keydown', stop, true); d.removeEventListener('focusin', stop, true); w.removeEventListener('scroll', far); } };
     var far = function(){ if (w.scrollY > 160) stop(); };
     d.addEventListener('pointerdown', stop, true); d.addEventListener('keydown', stop, true); d.addEventListener('focusin', stop, true);
-    w.addEventListener('scroll', far, { passive: true }); }
+    w.addEventListener('scroll', far, { passive: true });
+    setTimeout(function(){ done = 2; d.removeEventListener('pointerdown', stop, true); d.removeEventListener('keydown', stop, true); d.removeEventListener('focusin', stop, true); w.removeEventListener('scroll', far); }, 20000); }
 
   /* where the visitor pressed: the next page opens from that spot (the head lines read it before the first paint) */
   function spot(e){ var x = e.clientX, y = e.clientY, t = e.target;
@@ -93,7 +110,7 @@
   w.addEventListener('pagereveal', function(e){ if (e.viewTransition) changed(); });
 
   G.day = function(k, o){ if (k !== G.active() || def) return; def = o; key = k;
-    if (o.css) { sheet = d.createElement('style'); sheet.id = 'gc-holiday-day'; sheet.textContent = o.css; d.head.appendChild(sheet); }
+    sheet = d.createElement('style'); sheet.id = 'gc-holiday-day'; sheet.textContent = FALL + (o.css || ''); d.head.appendChild(sheet);
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', dress); else dress(); };
   G.dress = dress;
   /* the day ended, or the CRM turned it off while the page was open: everything goes */
