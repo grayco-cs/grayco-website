@@ -88,21 +88,21 @@
   function big(f){ return Math.min(W * .48, H * .37) * f; }
 
   /* ── words drawn by sparks: each letter's rocket opens into the letter, which hangs, glitters, sags and goes out ── */
-  function words(str, cx, cy, wid, t, hold, c){ var lines = str.split('\n'), cs = getComputedStyle(d.querySelector('h1') || d.body), c2 = d.createElement('canvas'), x = c2.getContext('2d'), fam = '800 100px ' + (cs.fontFamily || 'sans-serif'),
-      mw = 1, i, j, s, fs, lh, px, im, cnt = 0, st, ox, oy, xx, yy, parts = [], target = (small() ? 1500 : 2600) * (x2 ? .5 : q > .7 ? 1 : .7), p, o, k = 4.5, best, dd;
+  function words(str, cx, cy, wid, t, hold, c){ var lines = str.split('\n'), cs = getComputedStyle(d.querySelector('h1') || d.body), c2 = d.createElement('canvas'), x = c2.getContext('2d'), wt = str.length > 5 ? '700 ' : '800 ', fam = wt + '100px ' + (cs.fontFamily || 'sans-serif'),
+      mw = 1, i, j, s, fs, lh, px, im, cnt = 0, st, ox, oy, xx, yy, parts = [], target = (small() ? 1700 : 3000) * (x2 ? .5 : q > .7 ? 1 : .7), p, o, k = 4.5, best, dd;
     x.font = fam; for (i = 0; i < lines.length; i++) mw = Math.max(mw, x.measureText(lines[i]).width);
     s = wid / mw; fs = 100 * s; lh = fs * .95; c2.width = Math.ceil(wid) + 16; c2.height = Math.ceil(lh * lines.length) + 16;
-    x = c2.getContext('2d'); x.font = '800 ' + fs + 'px ' + (cs.fontFamily || 'sans-serif'); x.textBaseline = 'middle'; x.fillStyle = '#fff';
+    x = c2.getContext('2d'); x.font = wt + fs + 'px ' + (cs.fontFamily || 'sans-serif'); x.textBaseline = 'middle'; x.fillStyle = '#fff';
     for (i = 0; i < lines.length; i++) { var lw = x.measureText(lines[i]).width, lx = 8 + (wid - lw) / 2, ly = 8 + lh * (i + .5), bits = lines[i].indexOf(' ') > 0 ? lines[i].split(' ') : lines[i].split(''), sp = lines[i].indexOf(' ') > 0 ? ' ' : '', done = '';
       x.fillText(lines[i], lx, ly);
       for (j = 0; j < bits.length; j++) { px = lx + x.measureText(done).width; done += bits[j] + sp; parts.push([px + x.measureText(bits[j]).width / 2, ly]); } }
     im = x.getImageData(0, 0, c2.width, c2.height).data; for (i = 3; i < im.length; i += 4) if (im[i] > 128) cnt++;
-    st = Math.max(3.3, Math.sqrt(cnt / target)); ox = cx - c2.width / 2; oy = cy - c2.height / 2;
+    st = Math.max(2.5, Math.sqrt(cnt / target)); ox = cx - c2.width / 2; oy = cy - c2.height / 2;
     for (i = 0; i < parts.length; i++) rocket(ox + parts[i][0] + (rnd() - .5) * 60, ox + parts[i][0], oy + parts[i][1], t - 1, 1, 1);
     for (i = 0; i < parts.length; i++) flash(ox + parts[i][0], oy + parts[i][1], fs * .9, PALE, t, .3, 5);
     for (yy = st / 2; yy < c2.height; yy += st) for (xx = st / 2; xx < c2.width; xx += st) { i = Math.min(c2.width - 1, xx + (rnd() - .5) * st | 0); j = Math.min(c2.height - 1, yy + (rnd() - .5) * st | 0);
       if (im[(j * c2.width + i) * 4 + 3] < 128) continue; best = 1e9; for (p = 0; p < parts.length; p++) { dd = Math.abs(parts[p][0] - i) + Math.abs(parts[p][1] - j) * 3; if (dd < best) { best = dd; o = parts[p]; } }
-      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (2 + rnd() * 9), rnd() < .2 ? PALE : c, 1.9, .09, .7, 3, AMBER); } }
+      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (2 + rnd() * 9), rnd() < .2 ? PALE : c, 1.15, .07, .95, 3, AMBER); } }
 
   /* ── the shows: [seconds, kind, across, down, size, color, second color, far] ── */
   var OPEN = [[1.5, 'chr', .5, .3, 1, GOLD, AMBER], [2.9, 'peo', .2, .23, .62, RED, GOLD, .7], [3.3, 'peo', .78, .27, .74, BLUE, WHITE], [4.5, 'rng', .5, .23, .86, VIOLET, GOLD],
@@ -123,7 +123,7 @@
       for (i = 0; i < 9; i++) any(.7 + i * .5);
       year(6.2, 6.4); for (i = 0; i < 7; i++) any(7.3 + i * .8, 1);
       for (i = 0; i < OPEN.length; i++) row([13 + i * .78].concat(OPEN[i].slice(1)), 0);
-      sch(21.6, function(tb){ words(small() ? 'Happy\nNew Year' : 'Happy New Year', W / 2, H * (small() ? .31 : .33), Math.min(W * .93, small() ? 420 : 980), tb, 6.2, GOLD); }); for (i = 0; i < 7; i++) any(22.8 + i * .8, 1);
+      sch(21.6, function(tb){ words(small() ? 'Happy\nNew Year' : 'Happy New Year', W / 2, H * (small() ? .31 : .33), Math.min(W * .93, small() ? 420 : 1180), tb, 6.2, GOLD); }); for (i = 0; i < 7; i++) any(22.8 + i * .8, 1);
       for (t = 28.6, i = 0; t < 34.6; i++) { any(t, i % 4 === 3); t += Math.max(.3, .95 - i * .05); }
       finale(34.4); finale(35.1); return [.86, 37.8, 39.4]; } };
   KIND.chg = KIND.peo;
