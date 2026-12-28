@@ -89,7 +89,7 @@
 
   /* ── words drawn by sparks: each letter's rocket opens into the letter, which hangs, glitters, sags and goes out ── */
   function words(str, cx, cy, wid, t, hold, c){ var lines = str.split('\n'), cs = getComputedStyle(d.querySelector('h1') || d.body), c2 = d.createElement('canvas'), x = c2.getContext('2d'), wt = str.length > 5 ? '700 ' : '800 ', fam = wt + '100px ' + (cs.fontFamily || 'sans-serif'),
-      mw = 1, i, j, s, fs, lh, px, im, cnt = 0, st, ox, oy, xx, yy, parts = [], target = (small() ? 1700 : 3000) * (x2 ? .5 : q > .7 ? 1 : .7), p, o, k = 4.5, best, dd;
+      mw = 1, i, j, s, fs, lh, px, im, cnt = 0, st, ox, oy, xx, yy, parts = [], target = (small() ? 1700 : 4200) * (x2 ? .5 : q > .7 ? 1 : .7), p, o, k = 4.5, best, dd;
     x.font = fam; for (i = 0; i < lines.length; i++) mw = Math.max(mw, x.measureText(lines[i]).width);
     s = wid / mw; fs = 100 * s; lh = fs * .95; c2.width = Math.ceil(wid) + 16; c2.height = Math.ceil(lh * lines.length) + 16;
     x = c2.getContext('2d'); x.font = wt + fs + 'px ' + (cs.fontFamily || 'sans-serif'); x.textBaseline = 'middle'; x.fillStyle = '#fff';
@@ -102,7 +102,7 @@
     for (i = 0; i < parts.length; i++) flash(ox + parts[i][0], oy + parts[i][1], fs * .9, PALE, t, .3, 5);
     for (yy = st / 2; yy < c2.height; yy += st) for (xx = st / 2; xx < c2.width; xx += st) { i = Math.min(c2.width - 1, xx + (rnd() - .5) * st | 0); j = Math.min(c2.height - 1, yy + (rnd() - .5) * st | 0);
       if (im[(j * c2.width + i) * 4 + 3] < 128) continue; best = 1e9; for (p = 0; p < parts.length; p++) { dd = Math.abs(parts[p][0] - i) + Math.abs(parts[p][1] - j) * 3; if (dd < best) { best = dd; o = parts[p]; } }
-      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (.8 + rnd() * 3.2), rnd() < .25 ? PALE : c, 1.25, .08, 1.1, 3, [1, .58, .17]); } }
+      put(ox + o[0], oy + o[1], (i - o[0]) * k, (j - o[1]) * k, t, hold * (.78 + rnd() * .3), k, k * (.8 + rnd() * 3.2), rnd() < .25 ? PALE : c, small() ? 1.25 : 1.6, small() ? .08 : .12, small() ? 1.1 : 1.35, 3, [1, .58, .17]); } }
 
   /* ── the shows: [seconds, kind, across, down, size, color, second color, far] ── */
   var OPEN = [[1.5, 'chr', .5, .3, 1, GOLD, AMBER], [2.9, 'peo', .2, .23, .62, RED, GOLD, .7], [3.3, 'peo', .78, .27, .74, BLUE, WHITE], [4.5, 'rng', .5, .23, .86, VIOLET, GOLD],
