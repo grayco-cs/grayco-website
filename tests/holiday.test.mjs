@@ -1,6 +1,9 @@
 // node tests/holiday.test.mjs — holidays: a normal day loads and changes nothing; on a holiday the colors and the banner
 // are there before the first paint; index.html carries landing/holiday-head.mjs word for word; the day's file only moves
 // transform, opacity and clip-path; the CRM's switches (off, words, dates) keep working.
+// The days and times below are Memphis days and times (the countdown is to midnight in Memphis), so the test keeps the
+// Memphis clock itself; on a machine with another clock six countdown checks used to fail by the hours between the two.
+process.env.TZ = 'America/Chicago';
 import { readFileSync, readdirSync } from 'node:fs';
 import { HOL_HEAD } from '../landing/holiday-head.mjs';
 const html = readFileSync('index.html', 'utf8');
@@ -22,11 +25,11 @@ function visit(dateStr, opt = {}) {
   const html = el('html'); html.removeAttribute = k => { delete html.attrs[k]; }; html.classList = { add(){}, remove(){}, contains(){ return false; } };
   const head = el('head'), body = opt.noBody ? null : el('body'); if (body) body.firstChild = null;
   const doc = { documentElement: html, head, body, createElement: el, createTextNode: t => ({ text: t }) };
-  const RealDate = Date; const fixed = new RealDate(dateStr + 'T' + (opt.time || '10:00:00'));
+  const RealDate = Date; let fixed = new RealDate(opt.at || dateStr + 'T' + (opt.time || '10:00:00'));
   class D extends RealDate { constructor(...a){ if (a.length) super(...a); else super(fixed.getTime()); } static now(){ return fixed.getTime(); } }
   const win = { matchMedia: () => ({ matches: !!opt.calm }), localStorage: store(), sessionStorage: store(), addEventListener(){ win.asked = true; }, __GC_SPA__: opt.spa ? 1 : 0, location: { search: opt.search || '' } };
   new Function('window', 'document', 'Date', 'localStorage', 'sessionStorage', 'location', 'URLSearchParams', 'MutationObserver', HOL_HEAD)(win, doc, D, win.localStorage, win.sessionStorage, win.location, URLSearchParams, class { observe(){} disconnect(){} });
-  return { win, html, head, body, scripts: head.kids.filter(k => k.tag === 'script').map(k => k.src), style: (head.kids.find(k => k.tag === 'style') || {}).textContent || '', banner: body && body.kids.find(k => k.attrs && k.id === 'gcHoliday') };
+  return { win, html, head, body, clock: iso => { fixed = new RealDate(iso); }, style2: () => head.kids.some(k => k.tag === 'style'), scripts: head.kids.filter(k => k.tag === 'script').map(k => k.src), style: (head.kids.find(k => k.tag === 'style') || {}).textContent || '', banner: body && body.kids.find(k => k.attrs && k.id === 'gcHoliday') };
 }
 // a normal day: nothing set, nothing loaded
 let v = visit('2027-03-10');
@@ -56,6 +59,17 @@ for (const [k, first, lastDay] of [['newyear', '2026-12-28', '2027-01-02'], ['ch
 // the other days keep working, from the classic file
 for (const [day, k] of [['2027-05-31', 'memorial'], ['2027-07-04', 'july4'], ['2027-09-06', 'labor'], ['2027-10-31', 'halloween'], ['2027-11-11', 'veterans'], ['2027-11-25', 'thanksgiving'], ['2027-12-25', 'christmas']]) {
   v = visit(day); ok(v.html.attrs['data-holiday'] === k && v.scripts[1] === '/holiday/classic.js', day + ' is ' + k); }
+// the day is the day in Memphis for everyone: Los Angeles, Tokyo or a phone set to the wrong zone
+for (const tz of ['America/Los_Angeles', 'Asia/Tokyo', 'America/Chicago']) { const was = process.env.TZ; process.env.TZ = tz;
+  const at = iso => { const v = visit('2026-12-28', { at: iso }); return v.html.attrs['data-holiday'] || ''; };
+  ok(at('2026-12-27T23:59:00-06:00') === '' && at('2026-12-28T00:01:00-06:00') === 'newyear' && at('2027-01-02T23:59:00-06:00') === 'newyear' && at('2027-01-03T00:01:00-06:00') === '', tz + ': December 28 to January 2 in Memphis time');
+  if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
+// a page left open goes back to normal by itself when the days are over
+v = visit('2027-01-02', { at: '2027-01-02T23:59:58-06:00' }); v.win.GCHoliday.tick(); ok(v.html.attrs['data-holiday'] === 'newyear', 'still New Year two seconds before the end');
+v.clock('2027-01-03T00:00:01-06:00'); v.win.GCHoliday.tick(); ok(!v.html.attrs['data-holiday'] && !v.body.kids.length && !v.style2(), 'open page, January 3: colors and banner gone');
+ok(/if \(G\.active\(\) !== 'newyear'\)/.test(readFileSync('holiday/newyear.js', 'utf8')) && /if \(!d\.hidden\) G\.tick\(\)/.test(readFileSync('holiday.js', 'utf8')), 'the day\'s own work ends too; a page that wakes up looks at the calendar');
+// the home page's first drawing (built-in words, before the CRM's are read) must not wipe the switches remembered from the last visit
+ok((html.match(/GCHoliday\.apply\(/g) || []).length === 1 && /if \(data && data\.hero\)[^]{0,420}GCHoliday\.apply\(data\.holidays \|\| null\)/.test(html), 'home page passes the CRM switches on only when they were really read');
 // the CRM's switches, remembered from the last visit, count before the first paint
 const mem = o => ({ store: { gc_hol: JSON.stringify({ t: Date.parse('2026-12-30T09:30:00'), o }) } });
 v = visit('2026-12-30', mem({ newyearOff: true })); ok(!v.html.attrs['data-holiday'] && !v.scripts.length, 'turned off in the CRM: off from the first paint');
@@ -79,7 +93,7 @@ v = visit('2026-12-30', { noBody: true }); ok(v.html.attrs['data-holiday'] === '
 
 // the files: no outside address, no emoji in the built days, only cheap properties move, sound never
 const base = readFileSync('holiday.js', 'utf8'), ny = readFileSync('holiday/newyear.js', 'utf8');
-for (const [n, s] of [['holiday.js', base], ['holiday/newyear.js', ny], ['head', HOL_HEAD]]) {
+for (const [n, s] of [['holiday.js', base], ['holiday/newyear.js', ny], ['holiday/fireworks.js', readFileSync('holiday/fireworks.js', 'utf8')], ['head', HOL_HEAD]]) {
   ok(!/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(s), n + ': nothing from another site');
   ok(!/Audio|\.play\(|setInterval/.test(s), n + ': no sound, no timer that runs for ever'); }
 ok(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(ny), 'New Year: drawn, no emoji');
@@ -89,5 +103,7 @@ ok(/transition:(opacity|transform)[^;}]*/.test(ny) && !/transition:(?!opacity|tr
 ok(/api\.fall\(/.test(ny) && /fall: function/.test(base) && /#gcFall\{[^}]*pointer-events:none/.test(base), 'the gentle pass over the whole page is the shared one and takes no taps');
 ok(/pointer-events:none/.test(base) && /d\.hidden/.test(base) && /prefers-reduced-motion/.test(base), 'shared part: takes no taps, stops in the background, knows "reduce motion"');
 ok(/prefers-reduced-motion:no-preference\)\{[^}]*view-transition/.test(ny), 'New Year page change: not for "reduce motion"');
+ok(/again\(api\)/.test(base) && /def\.banner\(d\.getElementById\('gcHoliday'\), api\)/.test(base), 'shared part: a short welcome on the next pages and a place for the day\'s own control in the banner');
+ok(/#nyCount\{[^}]*pointer-events:none/.test(ny) && /\.ny-sky\{[^}]*pointer-events:none/.test(ny), 'New Year: the count and the sky take no taps');
 for (const f of readdirSync('holiday')) ok(readFileSync('holiday/' + f).length < 40000, 'holiday/' + f + ' stays small');
 console.log(`holiday: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

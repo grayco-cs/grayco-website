@@ -129,6 +129,20 @@ See `sendMail()` and `captureAttribution()` in `index.html`.
 - There is a separate, older React/Vite version of this site in the
   `grayco-cs/grayco-website` GitHub repo. This file is not that project.
 
+## The Memphis line (all year)
+
+One fine line drawing of the city (the Hernando de Soto bridge, the Pyramid, downtown, a house with the logo's roof):
+on the rule under the top section of every page, quieter in the footer, small under the "thank you" of the contact form.
+It is drawn once when it comes into sight, then a soft light glides along it every 11 seconds (13 in the footer); out of
+sight, in a background tab or with "reduce motion" nothing moves. Everything is in `landing/skyline.mjs` (the drawing,
+`SKY_CSS`, `SKY_JS`, the markup `SKY_TAG`); `landing/motion.mjs` adds it to the shared motion code, so `index.html`
+carries it word for word and the landing pages get it through `landing/template.mjs`. `node tests/skyline.test.mjs`.
+
+The drawing is a mask, so the line takes the color of its place: `--sky` / `--sky-hi` (line / light) where the page is
+dark, `--sky-l` / `--sky-l-hi` where it is light; without them paper white (ink on paper) with a light in the day's
+accent color. A holiday only recolors it and never draws the city itself; New Year says so with the class `gc-sky1` on
+`<html>` (until its file has that line, the shared line stays away on those days, so the city never shows twice).
+
 ## Holidays and special days
 
 On a normal day the site is exactly the normal site: the few lines every page has in `<head>`
@@ -149,8 +163,15 @@ in `landing/holiday-head.mjs`); the words in the CRM list are in `landing/edits.
 Every day has the same feel as the Christmas version: the whole site in the day's colors, a patterned banner across the
 very top, a mark beside the logo, and drawn pieces falling gently over the whole page once per visit
 (`api.fall(...)` in `/holiday.js`). New Year adds a countdown in the banner to midnight January 1 in Memphis
-(words typed in the CRM stand beside it), and on December 31 and January 1 fireworks over the top photo, the last ten
-seconds counted large, and "Happy New Year <year>" at midnight on the open page.
+(words typed in the CRM stand beside it) and the fireworks (`holiday/fireworks.js`, asked for by `holiday/newyear.js`
+only after the page has loaded, never for "reduce motion"): once per visit a show of about fifteen seconds over the
+whole window while the page dims to night, a short welcome of two shells on the next pages, "Light the fireworks" in the
+banner to play it again, a shell where the empty top of the page is pressed; on December 31 and January 1 shells over
+the top of the page again and again, the last ten seconds counted huge, at midnight a show of about forty seconds with
+the year and "Happy New Year" drawn by sparks, and all of January 1 the page opens with the year drawn by sparks. A
+press on a link, button or field, a key or scrolling makes a show step back (a touch on the empty top adds a shell
+instead), typing ends it at once, its sheet never takes a tap, and an error or a lost graphics chip clears the page
+(`node tests/fireworks.test.mjs`).
 
 - Preview any day on any page: add `?holiday=newyear` (or `memorial`, `july4`, `labor`, `halloween`, `veterans`,
   `thanksgiving`, `christmas`) to the address.

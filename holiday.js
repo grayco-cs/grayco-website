@@ -6,6 +6,7 @@
      css       the day's own styles (frames, buttons, dividers, page change, logo touch, banner)
      hero(el)  → a node laid over the top photo (the sky)            footer(el) → a node in the footer
      opening(api) → function(typing) that calms it                   plays once per visit, never for "reduce motion"
+     again(api)   the short welcome on the next pages of the visit   banner(el, api)   a control of the day's own in the banner
      api.fall(n, piece, seconds)  the gentle pass of drawn pieces over the whole page that every day opens with
      press(x, y, el, api)   a main button was pressed                change(x, y, api)   a page change began
      shown(el, api)         a block came into view (scroll)
@@ -67,7 +68,7 @@
   function watch(n){ if (!w.IntersectionObserver) { n.classList.add('gc-on'); return; }
     if (!seen) seen = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('gc-on', e.isIntersecting); }); });
     seen.observe(n); }
-  d.addEventListener('visibilitychange', function(){ h.classList.toggle('gc-bg', d.hidden); });
+  d.addEventListener('visibilitychange', function(){ h.classList.toggle('gc-bg', d.hidden); if (!d.hidden) G.tick(); });
 
   /* put the day's pieces in their places; safe to call again when a part of the page was written again */
   function dress(){ if (!def || !d.body) return;
@@ -76,6 +77,7 @@
         for (var c = el.lastElementChild; c; c = c.previousElementSibling) if (c.classList.contains('gc-hd')) return;
         var n = def[p](el, api); if (!n) return;
         n.classList.add('gc-hd'); n.setAttribute('aria-hidden', 'true'); el.appendChild(n); watch(n); }); });
+    if (def.banner) def.banner(d.getElementById('gcHoliday'), api);
     if (!wired) { wired = true;
       if (w.MutationObserver) { var mo = new MutationObserver(function(){ dress(); });
         ['top', 'footer'].forEach(function(id){ var el = SPA && d.getElementById(id); if (el) mo.observe(el, { childList: true }); }); }
@@ -85,8 +87,11 @@
 
   /* the opening: once per visit, only at the top of a page that is in front, never while someone types */
   function opening(){ if (played || !def || !def.opening || calm) return;
-    try { if (sessionStorage.getItem('gc_hol_open') === key) { played = true; return; } } catch (e) {}
-    var a = d.activeElement; if (d.hidden || w.scrollY > 120 || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+    var a = d.activeElement, was = false, quiet = d.hidden || w.scrollY > 120 || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    try { was = sessionStorage.getItem('gc_hol_open') === key; } catch (e) {}
+    /* already played on this visit: the day may give the next pages a short welcome */
+    if (was) { played = true; if (!quiet && def.again) def.again(api); return; }
+    if (quiet) return;
     played = true; try { sessionStorage.setItem('gc_hol_open', key); } catch (e) {}
     var end = def.opening(api), done = 0; if (!end) return;
     /* a tap, a key or scrolling on calms it (the day decides what stays); typing in a form ends all of it at once */
@@ -95,7 +100,7 @@
     var far = function(){ if (w.scrollY > 160) stop(); };
     d.addEventListener('pointerdown', stop, true); d.addEventListener('keydown', stop, true); d.addEventListener('focusin', stop, true);
     w.addEventListener('scroll', far, { passive: true });
-    setTimeout(function(){ done = 2; d.removeEventListener('pointerdown', stop, true); d.removeEventListener('keydown', stop, true); d.removeEventListener('focusin', stop, true); w.removeEventListener('scroll', far); }, 20000); }
+    setTimeout(function(){ done = 2; d.removeEventListener('pointerdown', stop, true); d.removeEventListener('keydown', stop, true); d.removeEventListener('focusin', stop, true); w.removeEventListener('scroll', far); }, 45000); }
 
   /* where the visitor pressed: the next page opens from that spot (the head lines read it before the first paint) */
   function spot(e){ var x = e.clientX, y = e.clientY, t = e.target;
