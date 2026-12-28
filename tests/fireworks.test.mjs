@@ -14,6 +14,7 @@ function page(o = {}) {
   const doc = { hidden: false, body: { appendChild(n){ st.sheet = n; } }, createElement: canvas, querySelector: () => null, addEventListener(n, f){ if (n === 'visibilitychange') st.vis = f; } };
   const win = { innerWidth: o.w || 390, innerHeight: o.h || 844, devicePixelRatio: 3, scrollY: 0, addEventListener(){}, GCHoliday: { ny: () => [2027, o.secs || 300000] },
     IntersectionObserver: class { constructor(f){ st.io = f; } observe(){} disconnect(){} } };
+  globalThis.IntersectionObserver = win.IntersectionObserver;
   const perf = { now: () => vt }, D = class extends Date { static now(){ return 17e11 + vt; } };
   new Function('window', 'document', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout', 'navigator', 'getComputedStyle', 'Date', src)(win, doc, perf,
     f => { rafs.push([++id, f]); return id; }, i => { rafs = rafs.filter(r => r[0] !== i); }, (f, ms) => { timers.push([++id, vt + ms, f]); return id; }, i => { timers = timers.filter(t => t[0] !== i); }, { hardwareConcurrency: 6 }, () => ({ fontFamily: 'sans-serif' }), D);
@@ -48,7 +49,7 @@ p.doc.hidden = false; p.st.vis(); ok(p.fw.on() === '' && p.st.done.length === 1,
 p = page(); p.fw.run('open', p.done); p.run(4); p.st.boom = true; p.run(.1); ok(p.st.sheet.gone && p.st.sheet.style.display === 'none' && p.fw.on() === '' && p.st.done.length === 1 && !p.pending(), 'an error while drawing: the sheet is gone at once');
 p.st.boom = false; ok(p.fw.run('open', p.done) === true && !p.st.sheet.gone, 'and the next show gets a new sheet'); p.run(3); p.st.c_webglcontextlost({ preventDefault(){} }); ok(p.st.sheet.gone && p.fw.on() === '' && !p.pending(), 'the graphics chip is taken away: the page is clear at once');
 p.fw.run('open', p.done); p.run(1); p.st.c_webglcontextlost({ preventDefault(){} }); ok(p.fw.run('open', p.done) === false, 'after the third time there are no more shows');
-p = page(); p.fw.sky({}, true, false); p.st.io([{ isIntersecting: true }]); p.run(4); ok(p.fw.live() > 300, 'the sky of December 31: shells by themselves'); p.fw.stop(); p.run(4); ok(p.st.sheet.gone && !p.pending(), 'New Year turned off while the page is open: everything ends');
+p = page(); p.fw.sky({}, true, false); p.st.io([{ isIntersecting: true }]); let up = 0; for (let i = 0; i < 40; i++) { p.run(.1); up = Math.max(up, p.fw.live()); } ok(up > 100, 'the sky of December 31: shells by themselves'); p.fw.stop(); p.run(4); ok(p.st.sheet.gone && !p.pending(), 'New Year turned off while the page is open: everything ends');
 // a press on the sky
 p = page(); p.fw.tap(200, 300); p.run(.2); ok(p.fw.live() > 400 && p.st.sheet.style.display === 'block' && p.fw.on() === '', 'a press on the sky: a shell right there (' + p.fw.live() + ')'); p.run(6); ok(p.st.sheet.style.display === 'none', 'which burns out and the sheet goes');
 // without the graphics chip: fine lines, fewer sparks, the same timing

@@ -135,7 +135,7 @@
   var VS = 'attribute vec4 a0,a1,a2,a3,a4;uniform vec2 uR;uniform float uT,uS,uH,uB;varying vec4 vC;varying float vH;float hs(float n){return fract(sin(n*12.9898)*43758.5453);}' +
     'void main(){float t=uT-a1.x,L=a1.y;vC=vec4(0.);vH=uH;gl_PointSize=1.;gl_Position=vec4(2.,2.,2.,1.);if(t<0.||t>L)return;' +
     'float k=a1.z,e=exp(-k*t),u=(1.-e)/k;vec2 p=a0.xy+a0.zw*u+vec2(0.,a1.w)*(t-u)/k;' +
-    'float q=t/L,m=a4.y,b=smoothstep(1.,.68,q)*(1.+1.5*exp(-t*5.)),f=hs(a4.x+floor(uT*20.));' +
+    'float q=t/L,m=a4.y,b=smoothstep(1.,.68,q)*(a1.w>0.?.26+.86*smoothstep(0.,.42,t):1.+1.5*exp(-t*5.)),f=hs(a4.x+floor(uT*20.));' +
     'if(m>.5&&m<1.5)b*=step(.7,f)*2.2;else if(m>1.5&&m<2.5)b*=q>.55?step(.45,f)*1.5:1.;else if(m>2.5)b*=(.5+.7*step(.45,f))*min(1.,t*1.4+.35);' +
     'vec3 c=mix(a2.rgb,a3.rgb,smoothstep(.3,.62,q));float h=b*a4.z*uB,sp=length(a0.zw*e+vec2(0.,a1.w)*(1.-e)/k);vC=uH>.5?vec4(c*h,h):vec4(c*min(1.6,b*a3.w*uB*(sp+8.)/a2.w),0.);' +
     'gl_PointSize=uH>.5?(a2.w*2.3+2.)*uS:max(1.6,a2.w*uS);gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);}';
