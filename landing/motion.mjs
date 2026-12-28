@@ -5,6 +5,8 @@
 // Rules: nothing is hidden unless the head script ran and motion is welcome (class gc-m on <html>); only transform,
 // opacity and clip-path move; "reduce motion" gets a short plain fade between pages and nothing else.
 
+import { SKY_CSS, SKY_JS } from './skyline.mjs';
+
 /* in <head>, before anything is drawn */
 export const CORE_HEAD = `(function(d,w){var h=d.documentElement,own=0;
 try{own=(w.navigation&&navigation.activation&&navigation.activation.from)||d.referrer.indexOf(location.origin+'/')===0}catch(e){}
@@ -68,7 +70,7 @@ export const CORE_CSS = `
 .gc-ok::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent);transform-origin:0 50%}
 .gc-chk{position:absolute;left:0;top:11px;width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:square;stroke-dasharray:26}
 .gc-m .gc-ok{animation:gc-set .5s var(--gE) backwards}.gc-m .gc-ok::before{animation:gc-draw .7s var(--gX) backwards}.gc-m .gc-chk{animation:gc-chk .5s ease-out .3s backwards}
-`;
+` + SKY_CSS;
 
 /* at the end of <body>: reveals on scroll, the picture that grows into the next page, the thank-you tick */
 export const CORE_JS = `(function(w,d){var h=d.documentElement,io=null,seen=false;
@@ -77,9 +79,10 @@ function show(el,i){el.style.setProperty('--i',i);el.classList.add('gb');if(w.gc
 function ready(el,i){var im=el.getAttribute('data-b')==='pic'&&(el.tagName==='IMG'?el:el.querySelector('img'));
 if(!im||(im.complete&&im.naturalWidth)){show(el,i);return}
 var done=0,f=function(){if(!done){done=1;show(el,0)}};im.addEventListener('load',f,{once:true});im.addEventListener('error',f,{once:true});setTimeout(f,700)}
-/* what is above the screen, or waits to the side in a row that is swiped, is simply there */
+` + SKY_JS + `/* what is above the screen, or waits to the side in a row that is swiped, is simply there */
 /* gcScan({line:'…',up:'…',set:'…',pic:'…'}): mark what gets built; safe to call again after the page is drawn again */
 w.gcScan=function(map){if(!h.classList.contains('gc-m')||!w.IntersectionObserver)return;
+sky();
 if(!io)io=new IntersectionObserver(function(es){var i=0;es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);ready(e.target,Math.min(i++,4))}else if(e.boundingClientRect.height&&(e.boundingClientRect.bottom<0||(e.rootBounds&&e.boundingClientRect.left>=e.rootBounds.width))){io.unobserve(e.target);e.target.classList.add('gb','gb0')}})},{rootMargin:'0px 0px -40px 0px'});
 var fresh=[],vh=w.innerHeight,k;
 for(k in map)d.querySelectorAll(map[k]).forEach(function(el){if(!el.hasAttribute('data-b')){el.setAttribute('data-b',k);fresh.push(el)}});

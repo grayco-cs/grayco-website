@@ -124,6 +124,20 @@ See `sendMail()` and `captureAttribution()` in `index.html`.
 - There is a separate, older React/Vite version of this site in the
   `grayco-cs/grayco-website` GitHub repo. This file is not that project.
 
+## The Memphis line (all year)
+
+One fine line drawing of the city (the Hernando de Soto bridge, the Pyramid, downtown, a house with the logo's roof):
+on the rule under the top section of every page, quieter in the footer, small under the "thank you" of the contact form.
+It is drawn once when it comes into sight, then a soft light glides along it every 11 seconds (13 in the footer); out of
+sight, in a background tab or with "reduce motion" nothing moves. Everything is in `landing/skyline.mjs` (the drawing,
+`SKY_CSS`, `SKY_JS`, the markup `SKY_TAG`); `landing/motion.mjs` adds it to the shared motion code, so `index.html`
+carries it word for word and the landing pages get it through `landing/template.mjs`. `node tests/skyline.test.mjs`.
+
+The drawing is a mask, so the line takes the color of its place: `--sky` / `--sky-hi` (line / light) where the page is
+dark, `--sky-l` / `--sky-l-hi` where it is light; without them paper white (ink on paper) with a light in the day's
+accent color. A holiday only recolors it and never draws the city itself; New Year says so with the class `gc-sky1` on
+`<html>` (until its file has that line, the shared line stays away on those days, so the city never shows twice).
+
 ## Holidays and special days
 
 On a normal day the site is exactly the normal site: the few lines every page has in `<head>`
