@@ -61,7 +61,7 @@
     '@keyframes ny-turn{from{transform:scale(0) rotate(-90deg);opacity:0}60%{transform:scale(2.6) rotate(0deg);opacity:1}to{transform:scale(1.7)}}' +
     /* the year over the top photo, in the headline type, as an outline */
     H + ' .top2 .wrap,' + H + ' main>.hero>.w{position:relative;z-index:2}' + H + ' main>.hero{position:relative}' +
-    '.ny-sky{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.ny-sky canvas{position:absolute;left:0;top:0;width:100%;height:100%}' +
+    '.ny-sky{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.ny-sky canvas{position:absolute;left:0;top:0;width:100%;height:min(100%,100vh)}' +
     /* December 31 and January 1: the top photo is a night sky */
     H + '.ny-live .top2::after{background:linear-gradient(90deg,rgba(8,11,36,.95) 0%,rgba(8,11,36,.82) 42%,rgba(8,11,36,.56) 100%),linear-gradient(0deg,rgba(8,11,36,.88),transparent 45%)}' +
     '.ny-sky.ny-still{background:' + RAYS + ' 12% 30px/62px no-repeat,' + RAYS + ' 36% 84px/32px no-repeat,' + RAYS + ' 4% 104px/24px no-repeat}' +
@@ -106,9 +106,9 @@
   var SHADES = [[GOLD, PALE], [GOLD, '#FFD98A'], [ICE, '#FFFFFF'], ['#E8ECF5', ICE], ['#FF9E8A', PALE]];
   function Sky(node){
     var c = d.createElement('canvas'), x = c.getContext('2d'), P = [], raf = 0, tm = 0, W = 0, H0 = 0, R = 1, t0 = 0, T = 0, next = .7, idle = 0, q = 1, slow = 0,
-      auto = false, queue = 0, seen = !w.IntersectionObserver, rnd = Math.random;
+      auto = false, queue = 0, seen = !w.IntersectionObserver, rnd = Math.random, RM = 2;
     node.insertBefore(c, node.firstChild);
-    function size(){ var r = node.getBoundingClientRect(), cw, ch; R = Math.min(w.devicePixelRatio || 1, 2); W = r.width; H0 = r.height; cw = Math.round(W * R); ch = Math.round(H0 * R);
+    function size(){ var r = c.getBoundingClientRect(), cw, ch; R = Math.min(w.devicePixelRatio || 1, RM); W = r.width; H0 = r.height; cw = Math.round(W * R); ch = Math.round(H0 * R);
       if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } }
     function ok(){ return seen && !d.hidden && node.isConnected; }
     function wipe(){ x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); }
@@ -138,12 +138,12 @@
         if (rnd() < .3) P.push(part(nx, ny, (rnd() - .5) * 26, 20 + rnd() * 40, .25 + rnd() * .25, GOLD, 1, 2, 80));
         px = nx; py = ny; if (k >= 1) { shell(tx, ty, r); return false; } }; }
     /* where shells open: beside the words on a computer, in the band above them on a phone; smaller on the pages whose top is all words */
-    function launch(){ if (P.length > 380) return; var ph = W < 700, low = node.classList.contains('ny-l'), hh = Math.min(H0, w.innerHeight),
+    function launch(){ if (P.length > 380) return; var ph = W < 700, low = node.classList.contains('ny-l'), hh = H0,
         tx = W * (ph ? .14 + rnd() * .72 : .46 + rnd() * .5), ty = low ? 30 + rnd() * 150 : ph ? 26 + rnd() * hh * .3 : hh * (.12 + rnd() * .4);
       P.push(rocket(tx + (rnd() - .5) * W * .12, tx, ty, low ? 40 + rnd() * 34 : ph ? 54 + rnd() * 44 : 104 + rnd() * 92)); }
     function frame(now){ raf = 0; if (!ok()) { P.length = 0; wipe(); return; }
       var dt = Math.min(.05, Math.max(0, (now - t0) / 1000)), i, s; t0 = now; T += dt;
-      if (dt > .03) { if (++slow > 24) { q = Math.max(.4, q * .8); slow = 0; } } else if (slow) slow--;
+      if (dt > .03) { if (++slow > 24) { q = Math.max(.4, q * .8); slow = 0; if (q < .55 && RM > 1) { RM = 1; size(); } } } else if (slow) slow--;   /* a slow phone: fewer sparks first, then a lighter sheet */
       x.setTransform(R, 0, 0, R, 0, 0); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1 - Math.exp(-dt * 6.5); x.fillStyle = '#000'; x.fillRect(0, 0, W, H0);
       x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
       for (i = P.length - 1; i >= 0; i--) if (P[i](dt) === false) P.splice(i, 1);
