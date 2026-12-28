@@ -780,12 +780,13 @@ setTimeout(function(){var t=d.getElementById('top');if(t)t.classList.add('gc-sti
 .gc-sky>i{position:absolute;inset:0;overflow:hidden;background:var(--sk);-webkit-mask:var(--sky-m) 0 0/100% 100% no-repeat;mask:var(--sky-m) 0 0/100% 100% no-repeat}
 @supports not ((-webkit-mask-size:1px) or (mask-size:1px)){.gc-sky{display:none}}
 html[data-holiday=newyear]:not(.gc-sky1) .gc-sky{display:none}
-/* where it stands: on the rule under the home page's top, on the rule under the other pages' tops, in the footers */
-.top2 .gc-sky{position:relative;margin:calc(40px - min(8.8%,40px)) 0 0 auto;width:min(88%,400px)}
+/* where it stands: on the rule under the home page's top, on the rule under the other pages' tops, in the footers; its height
+   (a tenth of its width) stays under the free space there (page top 28 to 44 px = 3vw, footer 24 to 40), so it meets no words */
+.top2 .gc-sky{position:relative;margin:calc(40px - min(8.8%,32px)) 0 0 auto;width:min(88%,320px)}
 .top2 .gc-sky+.tr2{margin-top:0}.top2 .gc-sky+.tr2.rise2{animation-delay:.32s}
-.page-hero>.gc-sky{right:max(20px,calc(50% - 640px));width:min(70%,440px);--sk:var(--sky-l,var(--ink));--sl:var(--sky-l-hi,var(--accent))}
+.page-hero>.gc-sky{right:max(20px,calc(50% - 640px));width:min(66%,clamp(240px,27vw,400px));--sk:var(--sky-l,var(--ink));--sl:var(--sky-l-hi,var(--accent))}
 .page-hero>.gc-sky>i{opacity:.55}
-footer .wm-row{position:relative}footer .gc-sky{width:min(58%,560px);opacity:.5}
+footer .wm-row{position:relative}footer .gc-sky{width:min(58%,clamp(210px,27vw,560px));opacity:.5}
 main>.hero>.gc-sky,body>footer>.gc-sky{right:max(16px,calc(50% - 544px));width:min(86%,420px)}
 body>footer{position:relative}body>footer>.gc-sky{width:min(70%,420px)}
 /* drawn once from the river to the house, then a soft light glides along it now and then */
@@ -800,6 +801,8 @@ body>footer{position:relative}body>footer>.gc-sky{width:min(70%,420px)}
 @keyframes sk-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes sk-glide{0%{transform:translateX(-100%);opacity:0}5%{opacity:.85}31%{opacity:.85}36%,100%{transform:translateX(385%);opacity:0}}
 @keyframes sk-glint{0%,19%{transform:scale(.2);opacity:0}22.5%{transform:scale(1) rotate(45deg);opacity:.8}27%,100%{transform:scale(.2) rotate(90deg);opacity:0}}
+@media (min-width:1024px){.top2 .gc-sky{width:400px;margin-top:0}}
+@media (min-width:1180px){footer .wm-row .gc-sky{width:560px}}
 @media (min-width:1280px){.top2 .gc-sky{width:680px;margin-top:-28px}}
 /* the thank-you after a form: the line once more, small, under the words (not where the top's own line is right below) */
 .gc-ok::after{content:"";display:block;width:min(100%,220px);aspect-ratio:10/1;margin-top:12px;background:var(--ink);opacity:.5;-webkit-mask:var(--sky-m) 0 0/100% 100% no-repeat;mask:var(--sky-m) 0 0/100% 100% no-repeat}
