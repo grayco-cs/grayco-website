@@ -37,7 +37,7 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clam
 <div class="sub" id="signup"><h2>Get GrayCo News by e-mail</h2><p>One e-mail a month. Unsubscribe any time with one click.</p>
 <div class="row"><input id="ns-email" type="email" placeholder="Your e-mail" autocomplete="email" maxlength="254"><input id="ns-name" type="text" placeholder="First name (optional)" autocomplete="given-name" maxlength="60"><input class="hp" id="ns-web" tabindex="-1" autocomplete="off" aria-hidden="true" maxlength="200"><button class="btn" id="ns-go" type="button" style="margin-top:0">Sign up</button></div><div id="ns-out"></div></div>
 </div></section>
-<div class="foot">GrayCo Construction Services · <span data-gc-addr>4007 Broadway Rd, Bartlett, TN 38135</span> · <a href="tel:+19015850944">(901) 585-0944</a> · <a href="/">grayco-cs.com</a></div>
+<div class="foot">GrayCo Construction Services · <span data-gc-addr>4007 Broadway Rd, Bartlett, TN 38135</span> · Office <a href="tel:+19015850944">(901) 585-0944</a> · Text or emergency 24/7 <a href="tel:+19015828255">(901) 582-8255</a> · <a href="/">grayco-cs.com</a></div>
 <script>
 (function(){
   var API = 'https://crm.grayco-cs.com/.netlify/functions/mkt-public', SITE = 'https://grayco-cs.com';
@@ -83,7 +83,7 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:clam
       ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title, datePublished: a.date || undefined, image: im ? [im.charAt(0) === '/' ? SITE + im : im] : undefined, mainEntityOfPage: SITE + '/posts/?a=' + encodeURIComponent(aSl), publisher: { '@type': 'Organization', name: 'GrayCo Construction Services' } });
       document.head.appendChild(ld);
     }); }
-  function fail(){ out.innerHTML = '<p class="muted">News could not be loaded right now. Call us at <a href="tel:+19015850944">(901) 585-0944</a>.</p>'; }
+  function fail(){ out.innerHTML = '<p class="muted">News could not be loaded right now. Call us at <a href="tel:+19015850944">(901) 585-0944</a>, or text <a href="tel:+19015828255">(901) 582-8255</a>.</p>'; }
   if (sl) {
     fetch(API + '?news=' + encodeURIComponent(sl)).then(function(r){ return r.status === 404 ? { notFound: true } : r.json(); }).then(function(j){
       if (j.notFound || !j.post) { document.title = 'Not found | GrayCo News'; out.innerHTML = '<p>This post is not on GrayCo News any more. <a href="/news/">See all news</a>.</p>'; meta('meta[name="description"]', 'content', 'GrayCo News'); return; }

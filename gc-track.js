@@ -76,7 +76,7 @@
     if ((msg.match(/https?:\/\//gi) || []).length > 3) return { error: 'Please include at most 3 links — or call us.' };
     var list = sends(), now = Date.now(), h = hash([name, email, phone, msg].join('|').toLowerCase());
     if (list.some(function(x){ return x.h === h && now - x.t < 30 * 60e3; })) return { dup: true };
-    if (list.filter(function(x){ return now - x.t < 10 * 60e3; }).length >= 3 || list.length >= 6) return { error: 'We already have several messages from you — we will be in touch. In a hurry? Call (901) 585-0944.' };
+    if (list.filter(function(x){ return now - x.t < 10 * 60e3; }).length >= 3 || list.length >= 6) return { error: 'We already have several messages from you — we will be in touch. In a hurry? Call (901) 585-0944, or text (901) 582-8255.' };
     return { ok: true, h: h };
   }
   function sent(h, btn){
@@ -160,10 +160,10 @@
     }).then(function(r){ return r.json().then(function(j){ return { r: r, j: j }; }); }).then(function(x){
       if (btn) btn.disabled = false;
       if (x.r.ok && x.j.ok !== false) { form.reset(); sent(g.h, btn); say('Thank you — we got it and will reply within one business day.'); conversion('form', { need: form.dataset.need || '' }); return; }
-      if (x.r.status === 429) { say('We have had a lot of messages from your connection — please wait a few minutes, or call (901) 585-0944.', true); return; }
+      if (x.r.status === 429) { say('We have had a lot of messages from your connection — please wait a few minutes, call (901) 585-0944 or text (901) 582-8255.', true); return; }
       if (/reload/i.test(x.j.error || '')) token = null;
-      say(x.j.error || 'We could not send that — please call (901) 585-0944.', true);
-    }).catch(function(){ if (btn) btn.disabled = false; say('We could not send that — please call (901) 585-0944.', true); });
+      say(x.j.error || 'We could not send that — please call (901) 585-0944 or text (901) 582-8255.', true);
+    }).catch(function(){ if (btn) btn.disabled = false; say('We could not send that — please call (901) 585-0944 or text (901) 582-8255.', true); });
   }
   document.addEventListener('submit', function(e){ var f = e.target; if (f && f.hasAttribute && f.hasAttribute('data-gc-form')) { e.preventDefault(); send(f); } });
 
