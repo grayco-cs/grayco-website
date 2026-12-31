@@ -24,7 +24,7 @@
     '<label class="gg-e">E-mail<input name="email" type="email" required autocomplete="email" maxlength="254"></label>';
   /* puts the sign-up in box; done(j) after it worked */
   function form(box, done){ var gift = open(), f = d.createElement('form'); f.className = 'gg-form'; f.noValidate = true;
-    f.innerHTML = FIELDS + '<button type="submit">' + (gift ? 'Get my $100' : 'Join free') + '</button><p class="gg-msg" role="status" aria-live="polite"></p>';
+    f.innerHTML = FIELDS + '<button type="submit">' + (gift ? 'Get my $100' : 'Join free') + '</button><p class="gg-msg" role="status" aria-live="polite"></p><p class="gg-txt" style="margin:8px 0 0;font-size:12.5px;line-height:1.45;opacity:.85">We’ll text your GrayCo portal link to this number. Reply STOP to opt out.</p>';
     box.innerHTML = ''; box.appendChild(f);
     f.addEventListener('focusin', token, { once: true });
     f.addEventListener('submit', function(ev){ ev.preventDefault();
@@ -46,7 +46,7 @@
         .then(function(j){ if (g.h && w.GC && w.GC.guard) w.GC.guard.sent(g.h); set('gc_gift27', 'joined');
           var c = j.member && /^R-[A-Z0-9]{6}$/.test(j.member.code || '') ? j.member.code : '', n = v('name').split(/\s+/)[0], k = d.createElement('div'); k.className = 'gg-ok'; k.tabIndex = -1;
           k.innerHTML = '<h3>' + (gift ? 'It’s yours, ' : 'You’re in, ') + esc(n) + '.</h3>' + (gift && c ? '<p>Your $100 of GrayCo credit is saved to ' + esc(v('email')) + '.</p>' : '<p>We have your sign-up.</p>') +
-            (c ? '<p>Your member code is <b>' + esc(c) + '</b>. Mention it when you book your project.</p>' : '') + '<a href="/contact">Tell us about your project</a>';
+            (c ? '<p>Your member code is <b>' + esc(c) + '</b>. Mention it when you book your project.</p>' : '') + '<p>We’ll text you the link to your own GrayCo portal (9 AM to 5 PM).</p><a href="/contact">Tell us about your project</a>';
           box.innerHTML = ''; box.appendChild(k); k.focus({ preventScroll: true }); if (done) done(j); })
         .catch(function(e){ b.disabled = false; if (e && /reload/i.test(e.say || '')) tok = ''; say(e && e.say || 'That did not go through. Please try again, or call (901) 585-0944.', 1); });
     }); }
