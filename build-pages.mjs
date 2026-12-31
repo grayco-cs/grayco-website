@@ -71,7 +71,7 @@ writeFileSync('_redirects', '# written by build-pages.mjs on every deploy — ed
 
 const today = new Date().toISOString().slice(0, 10);
 const PRI = { home: '1.0', services: '0.9', contact: '0.9', projects: '0.8', company: '0.7', careers: '0.5', news: '0.6' };
-const urls = Object.keys(TITLES).map(p => [p === 'home' ? '' : p, PRI[p] || '0.6']).concat(all.map(p => [p.slug, p.kind === 'service' ? '0.9' : '0.8'])).concat([['faq', '0.8'], ['our-work', '0.8']]);
+const urls = Object.keys(TITLES).map(p => [p === 'home' ? '' : p, PRI[p] || '0.6']).concat(all.map(p => [p.slug, p.kind === 'service' ? '0.9' : '0.8'])).concat([['faq', '0.8'], ['our-work', '0.8'], ['posts/2027/', '0.7']]);
 writeFileSync('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => `  <url><loc>${SITE_URL}/${u[0]}</loc><lastmod>${today}</lastmod><priority>${u[1]}</priority></url>`).join('\n') + '\n</urlset>\n');
 console.log('wrote _redirects and sitemap.xml (' + urls.length + ' addresses)');

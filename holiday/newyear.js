@@ -17,6 +17,8 @@
   var G = w.GCHoliday; if (!G || !G.day) return;
   var GOLD = '#EBC56E', PALE = '#FFF3D0', ICE = '#C9D8FF', NIGHT = '#0C1030', h = d.documentElement;
   var H = 'html[data-holiday=newyear]', M = H + '.gc-m';
+  /* December 31 and January 1: the New Year greeting with $100 of credit, once, on the first page (holiday/gift.js) */
+  if (G.ny()[1] <= 86400 && G.ny()[1] > -86400) (function(){ var s = d.createElement('script'); s.src = '/holiday/gift.js'; s.async = true; d.head.appendChild(s); })();
   h.classList.add('gc-sky1');   /* this file draws no city of its own: the shared line may show */
   var svg = function(box, body){ return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + box + '" fill="none" stroke="' + GOLD + '" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>') + '")'; };
   var P = function(dd, o){ return '<path vector-effect="non-scaling-stroke" stroke-width="' + (o || 1.15) + '" d="' + dd + '"/>'; };

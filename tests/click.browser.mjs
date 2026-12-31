@@ -41,7 +41,7 @@ const PAGES = ['/', '/company', '/services', '/projects', '/news', '/careers', '
 async function door(port) { const px = plain((q, s) => { s.writeHead(502); s.end(); }); px.on('connect', (q, c, head) => { const o = connect(port, '127.0.0.1', () => { c.write('HTTP/1.1 200 OK\r\n\r\n'); if (head.length) o.write(head); o.pipe(c); c.pipe(o); }); o.on('error', () => c.destroy()); c.on('error', () => o.destroy()); }); await new Promise(r => px.listen(0, '127.0.0.1', r)); return px; }
 async function open(dir, o = {}) { const w = await site(dir), px = await door(w.port), b = await chromium.launch({ proxy: { server: 'http://127.0.0.1:' + px.address().port } });
   const c = await b.newContext(Object.assign({ ignoreHTTPSErrors: true, userAgent: UA, viewport: { width: 1440, height: 900 } }, o)); const bad = [];
-  await c.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); document.addEventListener('securitypolicyviolation', e => console.error('CSP ' + e.violatedDirective + ' ' + e.blockedURI)); });
+  await c.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); try { sessionStorage.gc_gift_seen = '1'; } catch (e) {} document.addEventListener('securitypolicyviolation', e => console.error('CSP ' + e.violatedDirective + ' ' + e.blockedURI)); });
   if (ROUTE) await inside(c, w.port);
   c.on('page', p => { p.on('pageerror', e => bad.push(p.url() + ' ' + e.message)); p.on('console', m => { if (/CSP |Content Security|Refused to/i.test(m.text())) bad.push(p.url() + ' ' + m.text().slice(0, 200)); }); });
   return { b, c, w, bad, end: async () => { await b.close(); w.close(); px.close(); } }; }
