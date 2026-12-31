@@ -34,10 +34,10 @@ function visit(dateStr, opt = {}) {
 // a normal day: nothing set, nothing loaded
 let v = visit('2027-03-10');
 ok(!v.html.attrs['data-holiday'] && !v.scripts.length && !v.style && !v.body.kids.length, 'normal day: no colors, no banner, no files');
-v = visit('2027-01-03'); ok(!v.html.attrs['data-holiday'] && !v.scripts.length, 'January 3: New Year is over by itself');
+v = visit('2027-01-04'); ok(!v.html.attrs['data-holiday'] && !v.scripts.length, 'January 4: New Year is over by itself');
 // New Year: December 28 to January 2, colors + banner at once, two small files, never render-blocking
 const cd = b => b && b.kids[0].id === 'gcHolC' ? String(b.kids[0].innerHTML).replace(/<[^>]+>/g, '') : null;
-for (const day of ['2026-12-28', '2026-12-31', '2027-01-01', '2027-01-02']) { v = visit(day);
+for (const day of ['2026-12-28', '2026-12-31', '2027-01-01', '2027-01-03']) { v = visit(day);
   ok(v.html.attrs['data-holiday'] === 'newyear', day + ' is New Year');
   ok(/--ink:#0C1030/.test(v.style) && /\.callbar a:first-child/.test(v.style) && /#gcHoliday\{/.test(v.style), day + ': colors, call bar and banner styled in the head');
   ok(v.banner && (day < '2027' ? /^2027 starts in (\d\dd)?\d\dh\d\dm\d\ds$/ : /^Happy New Year 2027$/).test(cd(v.banner)) && v.banner.kids.length === 2 && v.banner.kids[1].attrs['aria-label'] === 'Close', day + ': banner with the countdown and a close button (' + cd(v.banner) + ')');
@@ -51,7 +51,7 @@ v = visit('2027-12-30', { time: '12:00:00' }); ok(/^2028 starts in 01d12h/.test(
 ok(v.win.GCHoliday.ny()[0] === 2028 && v.win.GCHoliday.ny()[1] === 36 * 3600, 'seconds left, for the day\'s file');
 v = visit('2026-12-30', { calm: true }); ok(/^2027 starts in 01d14h00m$/.test(cd(v.banner)), '"reduce motion": no seconds, changes once a minute: ' + cd(v.banner));
 // the owner's rule for every day: 3 days before (the eve counts as the first day where there is one), normal again 2 days after
-for (const [k, first, lastDay] of [['newyear', '2026-12-28', '2027-01-02'], ['christmas', '2027-12-21', '2027-12-26'], ['july4', '2027-07-01', '2027-07-05'], ['halloween', '2027-10-28', '2027-11-01'],
+for (const [k, first, lastDay] of [['newyear', '2026-12-28', '2027-01-03'], ['newyear', '2027-12-28', '2028-01-02'], ['christmas', '2027-12-21', '2027-12-26'], ['july4', '2027-07-01', '2027-07-05'], ['halloween', '2027-10-28', '2027-11-01'],
   ['veterans', '2027-11-08', '2027-11-12'], ['thanksgiving', '2027-11-22', '2027-11-26'], ['memorial', '2027-05-28', '2027-06-01'], ['labor', '2027-09-03', '2027-09-07']]) {
   const step = (s, n) => { const t = new Date(s + 'T12:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
   ok(visit(first).html.attrs['data-holiday'] === k && !visit(step(first, -1)).html.attrs['data-holiday'], k + ' starts ' + first);
@@ -62,11 +62,11 @@ for (const [day, k] of [['2027-05-31', 'memorial'], ['2027-07-04', 'july4'], ['2
 // the day is the day in Memphis for everyone: Los Angeles, Tokyo or a phone set to the wrong zone
 for (const tz of ['America/Los_Angeles', 'Asia/Tokyo', 'America/Chicago']) { const was = process.env.TZ; process.env.TZ = tz;
   const at = iso => { const v = visit('2026-12-28', { at: iso }); return v.html.attrs['data-holiday'] || ''; };
-  ok(at('2026-12-27T23:59:00-06:00') === '' && at('2026-12-28T00:01:00-06:00') === 'newyear' && at('2027-01-02T23:59:00-06:00') === 'newyear' && at('2027-01-03T00:01:00-06:00') === '', tz + ': December 28 to January 2 in Memphis time');
+  ok(at('2026-12-27T23:59:00-06:00') === '' && at('2026-12-28T00:01:00-06:00') === 'newyear' && at('2027-01-03T23:59:00-06:00') === 'newyear' && at('2027-01-04T00:01:00-06:00') === '', tz + ': December 28 to January 2 in Memphis time');
   if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
 // a page left open goes back to normal by itself when the days are over
-v = visit('2027-01-02', { at: '2027-01-02T23:59:58-06:00' }); v.win.GCHoliday.tick(); ok(v.html.attrs['data-holiday'] === 'newyear', 'still New Year two seconds before the end');
-v.clock('2027-01-03T00:00:01-06:00'); v.win.GCHoliday.tick(); ok(!v.html.attrs['data-holiday'] && !v.body.kids.length && !v.style2(), 'open page, January 3: colors and banner gone');
+v = visit('2027-01-03', { at: '2027-01-03T23:59:58-06:00' }); v.win.GCHoliday.tick(); ok(v.html.attrs['data-holiday'] === 'newyear', 'still New Year two seconds before the end');
+v.clock('2027-01-04T00:00:01-06:00'); v.win.GCHoliday.tick(); ok(!v.html.attrs['data-holiday'] && !v.body.kids.length && !v.style2(), 'open page, January 4: colors and banner gone');
 ok(/if \(G\.active\(\) !== 'newyear'\)/.test(readFileSync('holiday/newyear.js', 'utf8')) && /if \(!d\.hidden\) G\.tick\(\)/.test(readFileSync('holiday.js', 'utf8')), 'the day\'s own work ends too; a page that wakes up looks at the calendar');
 // the home page's first drawing (built-in words, before the CRM's are read) must not wipe the switches remembered from the last visit
 ok((html.match(/GCHoliday\.apply\(/g) || []).length === 1 && /if \(data && data\.hero\)[^]{0,420}GCHoliday\.apply\(data\.holidays \|\| null\)/.test(html), 'home page passes the CRM switches on only when they were really read');

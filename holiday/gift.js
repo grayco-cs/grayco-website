@@ -1,15 +1,15 @@
-/* GrayCo website — New Year's gift (owner 12/31/2026): everyone who opens the site on December 31, 2026 or January 1, 2027
+/* GrayCo website — New Year's gift (owner 12/31/2026): everyone who opens the site from December 31, 2026 through Sunday, January 3, 2027
    (Memphis time) sees "Happy New Year" once, on the first page they open, with the fireworks going behind it: $100 of
    GrayCo credit toward a project, and a short sign-up to get it. Not on the next pages, not again that day, never after
-   they signed up. Asked for by holiday/newyear.js on those two days, and by the news story /posts/2027/, whose sign-up
-   form is this same one and stays after the two days (without the $100). The sign-up is the CRM's own referral program
+   they signed up. Asked for by holiday/newyear.js on those days, and by the news story /posts/2027/, whose sign-up
+   form is this same one and stays after them (without the $100). The sign-up is the CRM's own referral program
    (website-intake, type "referral"): the CRM puts the $100 on the member's balance. */
 (function(w, d){
   'use strict';
   if (w.GCGift) return;
   var API = 'https://crm.grayco-cs.com/.netlify/functions/website-intake', live = /(^|\.)grayco-cs\.com$/.test(w.location.hostname);
   function day(t){ return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); }
-  function open(){ var x = day(new Date()); return x === '2026-12-31' || x === '2027-01-01' || (!live && /[?&]gift=1/.test(w.location.search)); }
+  function open(){ var x = day(new Date()); return (x >= '2026-12-31' && x <= '2027-01-03') || (!live && /[?&]gift=1/.test(w.location.search)); }
   function get(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
   function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -80,7 +80,7 @@
     o.id = 'gcGift'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'gg-t');
     o.innerHTML = '<div class="gg" tabindex="-1"><button type="button" class="gg-x" aria-label="Close">×</button><video muted playsinline poster="/img/ny2027.jpg" aria-hidden="true" tabindex="-1"></video>' +
       '<div class="gg-in"><h2 id="gg-t">Happy New Year! Congrats, you’ve got</h2><div class="gg-amt">$100</div><p>of GrayCo credit toward your project.<br>Sign up and it’s yours.</p><div class="gg-box"></div>' +
-      '<p class="gg-fine">Sign up by midnight January 1. One per household, for GrayCo work, not cash. <a href="/posts/2027/">Get up to $1,000+ more</a></p></div></div>';
+      '<p class="gg-fine">Sign up by midnight Sunday, January 3. One per household, for GrayCo work, not cash. <a href="/posts/2027/">Get up to $1,000+ more</a></p></div></div>';
     var tm = 0;
     function shut(){ clearTimeout(tm); d.removeEventListener('keydown', key, true); o.remove(); if (was && was.focus) try { was.focus({ preventScroll: true }); } catch (e) {} }
     function key(e){ if (e.key === 'Escape') { e.stopPropagation(); return shut(); }
